@@ -176,7 +176,7 @@ export const CodePanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
   return (
     <div style={{position: 'absolute', left: 110, top: 180, width: 1700, fontFamily: sans}}>
       <div style={{fontSize: 28, fontWeight: 700, color: d.color ?? C.amber, marginBottom: 14}}>{d.title}</div>
-      <YamlPanel title="" lines={d.lines} hl={d.hl} appear={prog(f, 0, 24)} reveal={prog(f, 0, dur * 0.55)} x={0} y={50} w={1700} />
+      <YamlPanel title="" lines={d.lines} hl={d.hl} appear={prog(f, 0, 24)} reveal={1} x={0} y={50} w={1700} />
     </div>
   );
 };
@@ -190,7 +190,7 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
           The claim, the storage class, the replication class, and the group. One plain sentence each, so every object later already has a meaning.
         </div>
         {['The claim', 'The storage class', 'The replication class', 'The group'].map((t, i) => (
-          <div key={t} style={{position: 'absolute', left: 110 + (i % 2) * 760, top: 480 + Math.floor(i / 2) * 220, width: 700, minHeight: 160, padding: 28, border: `2px solid ${C.purple}`, borderRadius: 18, background: C.panel, opacity: prog(f, dur * (0.04 + i * 0.08), dur * (0.04 + i * 0.08) + 24)}}>
+          <div key={t} style={{position: 'absolute', left: 110 + (i % 2) * 760, top: 480 + Math.floor(i / 2) * 220, width: 700, minHeight: 160, padding: 28, border: `2px solid ${C.purple}`, borderRadius: 18, background: C.panel, opacity: prog(f, dur * (0.02 + i * 0.04), dur * (0.02 + i * 0.04) + 18)}}>
             <div style={{fontSize: 32, color: C.purple, fontWeight: 700}}>{t}</div>
             <div style={{fontSize: 24, color: C.dim, marginTop: 14}}>defined next, one per beat</div>
           </div>

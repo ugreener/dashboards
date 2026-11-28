@@ -87,7 +87,11 @@ const reached = (id: string, other: string) => {
 
 export const World: React.FC<{c: Ctx}> = ({c}) => {
   const keys = FOCUS[c.id] ?? [];
-  const focus = (key: string) => (keys.length === 0 || keys.includes(key) ? 1 : 0.08);
+  const focus = (key: string) => {
+    if (keys.length === 0 || keys.includes(key)) return 1;
+    if (keys.includes('group') && (key === 'pvc1' || key === 'pvc2' || key === 'vm')) return 0.35;
+    return 0.08;
+  };
   const chapter = phase(c.id);
   const firstWorldChapter = c.id === '2.1';
   const groupFocus = keys.length === 0 || keys.some((k) => ['group', 'pvc1', 'pvc2', 'vm'].includes(k)) ? 1 : 0.15;
@@ -118,7 +122,9 @@ export const World: React.FC<{c: Ctx}> = ({c}) => {
   return (
     <div style={{position: 'absolute', width: 2500, height: 1500}}>
       {REGIONS.map((r) => (
-        <Region key={r.key} b={r.b} title={r.title} sub={r.sub} color={r.color} />
+        <div key={r.key} style={{position: 'absolute', inset: 0, opacity: keys.length === 0 || keys.some((k) => REGION_OF[k] === r.key) ? 1 : 0.15}}>
+          <Region b={r.b} title={r.title} sub={r.sub} color={r.color} />
+        </div>
       ))}
       <div style={{position: 'absolute', left: 80, top: 315, width: 740, height: 270, border: `2px dashed ${C.green}`, borderRadius: 18, opacity: groupFocus, background: `${C.green}08`}}>
         <div style={{position: 'absolute', left: 20, top: -16, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.green}`, fontFamily: mono, fontSize: 17, color: C.green}}>the group · appname=hammerdb-rhel9-grp</div>
