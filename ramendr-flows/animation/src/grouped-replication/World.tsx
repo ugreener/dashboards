@@ -54,9 +54,9 @@ export const FOCUS: Record<string, string[]> = {
   '3.5': ['policy', 'sc', 'vgrc', 'vrc'],
   '4.1': ['policy'],
   '4.2': ['drpc'],
-  '4.3': ['drpc', 'pvc1', 'pvc2'],
+  '4.3': ['drpc', 'group', 'pvc1', 'pvc2'],
   '5.1': ['vrg'],
-  '5.2': ['vgr', 'vgrc'],
+  '5.2': ['vgr'],
   '5.3': ['gvr'],
   '5.4': ['vg', 'session', 'vsaB'],
   '5.5': ['vrg', 'drpc'],
@@ -74,6 +74,7 @@ const EDGES: Record<string, Edge> = {
   gvrVg: {d: 'M450,925 L450,958', color: C.blue, intro: '5.4', src: 'gvr', dst: 'vg', end: [450, 958], ang: 90},
   vgSession: {d: 'M450,1070 L450,1108', color: C.green, intro: '5.4', src: 'vg', dst: 'session', end: [450, 1108], ang: 90},
   sessionVsaB: {d: 'M800,1165 C840,1165 840,1400 1200,1400 C1600,1400 1820,1320 1820,1262', label: 'copies to', lx: 1300, ly: 1400, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
+  selector: {d: 'M920,965 C870,965 850,600 822,460', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 460], ang: 180, dashed: true},
   vrgDrpc: {d: 'M1700,1102 C1760,1102 1760,965 1702,965', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 965], ang: 180, dashed: true},
 };
 
