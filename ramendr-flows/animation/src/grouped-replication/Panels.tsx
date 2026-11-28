@@ -19,7 +19,7 @@ export const PANEL_DATA: Record<string, {title: string; rows: string[]; color?: 
   '3.3': {
     title: 'Same API kind, different source',
     rows: [
-      'Per-volume path: VolumeReplication with dataSource.kind PersistentVolumeClaim. This is the path the upstream calls unsupported.',
+      'Per-volume path: VolumeReplication with dataSource.kind PersistentVolumeClaim. This is the standalone path the upstream flags with a known issue.',
       'Group path: VolumeReplication with dataSource.kind VolumeGroupReplication. Its dataSource is the VGR.',
       'This lab runs only the group path. No per-volume VolumeReplication exists on the workloads.',
     ],

@@ -107,7 +107,7 @@ beats:
   - id: "5.1"
     chapter: The chain
     visual: 'The VRG card on the source.'
-    narration: 'Ramen reads the DRPC and creates a VolumeReplicationGroup on each cluster. The VRG is the reporter. It shows whether the group is Primary, Secondary, and protected.'
+    narration: 'Ramen reads the DRPC and creates a VolumeReplicationGroup on each cluster. The VRG is the reporter. Primary means the live copy, Secondary means the standby copy. The VRG shows which one the group is on, and whether it is protected.'
     evidence: [live-objects, source-trace]
   - id: "5.2"
     chapter: The chain
@@ -128,7 +128,7 @@ beats:
   - id: "5.5"
     chapter: The chain
     visual: 'The report arrows back from the array and the VRG to the DRPC.'
-    narration: 'The VRG watches the result and reports it. The DRPC summarizes it as Protected. That is the chain from a label on a claim to a session on the array.'
+    narration: 'The VRG watches the result and reports it. The DRPC summarizes it as Protected. Protected means the group is ready to fail over. That is the chain from a label on a claim to a session on the array.'
     evidence: [live-objects, source-trace]
 
   - id: "6.1"
@@ -160,7 +160,7 @@ beats:
   - id: "7.2"
     chapter: How to verify
     visual: 'Command panel: group VolumeReplication and VolumeGroupReplicationContent.'
-    narration: 'Verify the internal copy. The group VolumeReplication names the companion VRC. The VGRC content carries the destination group ID and the volume mappings.'
+    narration: 'Verify the internal copy. The group VolumeReplication names the companion VRC. The group content object carries the destination group ID and the volume mappings.'
     evidence: [live-objects, upstream-doc]
   - id: "7.3"
     chapter: How to verify
