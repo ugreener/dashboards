@@ -1,0 +1,181 @@
+# yamllint disable rule:line-length
+ticket: grouped-replication
+diagram: 'Conceptual explainer: protecting a group of disks with Ramen and Dell PowerStore group replication'
+run: conceptual explainer, no recorded run
+beats:
+  - id: "0.1"
+    chapter: Cold open
+    visual: 'Cold-open title panel. The full chain sits dimmed behind it.'
+    narration: 'Two disks hold one database. If only one disk moves to the other site, the database cannot start. The disks must move together. Protecting them as a group needs four kinds of object, and one internal class that most people miss. This video builds that chain in plain language, using the real names from this lab.'
+    evidence: [upstream-doc, live-objects]
+    pause_after: 2
+
+  - id: "1.1"
+    chapter: First, the basics
+    visual: 'Primer intro beat.'
+    narration: 'Four ideas first. The claim, the storage class, the replication class, and the group. Each gets one plain sentence, so every object later already has a meaning.'
+    evidence: [general-knowledge]
+  - id: "1.2"
+    chapter: First, the basics
+    visual: 'Glossary card: PersistentVolumeClaim.'
+    card: {kind: 'Kubernetes object', name: 'PersistentVolumeClaim', role: "the application's request for a disk"}
+    def: {what: 'A request for a disk of a certain size and storage class.', creator: 'The application or its manifest creates it.', reader: 'Kubernetes binds it to a real volume.', where: 'In the application namespace.', analogy: 'A restaurant order: the dish, the size, and the kitchen that should make it.'}
+    narration: 'A PersistentVolumeClaim is the application request for a disk. It names the size and the storage class. Kubernetes binds the claim to a real volume, and the application writes to that volume.'
+    evidence: [general-knowledge]
+  - id: "1.3"
+    chapter: First, the basics
+    visual: 'Glossary card: StorageClass.'
+    card: {kind: 'Storage object', name: 'StorageClass', role: 'the recipe for creating a disk'}
+    def: {what: 'A cluster object that names the driver and the array that create a disk.', creator: 'The storage administrator creates it.', reader: 'Kubernetes and Ramen read it.', where: 'Cluster-scoped, on each spoke.', analogy: 'A recipe card: the kitchen and the dish are written on it.'}
+    narration: 'A StorageClass is the recipe for creating a disk. It names the driver and the array. Its labels also tell Ramen which replication classes can protect the disk. That second job is the one people forget.'
+    evidence: [general-knowledge, live-objects]
+  - id: "1.4"
+    chapter: First, the basics
+    visual: 'Glossary card: VolumeReplicationClass.'
+    card: {kind: 'Replication object', name: 'VolumeReplicationClass', role: 'a class that tells the storage how to copy'}
+    def: {what: 'A cluster object that carries the source array, target array, remote system, mode, RPO and interval for a copy.', creator: 'The storage administrator creates it.', reader: 'Ramen and csi-addons read it.', where: 'Cluster-scoped, on each spoke.', analogy: 'A shipping instruction: from where, to where, how often.'}
+    narration: 'A replication class is a separate object that tells the storage how to copy. It carries the source array, the target array, the remote system, the mode and the schedule. There are two kinds in this chain, and they are easy to confuse.'
+    evidence: [general-knowledge, live-objects]
+  - id: "1.5"
+    chapter: First, the basics
+    visual: 'Glossary card: replication group.'
+    card: {kind: 'Group concept', name: 'Replication group', role: 'a set of disks that must move together'}
+    def: {what: 'A set of claims that are copied and promoted as one unit.', creator: 'The application labels the claims, and Ramen selects them.', reader: 'The group classes and the storage driver.', where: 'Across the two arrays in the pair.', analogy: 'A shipping container: the boxes inside do not travel separately.'}
+    narration: 'A group is a set of disks that must be copied and promoted together. The application labels the claims, Ramen selects them, and the storage treats them as one unit. If one disk is left out, the group is not clean.'
+    evidence: [general-knowledge, live-objects]
+
+  - id: "2.1"
+    chapter: The group
+    visual: 'The two group PVCs and the VM.'
+    narration: 'In this lab, the RHEL database uses two group claims. hammerdb-rhel9-rootdisk-grp and hammerdb-rhel9-datadisk-grp, both on powerstore-sc-group. The VM mounts both.'
+    evidence: [live-objects, setup-doc]
+  - id: "2.2"
+    chapter: The group
+    visual: 'Highlight the DRPC selector label and the consistency-group label.'
+    narration: 'The DRPC selects them with appname equals hammerdb-rhel9-grp. Ramen adds the consistency-group label. That label is how the disks stay together.'
+    evidence: [live-objects, setup-doc]
+  - id: "2.3"
+    chapter: The group
+    visual: 'The group box around the claims.'
+    narration: 'A group is not a folder on disk. It is a selection rule plus a class. The class decides how the storage copies the group. That is the next piece.'
+    evidence: [live-objects]
+
+  - id: "3.1"
+    chapter: The two classes
+    visual: 'The VGRC card and its array parameters.'
+    narration: 'The first class is the VolumeGroupReplicationClass, or VGRC. It names the source array, the target array, the remote system, the mode and the RPO for the group.'
+    evidence: [upstream-doc, live-objects]
+  - id: "3.2"
+    chapter: The two classes
+    visual: 'The companion VRC card beside the VGRC.'
+    narration: 'The second is a companion VolumeReplicationClass. Its name contains group. It is the class for the internal VolumeReplication that csi-addons creates from the group object.'
+    evidence: [upstream-doc, live-objects, source-trace]
+  - id: "3.3"
+    chapter: The two classes
+    visual: 'Split comparison: per-volume VolumeReplication with a PVC data source, crossed out, versus the group VolumeReplication with a VGR data source.'
+    narration: 'This is not the per-volume path. A per-volume VolumeReplication has dataSource.kind PersistentVolumeClaim. The group copy has dataSource.kind VolumeGroupReplication. Same API kind, different source.'
+    evidence: [live-objects, source-trace]
+    pause_after: 1.5
+  - id: "3.4"
+    chapter: The two classes
+    visual: 'The three labels on the StorageClass, VGRC and companion VRC.'
+    narration: 'The two classes share three labels. storageid identifies the local array. groupreplicationid identifies the pair. replicationid is the companion pair ID. They must match across both clusters.'
+    evidence: [live-objects, upstream-doc]
+  - id: "3.5"
+    chapter: The two classes
+    visual: 'The DRPolicy peer class with grouping true.'
+    narration: 'The DRPolicy reads those labels from the StorageClass and the classes. When both sides match, the policy reports the peer class with grouping true. That flag is the proof the group is wired end to end.'
+    evidence: [live-objects, upstream-doc]
+    pause_after: 1.5
+
+  - id: "4.1"
+    chapter: The policy and the booking
+    visual: 'The DRPolicy card.'
+    narration: 'The DRPolicy is the rule that pairs the two clusters and sets the interval. In this lab it is dr-policy-15m, a fifteen-minute schedule.'
+    evidence: [live-objects, upstream-doc]
+  - id: "4.2"
+    chapter: The policy and the booking
+    visual: 'The DRPC card and its fields.'
+    narration: 'The DRPC is the booking for one application. It says protect this namespace, these claims, with this policy, on this preferred cluster.'
+    evidence: [live-objects, upstream-doc]
+  - id: "4.3"
+    chapter: The policy and the booking
+    visual: 'The DRPC selector matching only the group claims.'
+    narration: 'For a group, the DRPC selector must match only the group claims. If it also matches an unrelated claim, the group is not clean.'
+    evidence: [live-objects, setup-doc]
+
+  - id: "5.1"
+    chapter: The chain
+    visual: 'The VRG card on the source.'
+    narration: 'Ramen reads the DRPC and creates a VolumeReplicationGroup on each cluster. The VRG is the reporter. It shows whether the group is Primary, Secondary, and protected.'
+    evidence: [live-objects, source-trace]
+  - id: "5.2"
+    chapter: The chain
+    visual: 'The VGR card with its VGRC reference.'
+    narration: 'On the source, the VRG creates a VolumeGroupReplication. The VGR names the VGRC and carries the group selected claims.'
+    evidence: [live-objects, source-trace]
+  - id: "5.3"
+    chapter: The chain
+    visual: 'The internal group VolumeReplication and its dataSource arrow from the VGR.'
+    narration: 'csi-addons sees the VGR and creates one internal VolumeReplication. Its dataSource is the VGR, and its class is the companion VRC.'
+    evidence: [live-objects, source-trace]
+  - id: "5.4"
+    chapter: The chain
+    visual: 'The array volume group, protection policy and replication session.'
+    narration: 'The Dell driver reads that class and creates the array volume group, the protection policy, the replication rule and the session. The array copies the group to the peer.'
+    evidence: [live-objects, upstream-doc, source-trace]
+    pause_after: 1.5
+  - id: "5.5"
+    chapter: The chain
+    visual: 'The report arrows back from the array and the VRG to the DRPC.'
+    narration: 'The VRG watches the result and reports it. The DRPC summarizes it as Protected. That is the chain from a label on a claim to a session on the array.'
+    evidence: [live-objects, source-trace]
+
+  - id: "6.1"
+    chapter: What you configure
+    visual: 'Checklist one: the StorageClass labels and array ID.'
+    narration: 'So what do you actually create? First, a StorageClass with the three labels and the array ID.'
+    evidence: [live-objects, setup-doc]
+  - id: "6.2"
+    chapter: What you configure
+    visual: 'Checklist two: the VGRC YAML.'
+    narration: 'Second, a VGRC with the same pair ID, the local storage ID, the resync label, and the array parameters.'
+    evidence: [live-objects, setup-doc]
+  - id: "6.3"
+    chapter: What you configure
+    visual: 'Checklist three: the companion group VRC YAML.'
+    narration: 'Third, the companion group VRC with the matching replication ID and the same interval. Do not create a per-volume VRC for this workload.'
+    evidence: [live-objects, setup-doc]
+  - id: "6.4"
+    chapter: What you configure
+    visual: 'Checklist four: the DRPolicy and DRPC.'
+    narration: 'Fourth, a DRPolicy with the matching interval and a DRPC whose selector matches only the group claims. Then let Ramen build the rest.'
+    evidence: [live-objects, setup-doc]
+
+  - id: "7.1"
+    chapter: How to verify
+    visual: 'Command panel: oc get vgr.'
+    narration: 'Verify the group object. oc get vgr shows the VGR and its class. The state should be Primary on the source.'
+    evidence: [live-objects, setup-doc]
+  - id: "7.2"
+    chapter: How to verify
+    visual: 'Command panel: group VolumeReplication and VolumeGroupReplicationContent.'
+    narration: 'Verify the internal copy. The group VolumeReplication names the companion VRC. The VGRC content carries the destination group ID and the volume mappings.'
+    evidence: [live-objects, upstream-doc]
+  - id: "7.3"
+    chapter: How to verify
+    visual: 'PowerStore Volume Groups and session state.'
+    narration: 'Verify the array. The volume group exists on both arrays, the session is OK, and the destination group is not writable while it is secondary.'
+    evidence: [live-objects, upstream-doc]
+
+  - id: "8.1"
+    chapter: Recap
+    visual: 'Full chain recap, one layer at a time.'
+    narration: 'The chain in one breath. The group claims are selected by the DRPC, the VRG creates the group object, the group object creates the internal copy, and the copy names the companion class that drives the array.'
+    evidence: [upstream-doc, live-objects]
+  - id: "8.2"
+    chapter: Recap
+    visual: 'Three-sentence closing card.'
+    narration: 'Remember three sentences. The VGRC is the group class. The companion VRC is the class for the internal group copy, not a per-volume test. The DRPolicy grouping flag is the proof that both sides matched. If grouping is true and the group copy is Primary, the group is protected.'
+    evidence: [upstream-doc, live-objects]
+    pause_after: 2.5
