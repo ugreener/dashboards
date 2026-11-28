@@ -71,7 +71,7 @@ const EDGES: Record<string, Edge> = {
   gvrVrc: {d: 'M800,860 C850,860 898,860 898,820 L898,550 L918,550', label: 'names', lx: 950, ly: 720, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 550], ang: 0, dashed: true},
   gvrVg: {d: 'M450,925 L450,958', color: C.blue, intro: '5.4', src: 'gvr', dst: 'vg', end: [450, 958], ang: 90},
   vgSession: {d: 'M450,1070 L450,1108', color: C.green, intro: '5.4', src: 'vg', dst: 'session', end: [450, 1108], ang: 90},
-  sessionVsaB: {d: 'M800,1165 C840,1165 840,1385 1200,1385 C1600,1385 1840,1385 1840,1262', label: 'copies to', lx: 1760, ly: 1300, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
+  sessionVsaB: {d: 'M800,1165 C835,1165 850,1210 850,1260 L850,1360 Q850,1390 880,1390 L1810,1390 Q1840,1390 1840,1360 L1840,1262', label: 'copies to', lx: 1760, ly: 1300, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
   selector: {d: 'M920,990 C920,990 920,800 912,760 C900,700 850,560 820,447', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 447], ang: 180, dashed: true},
   vrgDrpc: {d: 'M1700,1128 C1730,1128 1730,990 1702,990', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 990], ang: 180, dashed: true},
 };
