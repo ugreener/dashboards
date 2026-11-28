@@ -13,7 +13,7 @@ export const NODES: Record<string, Node> = {
   sc: {kind: 'StorageClass', name: 'powerstore-sc-group', role: 'creates the group disks', scope: 'labels: storageid / replicationid / groupreplicationid', box: [920, 170, 780, 115], color: C.amber},
   vgrc: {kind: 'VolumeGroupReplicationClass', name: 'powerstore-vgrc-15m', role: 'how the group is copied', scope: 'groupreplicationid 4251c970ec7af885d6ec79c1d2c40661', lines: ['groupreplicationid 4251c970ec7af885d6ec79c1d2c40661', 'resync-on-primary: true'], box: [920, 320, 780, 125], color: C.amber},
   vrc: {kind: 'VolumeReplicationClass', name: 'powerstore-vrc-group-15m', role: 'class for the internal group copy', scope: 'replicationid a906f2ca7dcc4f6f804b9628ae5c71fd', lines: ['replicationid a906f2ca7dcc4f6f804b9628ae5c71fd', 'companion, not per volume'], box: [920, 480, 780, 125], color: C.amber},
-  policy: {kind: 'DRPolicy', name: 'dr-policy-15m', role: 'which clusters and how often', scope: 'spoke-0 + spoke-1 · 15m · peer class powerstore-sc-group · grouping: true', box: [920, 770, 780, 105], color: C.orange},
+  policy: {kind: 'DRPolicy', name: 'dr-policy-15m', role: 'which clusters and how often', scope: 'spoke-0 + spoke-1 · 15m interval', lines: ['spoke-0 + spoke-1 · 15m interval', 'peer class powerstore-sc-group · grouping: true'], box: [920, 770, 780, 115], color: C.orange},
   drpc: {kind: 'DRPlacementControl', name: 'hammerdb-drpc', role: 'protect this application', scope: 'namespace hammerdb · selector appname=hammerdb-rhel9-grp', box: [920, 910, 780, 110], color: C.orange},
   vrg: {kind: 'VolumeReplicationGroup', name: 'hammerdb-drpc', role: 'reports protection', scope: 'namespace openshift-dr-ops · Primary on the source', box: [920, 1050, 780, 105], color: C.orange},
   vgr: {kind: 'VolumeGroupReplication', name: 'vgr-4251c970ec7af885d6ec79c1d2c40661-hammerdb-drpc', role: 'the group object Ramen creates', scope: 'classes: powerstore-vgrc-15m + powerstore-vrc-group-15m · state Primary', box: [920, 1190, 780, 150], color: C.orange, nameSize: 18},
@@ -67,13 +67,13 @@ const EDGES: Record<string, Edge> = {
   uses: {d: 'M820,460 C860,360 880,260 918,235', label: 'uses', lx: 870, ly: 350, color: C.blue, intro: '2.1', src: 'group', dst: 'sc', end: [918, 235], ang: 0},
   select1: {d: 'M1700,822 C1770,822 1770,400 1702,382', color: C.orange, intro: '3.5', src: 'policy', dst: 'vgrc', end: [1702, 382], ang: 180},
   select2: {d: 'M1700,822 C1778,822 1778,542 1702,542', color: C.orange, intro: '3.5', src: 'policy', dst: 'vrc', end: [1702, 542], ang: 180},
-  vgrGvr: {d: 'M920,1265 C850,1265 850,860 802,860', label: 'creates', lx: 850, ly: 1080, color: C.purple, intro: '5.3', src: 'vgr', dst: 'gvr', end: [800, 860], ang: 180},
-  gvrVrc: {d: 'M800,860 C890,860 890,542 918,542', label: 'names', lx: 860, ly: 700, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 542], ang: 0, dashed: true},
+  vgrGvr: {d: 'M920,1265 C860,1265 860,860 802,860', label: 'creates', lx: 860, ly: 1080, color: C.purple, intro: '5.3', src: 'vgr', dst: 'gvr', end: [800, 860], ang: 180},
+  gvrVrc: {d: 'M800,860 C890,860 890,542 918,542', label: 'names', lx: 890, ly: 790, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 542], ang: 0, dashed: true},
   gvrVg: {d: 'M450,925 L450,958', color: C.blue, intro: '5.4', src: 'gvr', dst: 'vg', end: [450, 958], ang: 90},
   vgSession: {d: 'M450,1070 L450,1108', color: C.green, intro: '5.4', src: 'vg', dst: 'session', end: [450, 1108], ang: 90},
   sessionVsaB: {d: 'M800,1165 C840,1165 840,1400 1200,1400 C1600,1400 1820,1320 1820,1262', label: 'copies to', lx: 1300, ly: 1400, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
-  selector: {d: 'M920,965 C900,965 895,600 822,460', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 460], ang: 180, dashed: true},
-  vrgDrpc: {d: 'M1700,1102 C1760,1102 1760,965 1702,965', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 965], ang: 180, dashed: true},
+  selector: {d: 'M920,965 C920,965 920,800 912,760 C900,700 850,560 820,447', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 447], ang: 180, dashed: true},
+  vrgDrpc: {d: 'M1700,1102 C1730,1102 1730,965 1702,965', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 965], ang: 180, dashed: true},
 };
 
 export type Ctx = {id: string; f: number; dur: number; zoom: number};
@@ -120,11 +120,14 @@ export const World: React.FC<{c: Ctx}> = ({c}) => {
 
   return (
     <div style={{position: 'absolute', width: 2500, height: 1500}}>
-      {REGIONS.map((r) => (
-        <div key={r.key} style={{position: 'absolute', inset: 0, opacity: keys.length === 0 || keys.some((k) => REGION_OF[k] === r.key) ? 1 : 0.15}}>
-          <Region b={r.b} title={r.title} sub={r.sub} color={r.color} />
-        </div>
-      ))}
+      {REGIONS.map((r) => {
+        const active = keys.length === 0 || keys.some((k) => REGION_OF[k] === r.key);
+        return (
+          <div key={r.key} style={{position: 'absolute', inset: 0, opacity: active ? 1 : 0.12}}>
+            <Region b={r.b} title={r.title} sub={r.sub} color={r.color} hideTitle={phase(c.id) >= 3 && !active} />
+          </div>
+        );
+      })}
       <div style={{position: 'absolute', left: 80, top: 315, width: 740, height: 310, border: `2px dashed ${C.green}`, borderRadius: 18, opacity: groupFocus, background: `${C.green}08`}}>
         <div style={{position: 'absolute', left: 20, top: -16, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.green}`, fontFamily: mono, fontSize: 17, color: C.green}}>the group · appname=hammerdb-rhel9-grp</div>
       </div>

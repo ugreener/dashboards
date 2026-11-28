@@ -156,7 +156,37 @@ export const TEXT_BEATS = new Set(Object.keys(PANEL_DATA));
 export const YAML_BEATS = new Set(Object.keys(YAML_DATA));
 export const PANEL_BEATS = new Set([...TEXT_BEATS, ...YAML_BEATS]);
 
+const SplitPanel: React.FC<{f: number; dur: number}> = ({f, dur}) => {
+  const a = prog(f, 0, 24);
+  const strike = prog(f, dur * 0.18, dur * 0.18 + 26);
+  return (
+    <div style={{position: 'absolute', inset: 0, fontFamily: sans, opacity: a}}>
+      <div style={{position: 'absolute', left: 120, top: 150, fontSize: 40, fontWeight: 800, color: C.text}}>Same API kind, different source</div>
+      <div style={{position: 'absolute', left: 120, top: 205, width: 1680, fontSize: 26, color: C.dim}}>Both objects are VolumeReplication. Only the data source differs.</div>
+      <div style={{position: 'absolute', left: 120, top: 290, width: 780, height: 470, padding: 30, border: `2px solid ${C.border}`, borderRadius: 20, background: C.panel, opacity: 0.72, overflow: 'hidden'}}>
+        <div style={{fontFamily: mono, fontSize: 24, color: C.red, letterSpacing: 1.5}}>PER-VOLUME PATH</div>
+        <div style={{fontFamily: mono, fontSize: 21, color: C.faint, marginTop: 8}}>not used in this lab</div>
+        <div style={{fontFamily: mono, fontSize: 34, color: C.text, fontWeight: 600, marginTop: 34}}>VolumeReplication</div>
+        <div style={{fontFamily: mono, fontSize: 26, color: C.dim, marginTop: 24}}>dataSource.kind:</div>
+        <div style={{fontFamily: mono, fontSize: 32, color: C.red, fontWeight: 600, marginTop: 2}}>PersistentVolumeClaim</div>
+        <div style={{fontSize: 24, color: C.dim, marginTop: 26, lineHeight: 1.4}}>One claim at a time. The upstream standalone path carries a known issue.</div>
+        <div style={{position: 'absolute', left: 30, top: 250, width: 860, height: 4, background: C.red, transform: `rotate(-26deg) scaleX(${strike})`, transformOrigin: 'left center'}} />
+      </div>
+      <div style={{position: 'absolute', left: 1020, top: 290, width: 780, height: 470, padding: 30, border: `2px solid ${C.purple}`, borderRadius: 20, background: C.panel, boxShadow: `0 0 40px ${C.purple}33`}}>
+        <div style={{fontFamily: mono, fontSize: 24, color: C.purple, letterSpacing: 1.5}}>GROUP PATH · THIS LAB</div>
+        <div style={{fontFamily: mono, fontSize: 21, color: C.green, marginTop: 8}}>the only path the workloads use</div>
+        <div style={{fontFamily: mono, fontSize: 34, color: C.text, fontWeight: 600, marginTop: 34}}>VolumeReplication</div>
+        <div style={{fontFamily: mono, fontSize: 26, color: C.dim, marginTop: 24}}>dataSource.kind:</div>
+        <div style={{fontFamily: mono, fontSize: 32, color: C.purple, fontWeight: 600, marginTop: 2}}>VolumeGroupReplication</div>
+        <div style={{fontSize: 24, color: C.dim, marginTop: 26, lineHeight: 1.4}}>Its data source is the VGR. One internal copy covers every claim in the group.</div>
+      </div>
+      <div style={{position: 'absolute', left: 120, top: 810, width: 1680, textAlign: 'center', fontSize: 28, color: C.text}}>This lab runs only the group path. No per-volume VolumeReplication exists on the workloads.</div>
+    </div>
+  );
+};
+
 export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f, dur}) => {
+  if (id === '3.3') return <SplitPanel f={f} dur={dur} />;
   const d = PANEL_DATA[id];
   if (!d) return null;
   const a = prog(f, 0, 24);
