@@ -6,7 +6,7 @@ beats:
   - id: "0.1"
     chapter: Cold open
     visual: 'Cold-open title panel. The full chain sits dimmed behind it.'
-    narration: 'Two disks hold one database. If only one disk moves to the other site, the database cannot start. The disks must move together. Protecting them as a group needs four kinds of object, and one internal class that most people miss. This video builds that chain in plain language, using the real names from this lab.'
+    narration: 'Two disks hold one database. If only one disk moves to the other site, the database cannot start. The disks must move together. Protecting them as a group needs four kinds of object, and one internal object that most people miss. This video builds that chain in plain language, using the real names from this lab.'
     evidence: [upstream-doc, live-objects]
     pause_after: 2
 
@@ -26,8 +26,8 @@ beats:
     chapter: First, the basics
     visual: 'Glossary card: StorageClass.'
     card: {kind: 'Storage object', name: 'StorageClass', role: 'the recipe for creating a disk'}
-    def: {what: 'A cluster object that names the driver and the array that create a disk.', creator: 'The storage administrator creates it.', reader: 'Kubernetes and Ramen read it.', where: 'Cluster-scoped, on each spoke.', analogy: 'A recipe card: the kitchen and the dish are written on it.'}
-    narration: 'A StorageClass is the recipe for creating a disk. It names the driver and the array. Its labels also tell Ramen which replication classes can protect the disk. That second job is the one people forget.'
+    def: {what: 'A cluster object that names the driver, the program that talks to the array, and the array that creates a disk.', creator: 'The storage administrator creates it.', reader: 'Kubernetes and Ramen read it.', where: 'Cluster-scoped, on each spoke.', analogy: 'A recipe card: the kitchen and the dish are written on it.'}
+    narration: 'A StorageClass is the recipe for creating a disk. It names the driver and the array. The driver is the program that talks to the storage. Its labels also tell Ramen which replication classes can protect the disk. That second job is the one people forget.'
     evidence: [general-knowledge, live-objects]
   - id: "1.4"
     chapter: First, the basics
@@ -52,7 +52,7 @@ beats:
   - id: "2.2"
     chapter: The group
     visual: 'Highlight the DRPC selector label and the consistency-group label.'
-    narration: 'The DRPC selects them with appname equals hammerdb-rhel9-grp. Ramen adds the consistency-group label. That label is how the disks stay together.'
+    narration: 'The protection request selects them with appname equals hammerdb-rhel9-grp. Ramen adds the consistency-group label. That label is how the disks stay together.'
     evidence: [live-objects, setup-doc]
   - id: "2.3"
     chapter: The group
@@ -68,7 +68,7 @@ beats:
   - id: "3.2"
     chapter: The two classes
     visual: 'The companion VRC card beside the VGRC.'
-    narration: 'The second is a companion VolumeReplicationClass. Its name contains group. It is the class for the internal VolumeReplication that csi-addons creates from the group object.'
+    narration: 'The second is a companion VolumeReplicationClass. Its name contains group. The DRPolicy grouping flag needs both a replication ID from this class and a group replication ID from the VGRC. That is why the companion exists.'
     evidence: [upstream-doc, live-objects, source-trace]
   - id: "3.3"
     chapter: The two classes
@@ -79,12 +79,12 @@ beats:
   - id: "3.4"
     chapter: The two classes
     visual: 'The three labels on the StorageClass, VGRC and companion VRC.'
-    narration: 'The two classes share three labels. storageid identifies the local array. groupreplicationid identifies the pair. replicationid is the companion pair ID. They must match across both clusters.'
+    narration: 'Across the two classes there are three labels. storageid identifies the local array. groupreplicationid identifies the group pair. replicationid is the companion pair ID. They must match across both clusters.'
     evidence: [live-objects, upstream-doc]
   - id: "3.5"
     chapter: The two classes
     visual: 'The DRPolicy peer class with grouping true.'
-    narration: 'The DRPolicy reads those labels from the StorageClass and the classes. When both sides match, the policy reports the peer class with grouping true. That flag is the proof the group is wired end to end.'
+    narration: 'The policy object matches a StorageClass to a VRC and a VGRC. When both match, it reports the peer class with grouping true. That flag is the proof the group is wired end to end.'
     evidence: [live-objects, upstream-doc]
     pause_after: 1.5
 
@@ -112,12 +112,12 @@ beats:
   - id: "5.2"
     chapter: The chain
     visual: 'The VGR card with its VGRC reference.'
-    narration: 'On the source, the VRG creates a VolumeGroupReplication. The VGR names the VGRC and carries the group selected claims.'
+    narration: 'On the source, the VRG creates a VolumeGroupReplication. The VGR names the VGRC and the companion VRC that Ramen selected, and carries the group selected claims.'
     evidence: [live-objects, source-trace]
   - id: "5.3"
     chapter: The chain
     visual: 'The internal group VolumeReplication and its dataSource arrow from the VGR.'
-    narration: 'csi-addons sees the VGR and creates one internal VolumeReplication. Its dataSource is the VGR, and its class is the companion VRC.'
+    narration: 'The csi-addons controller, the translator between Ramen and the driver, sees the VGR and creates one internal VolumeReplication. Its dataSource is the VGR, and its class is the companion VRC that Ramen already put in the VGR.'
     evidence: [live-objects, source-trace]
   - id: "5.4"
     chapter: The chain

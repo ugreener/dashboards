@@ -49,6 +49,8 @@ import {buildTimeline as buildTimeline12906} from './dfbugs-12906/timeline';
 import {VirtDr499} from './virtdr-499/Video';
 import {buildTimeline as buildTimeline499} from './virtdr-499/timeline';
 import {buildTimeline as buildTimelineEF} from './enroll-first-protection/timeline';
+import {GroupedReplication} from './grouped-replication/Video';
+import {buildTimeline as buildTimelineGR} from './grouped-replication/timeline';
 
 const ALL_PAG = Array.from({length: 7}, (_, i) => i);
 const ALL_PBG = Array.from({length: 8}, (_, i) => i);
@@ -71,6 +73,7 @@ const ALL_12906 = Array.from({length: 8}, (_, i) => i);
 
 const ALL = Array.from({length: 16}, (_, i) => i);
 const ALL_CL = Array.from({length: 8}, (_, i) => i);
+const ALL_GR = Array.from({length: 9}, (_, i) => i);
 const ALL_CV = Array.from({length: 7}, (_, i) => i);
 const ALL_ZP = Array.from({length: 13}, (_, i) => i);
 const ALL_VL2 = Array.from({length: 8}, (_, i) => i);
@@ -79,6 +82,15 @@ const ALL_343R = Array.from({length: 8}, (_, i) => i);
 
 export const Root: React.FC = () => (
   <>
+    <Composition
+      id="grouped-replication"
+      component={GroupedReplication}
+      durationInFrames={Math.max(1, buildTimelineGR(ALL_GR).total)}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      defaultProps={{chapters: ALL_GR}}
+    />
     <Composition
       id="dfbugs-12906"
       component={Dfbugs12906}

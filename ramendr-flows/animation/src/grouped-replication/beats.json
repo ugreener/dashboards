@@ -1,0 +1,143 @@
+{
+ "0.1": {
+  "chapter": "Cold open"
+ },
+ "1.1": {
+  "chapter": "First, the basics"
+ },
+ "1.2": {
+  "chapter": "First, the basics",
+  "card": {
+   "kind": "Kubernetes object",
+   "name": "PersistentVolumeClaim",
+   "role": "the application's request for a disk"
+  },
+  "def": {
+   "what": "A request for a disk of a certain size and storage class.",
+   "creator": "The application or its manifest creates it.",
+   "reader": "Kubernetes binds it to a real volume.",
+   "where": "In the application namespace.",
+   "analogy": "A restaurant order: the dish, the size, and the kitchen that should make it."
+  }
+ },
+ "1.3": {
+  "chapter": "First, the basics",
+  "card": {
+   "kind": "Storage object",
+   "name": "StorageClass",
+   "role": "the recipe for creating a disk"
+  },
+  "def": {
+   "what": "A cluster object that names the driver, the program that talks to the array, and the array that creates a disk.",
+   "creator": "The storage administrator creates it.",
+   "reader": "Kubernetes and Ramen read it.",
+   "where": "Cluster-scoped, on each spoke.",
+   "analogy": "A recipe card: the kitchen and the dish are written on it."
+  }
+ },
+ "1.4": {
+  "chapter": "First, the basics",
+  "card": {
+   "kind": "Replication object",
+   "name": "VolumeReplicationClass",
+   "role": "a class that tells the storage how to copy"
+  },
+  "def": {
+   "what": "A cluster object that carries the source array, target array, remote system, mode, RPO and interval for a copy.",
+   "creator": "The storage administrator creates it.",
+   "reader": "Ramen and csi-addons read it.",
+   "where": "Cluster-scoped, on each spoke.",
+   "analogy": "A shipping instruction: from where, to where, how often."
+  }
+ },
+ "1.5": {
+  "chapter": "First, the basics",
+  "card": {
+   "kind": "Group concept",
+   "name": "Replication group",
+   "role": "a set of disks that must move together"
+  },
+  "def": {
+   "what": "A set of claims that are copied and promoted as one unit.",
+   "creator": "The application labels the claims, and Ramen selects them.",
+   "reader": "The group classes and the storage driver.",
+   "where": "Across the two arrays in the pair.",
+   "analogy": "A shipping container: the boxes inside do not travel separately."
+  }
+ },
+ "2.1": {
+  "chapter": "The group"
+ },
+ "2.2": {
+  "chapter": "The group"
+ },
+ "2.3": {
+  "chapter": "The group"
+ },
+ "3.1": {
+  "chapter": "The two classes"
+ },
+ "3.2": {
+  "chapter": "The two classes"
+ },
+ "3.3": {
+  "chapter": "The two classes"
+ },
+ "3.4": {
+  "chapter": "The two classes"
+ },
+ "3.5": {
+  "chapter": "The two classes"
+ },
+ "4.1": {
+  "chapter": "The policy and the booking"
+ },
+ "4.2": {
+  "chapter": "The policy and the booking"
+ },
+ "4.3": {
+  "chapter": "The policy and the booking"
+ },
+ "5.1": {
+  "chapter": "The chain"
+ },
+ "5.2": {
+  "chapter": "The chain"
+ },
+ "5.3": {
+  "chapter": "The chain"
+ },
+ "5.4": {
+  "chapter": "The chain"
+ },
+ "5.5": {
+  "chapter": "The chain"
+ },
+ "6.1": {
+  "chapter": "What you configure"
+ },
+ "6.2": {
+  "chapter": "What you configure"
+ },
+ "6.3": {
+  "chapter": "What you configure"
+ },
+ "6.4": {
+  "chapter": "What you configure"
+ },
+ "7.1": {
+  "chapter": "How to verify"
+ },
+ "7.2": {
+  "chapter": "How to verify"
+ },
+ "7.3": {
+  "chapter": "How to verify"
+ },
+ "8.1": {
+  "chapter": "Recap"
+ },
+ "8.2": {
+  "chapter": "Recap"
+ }
+}
