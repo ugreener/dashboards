@@ -68,10 +68,10 @@ const EDGES: Record<string, Edge> = {
   select1: {d: 'M1700,822 C1770,822 1770,400 1702,382', color: C.orange, intro: '3.5', src: 'policy', dst: 'vgrc', end: [1702, 382], ang: 180},
   select2: {d: 'M1700,822 C1778,822 1778,542 1702,542', color: C.orange, intro: '3.5', src: 'policy', dst: 'vrc', end: [1702, 542], ang: 180},
   vgrGvr: {d: 'M920,1265 C860,1265 860,860 802,860', label: 'creates', lx: 860, ly: 1080, color: C.purple, intro: '5.3', src: 'vgr', dst: 'gvr', end: [800, 860], ang: 180},
-  gvrVrc: {d: 'M800,860 C900,860 1000,860 1000,760 L1000,630', label: 'names', lx: 1000, ly: 790, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [1000, 630], ang: 270, dashed: true},
+  gvrVrc: {d: 'M800,860 C850,860 898,860 898,820 L898,550 L918,550', label: 'names', lx: 950, ly: 720, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 550], ang: 0, dashed: true},
   gvrVg: {d: 'M450,925 L450,958', color: C.blue, intro: '5.4', src: 'gvr', dst: 'vg', end: [450, 958], ang: 90},
   vgSession: {d: 'M450,1070 L450,1108', color: C.green, intro: '5.4', src: 'vg', dst: 'session', end: [450, 1108], ang: 90},
-  sessionVsaB: {d: 'M800,1165 C840,1165 840,1320 1200,1320 C1600,1320 1820,1320 1820,1262', label: 'copies to', lx: 1300, ly: 1320, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
+  sessionVsaB: {d: 'M800,1165 C840,1165 840,1385 1200,1385 C1600,1385 1840,1385 1840,1262', label: 'copies to', lx: 1760, ly: 1300, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
   selector: {d: 'M920,990 C920,990 920,800 912,760 C900,700 850,560 820,447', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 447], ang: 180, dashed: true},
   vrgDrpc: {d: 'M1700,1128 C1730,1128 1730,990 1702,990', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 990], ang: 180, dashed: true},
 };
