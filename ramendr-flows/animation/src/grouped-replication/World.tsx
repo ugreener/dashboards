@@ -64,7 +64,7 @@ export const FOCUS: Record<string, string[]> = {
 
 type Edge = {d: string; label?: string; lx?: number; ly?: number; color: string; intro: string; src: string; dst: string; dashed?: boolean; end: [number, number]; ang: number};
 const EDGES: Record<string, Edge> = {
-  uses: {d: 'M820,460 C860,360 880,260 918,235', label: 'uses', lx: 870, ly: 350, color: C.blue, intro: '2.1', src: 'group', dst: 'sc', end: [918, 235], ang: 0},
+  uses: {d: 'M820,460 C860,360 880,260 918,235', color: C.blue, intro: '2.1', src: 'group', dst: 'sc', end: [918, 235], ang: 0},
   select1: {d: 'M1700,822 C1770,822 1770,400 1702,382', color: C.orange, intro: '3.5', src: 'policy', dst: 'vgrc', end: [1702, 382], ang: 180},
   select2: {d: 'M1700,822 C1778,822 1778,542 1702,542', color: C.orange, intro: '3.5', src: 'policy', dst: 'vrc', end: [1702, 542], ang: 180},
   vgrGvr: {d: 'M920,1265 C860,1265 860,860 802,860', label: 'creates', lx: 860, ly: 1080, color: C.purple, intro: '5.3', src: 'vgr', dst: 'gvr', end: [800, 860], ang: 180},
@@ -129,7 +129,8 @@ export const World: React.FC<{c: Ctx}> = ({c}) => {
         );
       })}
       <div style={{position: 'absolute', left: 80, top: 315, width: 740, height: 310, border: `2px dashed ${C.green}`, borderRadius: 18, opacity: groupFocus, background: `${C.green}08`}}>
-        <div style={{position: 'absolute', left: 20, top: -16, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.green}`, fontFamily: mono, fontSize: 17, color: C.green}}>the group · appname=hammerdb-rhel9-grp</div>
+        <div style={{position: 'absolute', left: 20, top: -16, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.green}`, fontFamily: mono, fontSize: 17, color: C.green}}>DRPC selector · appname=hammerdb-rhel9-grp</div>
+        <div style={{position: 'absolute', left: 20, top: 272, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.purple}`, fontFamily: mono, fontSize: 16, color: C.purple}}>consistency-group: 4251c970ec7af885d6ec79c1d2c40661</div>
       </div>
       {Object.entries(NODES).map(([key, n], i) => {
         const appear = firstWorldChapter ? prog(c.f, -12 + i * 5, 32 + i * 5) : 1;
