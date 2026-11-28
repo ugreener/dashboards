@@ -4,16 +4,16 @@ import {Card, Region} from '../components/primitives';
 import {prog} from '../lib/anim';
 
 export type Box = [number, number, number, number];
-type Node = {kind: string; name: string; role: string; scope: string; box: Box; color: string; nameSize?: number};
+type Node = {kind: string; name: string; role: string; scope: string; lines?: string[]; box: Box; color: string; nameSize?: number};
 
 export const NODES: Record<string, Node> = {
   vm: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the database that owns the disks', scope: 'namespace hammerdb · mounts both claims', box: [100, 170, 700, 120], color: C.green},
   pvc1: {kind: 'PersistentVolumeClaim', name: 'hammerdb-rhel9-rootdisk-grp', role: 'the root disk', scope: '35Gi · powerstore-sc-group', box: [100, 330, 700, 105], color: C.dim},
   pvc2: {kind: 'PersistentVolumeClaim', name: 'hammerdb-rhel9-datadisk-grp', role: 'the data disk', scope: '20Gi · powerstore-sc-group', box: [100, 460, 700, 105], color: C.dim},
   sc: {kind: 'StorageClass', name: 'powerstore-sc-group', role: 'creates the group disks', scope: 'labels: storageid / replicationid / groupreplicationid', box: [920, 170, 780, 115], color: C.amber},
-  vgrc: {kind: 'VolumeGroupReplicationClass', name: 'powerstore-vgrc-15m', role: 'how the group is copied', scope: 'groupreplicationid 4251c970ec7af885d6ec79c1d2c40661 · resync-on-primary: true', box: [920, 320, 780, 125], color: C.amber},
-  vrc: {kind: 'VolumeReplicationClass', name: 'powerstore-vrc-group-15m', role: 'class for the internal group copy', scope: 'replicationid a906f2ca7dcc4f6f804b9628ae5c71fd · companion, not per-volume', box: [920, 480, 780, 125], color: C.amber},
-  policy: {kind: 'DRPolicy', name: 'dr-policy-15m', role: 'which clusters and how often', scope: 'spoke-0 + spoke-1 · 15m interval', box: [920, 770, 780, 105], color: C.orange},
+  vgrc: {kind: 'VolumeGroupReplicationClass', name: 'powerstore-vgrc-15m', role: 'how the group is copied', scope: 'groupreplicationid 4251c970ec7af885d6ec79c1d2c40661', lines: ['groupreplicationid 4251c970ec7af885d6ec79c1d2c40661', 'resync-on-primary: true'], box: [920, 320, 780, 125], color: C.amber},
+  vrc: {kind: 'VolumeReplicationClass', name: 'powerstore-vrc-group-15m', role: 'class for the internal group copy', scope: 'replicationid a906f2ca7dcc4f6f804b9628ae5c71fd', lines: ['replicationid a906f2ca7dcc4f6f804b9628ae5c71fd', 'companion, not per volume'], box: [920, 480, 780, 125], color: C.amber},
+  policy: {kind: 'DRPolicy', name: 'dr-policy-15m', role: 'which clusters and how often', scope: 'spoke-0 + spoke-1 · 15m · peer class powerstore-sc-group · grouping: true', box: [920, 770, 780, 105], color: C.orange},
   drpc: {kind: 'DRPlacementControl', name: 'hammerdb-drpc', role: 'protect this application', scope: 'namespace hammerdb · selector appname=hammerdb-rhel9-grp', box: [920, 910, 780, 110], color: C.orange},
   vrg: {kind: 'VolumeReplicationGroup', name: 'hammerdb-drpc', role: 'reports protection', scope: 'namespace openshift-dr-ops · Primary on the source', box: [920, 1050, 780, 105], color: C.orange},
   vgr: {kind: 'VolumeGroupReplication', name: 'vgr-4251c970ec7af885d6ec79c1d2c40661-hammerdb-drpc', role: 'the group object Ramen creates', scope: 'classes: powerstore-vgrc-15m + powerstore-vrc-group-15m · state Primary', box: [920, 1190, 780, 150], color: C.orange, nameSize: 18},
@@ -65,16 +65,14 @@ export const FOCUS: Record<string, string[]> = {
 type Edge = {d: string; label?: string; lx?: number; ly?: number; color: string; intro: string; src: string; dst: string; dashed?: boolean; end: [number, number]; ang: number};
 const EDGES: Record<string, Edge> = {
   uses: {d: 'M820,460 C860,360 880,260 918,235', label: 'uses', lx: 870, ly: 350, color: C.blue, intro: '2.1', src: 'group', dst: 'sc', end: [918, 235], ang: 0},
-  select1: {d: 'M1700,822 C1770,822 1770,400 1702,382', label: 'selects', lx: 1772, ly: 600, color: C.orange, intro: '3.5', src: 'policy', dst: 'vgrc', end: [1702, 382], ang: 180},
+  select1: {d: 'M1700,822 C1770,822 1770,400 1702,382', color: C.orange, intro: '3.5', src: 'policy', dst: 'vgrc', end: [1702, 382], ang: 180},
   select2: {d: 'M1700,822 C1778,822 1778,542 1702,542', color: C.orange, intro: '3.5', src: 'policy', dst: 'vrc', end: [1702, 542], ang: 180},
-  drpcVrg: {d: 'M1310,1020 L1310,1048', color: C.green, intro: '5.1', src: 'drpc', dst: 'vrg', end: [1310, 1048], ang: 90},
-  vrgVgr: {d: 'M1310,1155 L1310,1188', color: C.green, intro: '5.2', src: 'vrg', dst: 'vgr', end: [1310, 1188], ang: 90},
   vgrGvr: {d: 'M920,1265 C850,1265 850,860 802,860', label: 'creates', lx: 850, ly: 1080, color: C.purple, intro: '5.3', src: 'vgr', dst: 'gvr', end: [800, 860], ang: 180},
-  gvrVrc: {d: 'M800,860 C860,860 860,542 918,542', label: 'names', lx: 860, ly: 700, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 542], ang: 0, dashed: true},
+  gvrVrc: {d: 'M800,860 C890,860 890,542 918,542', label: 'names', lx: 860, ly: 700, color: C.purple, intro: '5.3', src: 'gvr', dst: 'vrc', end: [918, 542], ang: 0, dashed: true},
   gvrVg: {d: 'M450,925 L450,958', color: C.blue, intro: '5.4', src: 'gvr', dst: 'vg', end: [450, 958], ang: 90},
   vgSession: {d: 'M450,1070 L450,1108', color: C.green, intro: '5.4', src: 'vg', dst: 'session', end: [450, 1108], ang: 90},
   sessionVsaB: {d: 'M800,1165 C840,1165 840,1400 1200,1400 C1600,1400 1820,1320 1820,1262', label: 'copies to', lx: 1300, ly: 1400, color: C.green, intro: '5.4', src: 'session', dst: 'vsaB', end: [1820, 1262], ang: 270},
-  selector: {d: 'M920,965 C870,965 850,600 822,460', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 460], ang: 180, dashed: true},
+  selector: {d: 'M920,965 C900,965 895,600 822,460', color: C.orange, intro: '4.3', src: 'drpc', dst: 'group', end: [820, 460], ang: 180, dashed: true},
   vrgDrpc: {d: 'M1700,1102 C1760,1102 1760,965 1702,965', color: C.cyan, intro: '5.5', src: 'vrg', dst: 'drpc', end: [1702, 965], ang: 180, dashed: true},
 };
 
@@ -141,7 +139,7 @@ export const World: React.FC<{c: Ctx}> = ({c}) => {
             kind={n.kind}
             name={n.name}
             role={n.role}
-            lines={[n.scope]}
+            lines={n.lines ?? [n.scope]}
             appear={appear}
             focus={focus(key)}
             hl={keys.includes(key) ? 0.22 : 0}
