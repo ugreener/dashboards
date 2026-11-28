@@ -24,7 +24,7 @@ export const NODES: Record<string, Node> = {
   vsaB: {kind: 'PowerStore array', name: 'VSA-B', role: 'target array', scope: 'spoke-1 · destination group', box: [1820, 1120, 580, 140], color: C.blue},
 };
 
-export const RECT = {...Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])), group: [80, 315, 740, 270] as Box} as Record<string, Box>;
+export const RECT = {...Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])), group: [80, 315, 740, 310] as Box} as Record<string, Box>;
 
 export const REGIONS: {key: string; b: {x: number; y: number; w: number; h: number}; title: string; sub?: string; color: string}[] = [
   {key: 'app', b: {x: 60, y: 80, w: 780, h: 620}, title: 'THE APPLICATION', sub: 'one database, two claims', color: C.green},
@@ -126,7 +126,7 @@ export const World: React.FC<{c: Ctx}> = ({c}) => {
           <Region b={r.b} title={r.title} sub={r.sub} color={r.color} />
         </div>
       ))}
-      <div style={{position: 'absolute', left: 80, top: 315, width: 740, height: 270, border: `2px dashed ${C.green}`, borderRadius: 18, opacity: groupFocus, background: `${C.green}08`}}>
+      <div style={{position: 'absolute', left: 80, top: 315, width: 740, height: 310, border: `2px dashed ${C.green}`, borderRadius: 18, opacity: groupFocus, background: `${C.green}08`}}>
         <div style={{position: 'absolute', left: 20, top: -16, padding: '4px 14px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.green}`, fontFamily: mono, fontSize: 17, color: C.green}}>the group · appname=hammerdb-rhel9-grp</div>
       </div>
       {Object.entries(NODES).map(([key, n], i) => {

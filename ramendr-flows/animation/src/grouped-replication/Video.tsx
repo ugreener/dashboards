@@ -13,7 +13,7 @@ type Meta = {card?: {kind: string; name: string; role: string}; def?: Def};
 const META = BEATS as Record<string, Meta>;
 
 type Cam = {x: number; y: number; z: number; sx: number; sy: number};
-const CAMS: Record<string, Partial<Cam>> = {};
+const CAMS: Record<string, Partial<Cam>> = {'2.2': {sx: 990}};
 
 const fit = (id: string): Cam => {
   const keys = FOCUS[id] ?? Object.keys(RECT);
