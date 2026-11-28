@@ -104,6 +104,11 @@ export const GroupedReplication: React.FC<{chapters: number[]}> = ({chapters}) =
   });
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%,#0b1320,${C.bg} 70%)`, overflow: 'hidden'}}>
+      {seg.type === 'beat' && b.id === '0.1' ? (
+        <div style={{position: 'absolute', left: 0, top: 0, opacity: 0.18, transformOrigin: '0 0', transform: 'translate(335px,300px) scale(0.5)'}}>
+          <World c={{id: '0.1', f, dur: b.audio, zoom: 0.5}} />
+        </div>
+      ) : null}
       {isWorld(ch) && !PANEL_ONLY.has(b.id) ? (
         <div style={{position: 'absolute', transformOrigin: '0 0', transform: `translate(${cam.sx - cam.x * cam.z}px,${cam.sy - cam.y * cam.z}px) scale(${cam.z})`}}>
           <World c={{id: b.id, f, dur: b.audio, zoom: cam.z}} />
