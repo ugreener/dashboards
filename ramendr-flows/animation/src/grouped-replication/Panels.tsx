@@ -141,9 +141,10 @@ export const YAML_DATA: Record<string, {title: string; lines: string[]; hl: numb
     color: C.purple,
     hl: [1, 2, 3, 5, 6],
     lines: [
-      'oc get volumereplication -n hammerdb -o custom-columns=\'NAME:.metadata.name,CLASS:.spec.volumeReplicationClass,SOURCE:.spec.dataSource.kind,STATE:.status.state\'',
-      'NAME                                      CLASS                        SOURCE                    STATE',
-      'vr-c20d5ca2-e01a-4a9a-aade-789ab83b5f2d   powerstore-vrc-group-15m     VolumeGroupReplication    Primary',
+      'oc get volumereplication -n hammerdb \\',
+      "  -o custom-columns='NAME:.metadata.name,CLASS:.spec.volumeReplicationClass,SOURCE:.spec.dataSource.kind'",
+      'NAME                                      CLASS                        SOURCE',
+      'vr-c20d5ca2-e01a-4a9a-aade-789ab83b5f2d   powerstore-vrc-group-15m     VolumeGroupReplication',
       '',
       'oc get volumegroupreplicationcontent vgrcontent-c20d5ca2-e01a-4a9a-aade-789ab83b5f2d -o jsonpath=\'{.status.destinationVolumeGroupID}{"\\n"}\'',
       '4e4b4d3b-371b-42e7-a86b-3d904330d7eb',
