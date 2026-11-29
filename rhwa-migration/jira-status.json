@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26T07:54:56.534Z",
+  "updated": "2026-11-29T17:51:23.942Z",
   "issues": {
     "RHWA-1391": {
       "status": "done",
@@ -377,8 +377,8 @@
       "parent": "RHWA-1138"
     },
     "RHWA-1256": {
-      "status": "todo",
-      "name": "New",
+      "status": "done",
+      "name": "Closed",
       "parent": "RHWA-1254"
     },
     "RHWA-1255": {
@@ -782,8 +782,8 @@
       "parent": "RHWA-969"
     },
     "RHWA-980": {
-      "status": "todo",
-      "name": "New",
+      "status": "done",
+      "name": "Closed",
       "parent": "RHWA-837"
     },
     "RHWA-979": {
