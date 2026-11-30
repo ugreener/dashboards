@@ -183,6 +183,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <div class="leg"><span class="ldot" style="background:var(--blue)"></span>Per-volume path</div>
 <div class="leg"><span class="ldot" style="background:var(--orange)"></span>Volume-group path</div>
 <div class="leg"><span class="ldot" style="background:var(--purple)"></span>What Ramen writes into the policy</div>
+<div class="leg"><span class="ldot" style="background:var(--cyan)"></span>Shared policy frame (both paths)</div>
 <div class="leg"><span class="lline"></span>Creates or selects</div>
 <div class="leg"><span class="lline dash" style="border-top-color:var(--purple)"></span>Status, not applied by a user</div>
 <div class="leg" style="border-left:1px solid var(--border);padding-left:14px">Dashed box = one comparison layer</div>
@@ -206,9 +207,9 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <!-- ============ LAYER 0: THE FRAME ============ -->
 <div class="band" style="left:20px;top:15px;width:1320px;height:185px"><span class="band-h">the frame &middot; one policy, two sites, one interval</span></div>
 
-<div class="blk" id="policy" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:45px;top:45px;width:610px;height:135px;border-color:var(--blue);border-left-width:5px">
+<div class="blk" id="policy" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:45px;top:45px;width:610px;height:135px;border-color:var(--cyan);border-left-width:5px">
 <div class="k">The frame &middot; hub object</div>
-<div class="t" style="color:var(--blue)">DRPolicy <code>dr-policy-15m</code></div>
+<div class="t" style="color:var(--cyan)">DRPolicy <code>dr-policy-15m</code></div>
 <div class="o">Pairs two clusters and fixes one interval. It names no StorageClass, no disk and no application.</div>
 <div class="mini"><div><b>spec.drClusters</b> spoke-0, spoke-1 &middot; <b>spec.schedulingInterval</b> 15m</div><div>Every replication class must repeat that interval exactly.</div></div>
 </div>
@@ -217,11 +218,11 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <div class="k">Written by Ramen &middot; status, never applied</div>
 <div class="t" style="color:var(--purple);font-size:12px">status.async.peerClasses</div>
 <div class="o">One entry per StorageClass family that both sites can pair. This is the bridge from the policy to the classes.</div>
-<div class="mini"><div><b>powerstore-sc</b> &middot; replicationID ba9d&hellip; &middot; storageID 3cda&hellip; / dffb&hellip;</div><div><b>powerstore-sc-group</b> &middot; grouping: true &middot; groupreplicationID 4251&hellip; &middot; storageID f39e&hellip; / 3504&hellip;</div></div>
+<div class="mini"><div><b>powerstore-sc</b> &middot; replicationID ba9d&hellip; &middot; storageID 3cda&hellip; and dffb&hellip;</div><div><b>powerstore-sc-group</b> &middot; grouping: true &middot; groupreplicationID 4251&hellip; &middot; storageID f39e&hellip; and 3504&hellip;</div></div>
 </div>
 
 <!-- ============ LAYER 1: THE WORKLOAD ============ -->
-<div class="band" style="left:20px;top:210px;width:1320px;height:168px"><span class="band-h">the workload &middot; the same two disks either way</span></div>
+<div class="band" style="left:20px;top:210px;width:1320px;height:178px"><span class="band-h">the workload &middot; the same two disks either way</span></div>
 
 <div class="blk" id="vm" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:45px;top:240px;width:470px;height:130px;border-color:var(--border)">
 <div class="k">The workload &middot; unchanged</div>
@@ -928,7 +929,8 @@ ORDER.forEach(function(id){
   var d=BLOCKS[id]; if(!d) return;
   var c=document.createElement('div');
   c.className='xcard';
-  var colour = id==='peerclasses' ? 'var(--purple)'
+  var colour = id==='policy' ? 'var(--cyan)'
+             : id==='peerclasses' ? 'var(--purple)'
              : id.indexOf('grp')>=0||id==='scgrp'||id==='groupclasses'||id==='objgrp'||id==='arraygrp'||id==='resultgrp' ? 'var(--orange)'
              : 'var(--blue)';
   c.style.borderLeftColor=colour;
