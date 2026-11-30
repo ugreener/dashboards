@@ -171,7 +171,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 </div>
 </div>
 <p class="terms"><b>A few more words used below.</b> A <b>VSA</b> is one Dell PowerStore array in this lab, built from two virtual machines. A <b>spoke</b> is one OpenShift cluster and its site: spoke-0 is edge95 and owns VSA-A, spoke-1 is edge97 and owns VSA-B. The <b>hub</b> (edge36) is the coordinator: it holds the policy, the application's DR object and the console. It has no storage array of its own. A <b>consistency point</b> is one moment in time that a set of disks is copied together, so a database's data and log come from the same moment. In the diagram, <b>VRC</b> is short for VolumeReplicationClass, <b>VGRC</b> for VolumeGroupReplicationClass, <b>VGR</b> for VolumeGroupReplication, and <b>DRPC</b> for DRPlacementControl. A <b>sidecar</b> is a helper container that runs beside the driver in the same pod.</p>
-<p class="foot">The picture is a comparison, not a live status page. It puts the per-volume layout on the left and the volume-group layout on the right so the same four layers line up: disk template, replication class, protection object, array result. The numbered chain below the picture explains the order in which the pieces must exist, which is the part that usually causes the confusion.</p>
+<p class="foot">The picture is a comparison, not a live status page. It puts the per-volume layout on the left and the volume-group layout on the right so the same four layers line up: disk template, replication class, protection object, array result. Only the volume-group side is installed in this lab; the per-volume side is shown for comparison. The numbered chain below the picture explains the order in which the pieces must exist, which is the part that usually causes the confusion.</p>
 </section>
 
 <section class="answer" aria-labelledby="shortH">
@@ -180,8 +180,8 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 </section>
 
 <div class="legend" aria-label="Diagram legend">
-<div class="leg"><span class="ldot" style="background:var(--blue)"></span>Per-volume path</div>
-<div class="leg"><span class="ldot" style="background:var(--orange)"></span>Volume-group path</div>
+<div class="leg"><span class="ldot" style="background:var(--blue)"></span>Per-volume path (comparison only)</div>
+<div class="leg"><span class="ldot" style="background:var(--orange)"></span>Volume-group path (current)</div>
 <div class="leg"><span class="ldot" style="background:var(--purple)"></span>What Ramen writes into the policy</div>
 <div class="leg"><span class="ldot" style="background:var(--cyan)"></span>Shared policy frame (both paths)</div>
 <div class="leg"><span class="lline"></span>Creates or selects</div>
@@ -245,13 +245,13 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 </div>
 
 <!-- ============ LAYER 2: STORAGE CLASS ============ -->
-<div class="band" style="left:20px;top:430px;width:655px;height:810px"><span class="band-h">per-volume layout &middot; one relationship per disk</span></div>
-<div class="band" style="left:685px;top:430px;width:655px;height:810px"><span class="band-h">volume-group layout &middot; one relationship for the set</span></div>
+<div class="band" style="left:20px;top:430px;width:655px;height:810px"><span class="band-h">per-volume layout &middot; comparison only, not used in this lab</span></div>
+<div class="band" style="left:685px;top:430px;width:655px;height:810px"><span class="band-h">volume-group layout &middot; current in this lab</span></div>
 
 <div class="blk" id="scpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:470px;width:619px;height:125px;border-color:var(--blue);border-left-width:5px">
 <div class="k">1 &middot; disk template</div>
 <div class="t" style="color:var(--blue)">powerstore-sc</div>
-<div class="o">One ordinary PowerStore volume per claim. Nothing in this class mentions grouping.</div>
+<div class="o">Not used for protected workloads in this lab. It remains for non-replicated volumes such as the Windows golden image.</div>
 <div class="mini"><div><b>storageid</b> 3cda927b&hellip; (this site) &middot; <b>replicationid</b> ba9d6e6f&hellip; (the pair)</div><div>no <b>groupreplicationid</b></div></div>
 </div>
 
@@ -265,7 +265,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <!-- ============ LAYER 3: REPLICATION CLASSES ============ -->
 <div class="blk" id="vrcpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:635px;width:619px;height:145px;border-color:var(--blue)">
 <div class="k">2 &middot; the class Ramen may pick</div>
-<div class="t" style="color:var(--blue)">powerstore-vrc-15m</div>
+<div class="t" style="color:var(--blue)">powerstore-vrc-15m (not installed)</div>
 <div class="o">The per-volume class. Its interval must equal the policy's 15m, and its labels must match the StorageClass above.</div>
 <div class="mini"><div><b>VolumeReplicationClass</b> &middot; storageid 3cda&hellip; + replicationid ba9d&hellip;</div><div><b>schedulingInterval</b> 15m &middot; source VSA-A (PS3b&hellip;) &rarr; target VSA-B (PSff&hellip;)</div></div>
 </div>
@@ -321,6 +321,22 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 
 <p class="dcap">The policy is drawn at the top because it frames both layouts, not because it is created first. The numbered chain below shows the real order: the StorageClasses and both replication classes must exist on both sites before the policy can write the peer entry, and only then can Ramen create the protection object on a spoke. The two layouts use the same driver, the same array and the same two disks; the only difference is the class the claim names and the classes that match it.</p>
 
+<!-- ============ THE CLASS MATRIX IN THIS LAB ============ -->
+<section class="tbl" aria-labelledby="labclassesH">
+<h2 id="labclassesH">The volume-group classes in this lab</h2>
+<p class="lead">Only the grouped layout is installed and tested. The per-volume side of the picture is shown for comparison; its classes are not installed. The current policy is 15m, so the 15m pair is the one in use.</p>
+<table>
+<thead><tr><th>Pair</th><th>Interval</th><th>Used by</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>powerstore-vgrc-15m</code> + <code>powerstore-vrc-group-15m</code></td><td>15m</td><td><code>dr-policy-15m</code>, the current setup case</td><td>The group class and its companion. The policy selects this pair for the grouped StorageClass.</td></tr>
+<tr><td><code>powerstore-vgrc-5m</code> + <code>powerstore-vrc-group-5m</code></td><td>5m</td><td>A 5m DRPolicy</td><td>The same pair with a shorter interval. It does not satisfy a 15m policy.</td></tr>
+<tr><td><code>powerstore-vrc-5m</code>, <code>powerstore-vrc-15m</code></td><td>5m / 15m</td><td>Not used in this lab</td><td>The per-volume classes were removed. <code>powerstore-sc</code> remains only for non-replicated volumes such as the Windows golden image.</td></tr>
+</tbody>
+</table>
+<p>Every <code>VolumeGroupReplicationClass</code> carries <code>ramendr.openshift.io/resync-on-primary: "true"</code>. The companion class is required: the group class alone does not make the policy entry grouped, and the group's internal companion <code>VolumeReplication</code> names the companion <code>VolumeReplicationClass</code>.</p>
+<p>The managed ApplicationSet DRPC selects its claims with <code>pvcSelector</code> (for example <code>appname=&lt;workload&gt;-mgd-grp</code>) and does not set <code>protectedNamespaces</code>. A discovered grouped app uses <code>protectedNamespaces</code> and the group label, for example <code>appname=hammerdb-rhel9-grp</code>.</p>
+</section>
+
 <!-- ============ THE CHAIN ============ -->
 <section class="sec" aria-labelledby="chainH">
 <h2 id="chainH">The matching chain, step by step</h2>
@@ -357,7 +373,7 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 <tr><td><code>ramendr.openshift.io/replicationid</code></td><td>A per-volume StorageClass and its VolumeReplicationClass; a group StorageClass and its <i>companion</i> VolumeReplicationClass</td><td>The replication relationship, independent of the interval. Sibling classes for 5m and 15m share it. The group family has its own value, separate from the per-volume pair's.</td><td>Yes, the same pair value on both sites.</td><td>No per-volume match. The claim gets no <code>VolumeReplication</code>; the group path loses its companion class.</td></tr>
 <tr><td><code>ramendr.openshift.io/groupreplicationid</code></td><td>A group StorageClass and its VolumeGroupReplicationClass</td><td>The grouped relationship. This is the extra label that tells Ramen the family can use a volume group.</td><td>Yes, the same pair value on both sites.</td><td>No group class match. Ramen cannot create a <code>VolumeGroupReplication</code> and the family stays per-volume.</td></tr>
 <tr><td><code>ramendr.openshift.io/consistency-group</code></td><td>The member PVCs, added by Ramen after the class is known</td><td>The value of the group ID, so the group object's selector can find every member claim.</td><td class="none">No, it is local to the site's claims.</td><td>The group selector misses the claim, so that disk is not in the group.</td></tr>
-<tr><td><code>ramendr.openshift.io/resync-on-primary</code></td><td>Optionally, the VolumeGroupReplicationClass</td><td>An optional trigger some builds read from the class to request reprotect after a failover. It is separate from the group object's <code>autoResync</code> field.</td><td>Yes, when used at all.</td><td>No effect unless the deployed build reads it from the class; it does not change matching or grouping.</td></tr>
+<tr><td><code>ramendr.openshift.io/resync-on-primary</code></td><td>Every VolumeGroupReplicationClass in this lab</td><td>The label this lab sets on both the 5m and 15m group classes to request reprotect after a failover. It is separate from the group object's <code>autoResync</code> field.</td><td>Yes. Required in this lab.</td><td>If the deployed build reads the class label and it is missing, the automatic reprotect trigger is not requested. It does not change class matching or grouping.</td></tr>
 </tbody>
 </table>
 </section>
@@ -371,12 +387,12 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 <tbody>
 <tr><td><code>DRPolicy</code> <code>dr-policy-15m</code></td><td class="none">Hub, cluster-scoped</td><td>Console enrollment or an administrator</td><td>Names the two clusters and the interval. Its status is where Ramen records which StorageClass families the pair can actually use.</td></tr>
 <tr><td><code>StorageClass</code> <code>powerstore-sc</code> / <code>powerstore-sc-group</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle, per-site manifests</td><td>Chooses the driver and the array, and carries the IDs that pair this site with the peer. Same name on both sites, different <code>storageid</code>.</td></tr>
-<tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The per-volume instruction: source and target array, remote system, RPO, 15m interval. Ramen names it on each per-disk <code>VolumeReplication</code>.</td></tr>
+<tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-15m</code> (not installed in this lab)</td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The per-volume instruction. It was removed from this lab because no test case uses the per-volume layout. The group companion class below is the current one.</td></tr>
 <tr><td><code>VolumeGroupReplicationClass</code> <code>powerstore-vgrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The group instruction. Ramen names it on the <code>VolumeGroupReplication</code>; csi-addons uses it to create and drive the group.</td></tr>
 <tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-group-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The companion class. The <code>VolumeGroupReplication</code> names it in <code>volumeReplicationClassName</code>, and csi-addons uses it for the companion <code>VolumeReplication</code> whose dataSource is the group. Its existence on both sites is also part of the policy's <code>grouping: true</code> decision.</td></tr>
-<tr><td><code>DRPlacementControl</code></td><td class="none">Hub: <code>openshift-gitops</code> for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Console enrollment or a manifest</td><td>Attaches one application to the policy. It carries the claim selector for a managed app (or the protected namespaces for a discovered one) and the preferred site, not a StorageClass name.</td></tr>
+<tr><td><code>DRPlacementControl</code></td><td class="none">Hub: <code>openshift-gitops</code> for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Console enrollment or a manifest</td><td>Attaches one application to the policy. For a managed ApplicationSet app it carries a <code>pvcSelector</code> (for example <code>appname=&lt;workload&gt;-mgd-grp</code>) and must not set <code>protectedNamespaces</code>. For a discovered app it uses <code>protectedNamespaces</code> and lives in <code>openshift-dr-ops</code>. It also carries the preferred site, not a StorageClass name.</td></tr>
 <tr><td><code>VolumeReplicationGroup</code></td><td class="none">One per application per site: the app namespace for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Ramen hub operator, delivered to each spoke</td><td>The site's record: which claims are protected, which peer class applies, and what the local state is.</td></tr>
-<tr><td><code>VolumeReplication</code></td><td class="none">Application namespace, one per disk on the per-volume path</td><td>The local Ramen operator</td><td>Requests replication of one claim and reports its state, last sync and errors.</td></tr>
+<tr><td><code>VolumeReplication</code></td><td class="none">Application namespace, one per disk on the per-volume path (not used in this lab)</td><td>The local Ramen operator</td><td>Requests replication of one claim and reports its state, last sync and errors. The group path uses the companion row below instead.</td></tr>
 <tr><td><code>VolumeGroupReplication</code></td><td class="none">Application namespace, one per application's group on the site holding the claims</td><td>The local Ramen operator</td><td>Requests replication of the whole set. It selects the member claims by label and names both group classes.</td></tr>
 <tr><td><code>VolumeGroupReplicationContent</code></td><td class="none">Cluster-scoped, one per group request</td><td>csi-addons</td><td>Holds the member volume handles and the destination group handle: the bridge between the Kubernetes group and the array volume group.</td></tr>
 <tr><td>Companion <code>VolumeReplication</code></td><td class="none">Application namespace, created beside the group object</td><td>csi-addons</td><td>The object that actually drives the array for the group. Its <code>dataSource.kind</code> is <code>VolumeGroupReplication</code>, not <code>PersistentVolumeClaim</code>.</td></tr>
@@ -388,7 +404,7 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 <!-- ============ COMPARISON TABLE ============ -->
 <section class="tbl" aria-labelledby="cmpH">
 <h2 id="cmpH">The two layouts, side by side</h2>
-<p class="lead">The same VM, the same two disks and the same array. The table repeats the comparison in words so it can be read without the picture.</p>
+<p class="lead">The same VM, the same two disks and the same array. The table repeats the comparison in words so it can be read without the picture. The per-volume column is shown for comparison only; it is not installed or tested in this lab.</p>
 <table>
 <thead><tr><th>Question</th><th>Per-volume layout</th><th>Volume-group layout</th></tr></thead>
 <tbody>
