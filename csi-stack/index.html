@@ -43,7 +43,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 
 .diagram-wrap{overflow:auto;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:#0a0e14}
 .zoom-sizer{position:relative}
-.diagram{position:relative;width:1400px;height:1400px;background:#0a0e14}
+.diagram{position:relative;width:1400px;height:1610px;background:#0a0e14}
 
 .band{position:absolute;border:2px dashed rgba(139,148,158,.35);border-radius:14px}
 .band-h{position:absolute;top:-12px;left:56px;background:#0a0e14;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
@@ -85,6 +85,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .sitecmp .none{color:var(--muted)}
 
 .dcap{font-size:11px;color:var(--muted);line-height:1.65;margin:0 0 18px;padding:0 2px}
+
+.abox{position:absolute;background:var(--card);border:2px solid var(--border);border-radius:10px;padding:10px 12px}
+.abox .k{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.abox .t{font-size:12px;font-weight:700;line-height:1.25;margin-top:3px}
+.abox .o{font-size:11px;color:var(--muted);line-height:1.5;margin-top:5px}
+.abox code{font-size:10px;word-break:break-all}
+#dia.dim > .abox{opacity:.45}
+.prov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.prov td:first-child{white-space:normal}
+.prov code{word-break:break-all}
 .flow{margin:22px 0 6px}
 .flow h2{font-size:15px;color:#fff;margin-bottom:4px}
 .flow .lead{font-size:12px;color:var(--muted);margin-bottom:12px}
@@ -117,7 +127,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 .pop-x:hover{color:#fff;background:#262c35}
 .pop-hint{font-size:10px;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
 
-@media(max-width:900px){.primer-grid,.flow-grid,.xgrid{grid-template-columns:1fr}.hdr{flex-direction:column}}
+@media(max-width:900px){.primer-grid,.flow-grid,.xgrid,.prov-grid{grid-template-columns:1fr}.hdr{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -126,6 +136,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <div>
 <h1>CSI and CSI-Addons: the DR stack, site by site</h1>
 <p class="sub">How a disaster-recovery request travels from the orchestrator down to a storage array, and which of those pieces run on the hub, on spoke-0 and on spoke-1. The two spokes hold the same software; the boxes show what actually differs.</p>
+<p class="sub">The Dell pieces come from three separate install artefacts: a driver image, an install bundle and a confidential image archive. The strip at the bottom of the drawing and the table below it separate what each one installs.</p>
 <p class="sub"><a href="../ramendr/">VirtDR architecture</a> &middot; <a href="../ramendr-flows/">VIRTDR-218 scenarios</a> &middot; <a href="../">All dashboards</a></p>
 </div>
 </header>
@@ -178,7 +189,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <div class="diagram-wrap" id="diagramWrap">
 <div class="zoom-sizer" id="zoomSizer">
 <div class="diagram" id="dia">
-<svg id="svg" style="position:absolute;top:0;left:0;width:1400px;height:1400px;pointer-events:none;z-index:10;overflow:visible" aria-hidden="true"></svg>
+<svg id="svg" style="position:absolute;top:0;left:0;width:1400px;height:1610px;pointer-events:none;z-index:10;overflow:visible" aria-hidden="true"></svg>
 
 <!-- ============ CONTRACTS: ABOVE EVERY SITE ============ -->
 <div class="band" style="left:20px;top:20px;width:1360px;height:160px"><span class="band-h">The two contracts &middot; they run nowhere</span></div>
@@ -365,17 +376,84 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <div class="o">Installs and runs the Ceph cluster itself.</div>
 </div>
 
-<div class="blk" id="ceph" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:1080px;top:1250px;width:270px;height:80px;border-color:var(--green);border-left-width:5px">
+<div class="blk" id="ceph" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:1080px;top:1250px;width:270px;height:88px;border-color:var(--green);border-left-width:5px">
 <div class="k">Ceph &middot; storage system</div>
 <div class="t" style="color:var(--green);font-size:13px">Ceph (RBD / CephFS)</div>
 <div class="o">Runs on the cluster's own disks, not on an appliance.</div>
 </div>
 
+<!-- ============ INSTALL ARTEFACTS: WHAT EACH ONE DELIVERS ============ -->
+<div class="band" style="left:20px;top:1400px;width:1360px;height:190px"><span class="band-h">Where the Dell pieces come from &middot; three install artefacts</span></div>
+
+<div class="abox" style="left:50px;top:1430px;width:420px;height:145px;border-left:5px solid var(--orange)">
+<div class="k">Install artefact 1 &middot; container image</div>
+<div class="t" style="color:var(--orange)">Driver image</div>
+<div class="o"><code>quay.io/martjack/csi-powerstore:v26.11.17</code>. Full digest in the section below. Supplies one container only: the driver, in the controller pod and in every node pod.</div>
+</div>
+
+<div class="abox" style="left:500px;top:1430px;width:430px;height:145px;border-left:5px solid var(--blue)">
+<div class="k">Install artefact 2 &middot; install bundle</div>
+<div class="t" style="color:var(--blue)">csi-powerstore-install.tar.gz</div>
+<div class="o">Supplies the Helm chart (both pod templates, CSIDriver, ConfigMap), names the sidecar images in <code>settings.yaml</code> (pulled from their registries at install), and carries the per-site manifests: StorageClasses, snapshot and replication classes, and the array Secret.</div>
+</div>
+
+<div class="abox" style="left:960px;top:1430px;width:390px;height:145px;border-left:5px solid #6e7681">
+<div class="k">Install artefact 3 &middot; image archive</div>
+<div class="t" style="color:#8b949e">csi-powerstore-image-confidential.tar.gz</div>
+<div class="o">Supplies one saved driver image and nothing else (this archive: version 2.18.0). It can be loaded into a registry, and the chart's values then pull it from there. No chart, sidecars, classes or Secret.</div>
+</div>
+
 </div>
 </div>
 </div>
 
-<p class="dcap">Read the diagram by box, not by row. Everything inside the hub box runs on the hub only. Everything inside a spoke box runs on that spoke, and the two spoke boxes hold the same software: only the array beside them differs. The strip at the bottom holds the two comparison stacks this lab does not deploy, Ceph and Dell CSM, and the two contracts sit above every box because a written specification runs nowhere. The board's first diagram also names NetApp Trident as an example of a CSI driver; any other CSI driver plugs into the same contracts, and support for CSI-Addons varies by driver.</p>
+<p class="dcap">Read the diagram by box, not by row. Everything inside the hub box runs on the hub only. Everything inside a spoke box runs on that spoke, and the two spoke boxes hold the same software: only the array beside them differs. The strip at the bottom holds the two comparison stacks this lab does not deploy, Ceph and Dell CSM, and the two contracts sit above every box because a written specification runs nowhere. The last strip names the three install artefacts the Dell pieces come from; the table right after this paragraph lists every piece against its artefact. The board's first diagram also names NetApp Trident as an example of a CSI driver; any other CSI driver plugs into the same contracts, and support for CSI-Addons varies by driver.</p>
+
+<section class="sitecmp prov" aria-labelledby="provH">
+<h2 id="provH">Which install artefact delivers which piece</h2>
+<p class="lead">The contents below follow from the two archives and the installed release. The split is by kind: one supplies a container image, one supplies the Helm chart and the driver's Kubernetes objects, and one is only transport for a driver image.</p>
+<div class="prov-grid">
+<div class="xcard" style="border-left-color:var(--orange)">
+<div class="xk">Install artefact 1</div>
+<h3 style="color:var(--orange)">Driver image</h3>
+<div class="xo"><code>quay.io/martjack/csi-powerstore:v26.11.17</code></div>
+<p>Digest <code>sha256:d922a937e7430d356a40806ea6ab0697ff2149a482673d0b8e93b307a06c7716</code>. Provides the driver software only: the same image runs as the driver container in the controller pod and in every node pod. It provides no sidecar, no chart and no Kubernetes object.</p>
+</div>
+<div class="xcard" style="border-left-color:var(--blue)">
+<div class="xk">Install artefact 2</div>
+<h3 style="color:var(--blue)">Install bundle</h3>
+<div class="xo"><code>csi-powerstore-install.tar.gz</code></div>
+<p>Provides the Helm chart (controller Deployment, node DaemonSet, CSIDriver and the configuration ConfigMap), the image list for every sidecar in <code>settings.yaml</code>, and the per-site manifests for both spokes in <code>ocp-edge95/</code> and <code>ocp-edge97/</code>. It contains no image layers: it names each image and places it. It also names a default driver image (the Dell build named in <code>settings.yaml</code>, the image the confidential archive carries), which the installed release overrides with the Quay digest above.</p>
+</div>
+<div class="xcard" style="border-left-color:#6e7681">
+<div class="xk">Install artefact 3</div>
+<h3>Confidential image archive</h3>
+<div class="xo"><code>csi-powerstore-image-confidential.tar.gz</code></div>
+<p>An offline <code>docker save</code> archive holding one driver image and no other software. This copy's tag is <code>20260805143521</code> and its image version is 2.18.0, while the deployed reference in the first row uses tag <code>v26.11.17</code>. Load it into a registry, point the chart at it, and the chart installs it. On its own it creates no pod.</p>
+</div>
+</div>
+<table>
+<thead><tr><th scope="col">Piece</th><th scope="col">Install artefact</th><th scope="col">What that artefact supplies</th></tr></thead>
+<tbody>
+<tr><td><code>driver</code> container in both pods</td><td>1, driver image</td><td>The PowerStore driver binary. The same image reference and digest appear in the controller Deployment and in the node DaemonSet. The bundle's <code>settings.yaml</code> names the Dell build (the build the confidential archive carries) as the default driver image, and the installed Helm release overrides it with the Quay digest above.</td></tr>
+<tr><td><code>powerstore-controller</code> Deployment</td><td>2, chart <code>templates/controller.yaml</code></td><td>The pod shape: one replica, the <code>runhere: runhere</code> node selector, the control-plane toleration, the socket and configuration volumes, and the list of containers. The chart pulls the driver image named in its values.</td></tr>
+<tr><td><code>powerstore-node</code> DaemonSet</td><td>2, chart <code>templates/node.yaml</code></td><td>One pod per worker, with the host paths a mount needs, the <code>driver</code> container and the <code>registrar</code> container.</td></tr>
+<tr><td>CSIDriver <code>csi-powerstore.dellemc.com</code></td><td>2, chart <code>templates/csidriver.yaml</code></td><td>Registers the driver name that a StorageClass's <code>provisioner</code> field matches, and tells Kubernetes how to attach and mount this driver's volumes.</td></tr>
+<tr><td>ConfigMap <code>powerstore-config-params</code></td><td>2, chart <code>templates/driver-config-params.yaml</code></td><td>The driver parameters file mounted into both pods.</td></tr>
+<tr><td><code>attacher</code> v4.10.0, <code>provisioner</code> v6.1.0, <code>snapshotter</code> v8.4.0, <code>resizer</code> v2.0.0, <code>registrar</code> v2.15.0</td><td>2, <code>settings.yaml</code> <code>images:</code></td><td>The five upstream Kubernetes sidecar images, one of them on the node pods. The bundle sets the tag for each one and the chart places it, and none of them is built or shipped in either archive.</td></tr>
+<tr><td><code>csi-metadata-retriever</code> v1.13.0</td><td>2, <code>settings.yaml</code> <code>images.metadataretriever</code></td><td>A Dell sidecar, pulled from <code>quay.io/dell</code>, that reads volume metadata for the controller. The bundle names the tag and the chart runs it in the controller pod.</td></tr>
+<tr><td><code>csi-addons</code> sidecar v0.14.10</td><td>2, <code>settings.yaml</code> <code>images.csiAddons</code></td><td>The bridge the csi-addons controller calls. The chart renders it only when <code>controller.csiAddonsReplication.enabled</code> is true, and this bundle sets it true.</td></tr>
+<tr><td>StorageClasses <code>powerstore-sc</code>, <code>powerstore-sc-group</code></td><td>2, per-site <code>sc.yaml</code></td><td>The <code>arrayID</code>, the reclaim policy and the <code>ramendr.openshift.io/storageid</code>, <code>replicationid</code> and <code>groupreplicationid</code> labels that pair a claim with a replication class.</td></tr>
+<tr><td>VolumeSnapshotClass <code>powerstore-snapshot</code> and VolumeGroupSnapshotClass <code>powerstore-groupsnapshot</code></td><td>2, per-site <code>vsc.yaml</code>, <code>vgsc.yaml</code></td><td>The snapshot classes for one volume and for a volume group.</td></tr>
+<tr><td>VolumeReplicationClass and VolumeGroupReplicationClass</td><td>2, per-site <code>vrc-*.yaml</code>, <code>vgrc-*.yaml</code></td><td>The per-volume and per-group classes: which local array is the source, which peer is the target, the remote-system name and the RPO. Each spoke gets the roles reversed.</td></tr>
+<tr><td>Secret <code>powerstore-config</code> (and <code>empty-secret</code>)</td><td>2, per-site <code>powerstore-config.yaml</code>, <code>empty-secret.yaml</code></td><td>The array endpoint, global ID, credentials and block protocol. It is prepared per cluster, so a bundle copied to another lab does not fit that lab's arrays.</td></tr>
+<tr><td><code>csi-powerstore-image-confidential.tar.gz</code> itself</td><td>3, image archive</td><td>One saved driver image (tag <code>20260805143521</code>, version 2.18.0). It creates no Kubernetes object: load it into a registry, and the chart's values pull it from there. The deployed reference in the first row uses a different tag, <code>v26.11.17</code>.</td></tr>
+<tr><td>Dell replicator, podmon, volume-group snapshotter, authorization sidecar, health monitor</td><td>2, <code>settings.yaml</code>, disabled switches</td><td>Their images are named in <code>settings.yaml</code>, but <code>replication.enabled</code>, <code>podmon.enabled</code>, <code>vgsnapshot.enabled</code>, <code>authorization.enabled</code> and the health monitor switches are false here. They are not installed and are not on this path.</td></tr>
+<tr><td>csi-addons controller, Ramen operators, MinIO, the DR console, the VSA arrays</td><td>None of the three</td><td>Installed separately: a standalone Deployment, OLM subscriptions, hub addons, and vendor appliances outside Kubernetes. They are unaffected by either archive.</td></tr>
+</tbody>
+</table>
+<p class="dcap" style="margin-top:12px">The driver image and the bundle are both needed for one working install: the bundle cannot provision a volume without the driver image, and the image alone creates no pod. The confidential archive is a delivery form for a driver image, not a second component, so loading it does not add a sidecar, a class or a controller.</p>
+</section>
 
 <section class="sitecmp" aria-labelledby="cmpH">
 <h2 id="cmpH">What runs where, and why the boxes differ</h2>
@@ -429,6 +507,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <footer>
 Conceptual architecture, merged from the two diagrams on the CSI architecture board ("3 layers of CSI" and "CSI with vendors"), now split by site: hub, spoke-0 and spoke-1, with a comparison strip for the stack this lab does not deploy.
 Names, namespaces and products reflect the Dell PowerStore lab; the storage behaviour described is what the driver exposes, not a live measurement. Which site currently serves a protected application is not drawn here: read the live PlacementDecision.
+The install-artefact strip and table were read from the two archives (chart, settings.yaml, per-site manifests and the saved image) and from the installed Helm release, not copied from a vendor summary.
 </footer>
 
 <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden>
@@ -455,9 +534,9 @@ ramenCluster:{tag:"Operator, spoke only",title:"Ramen cluster operator",one:"The
 vrg:{tag:"Custom resource, one per application per site",title:"VolumeReplicationGroup",one:"A site's own record of one application's protected volumes.",what:"It lists the claims that belong to the application and the replication class to use, and its status reports the site's state (primary or secondary), data readiness, object readiness and per-volume conditions.",here:"A managed ApplicationSet application keeps its VRGs in its own namespace (gitops-vms); a discovered application keeps them in openshift-dr-ops. Each site has one, and the pair is what the hub reads to decide whether a failover is safe.",not:"Not a copy of the hub's intent. The two VRGs of one application describe two different local realities."},
 vr:{tag:"Custom resource, application namespace",title:"VolumeReplication and VolumeGroupReplication",one:"The written request that connects the DR brain to the storage machinery.",what:"One VolumeReplication covers one disk. A VolumeGroupReplication covers a set of disks that must move together. Each names the volume or group, the class that says how to replicate it, and the desired action. Its status carries the answer: current state, which side is primary, last sync time and errors.",here:"Created on the spoke by the local Ramen operator from the local VRG, in the application's namespace. The csi-addons controller on the same spoke watches it. This object is the handoff point between the two halves of the picture.",not:"Not a command that runs once. It is a desired state that controllers keep reconciling, so editing it changes the outcome."},
 csiAddons:{tag:"Controller, spoke only",title:"csi-addons controller",one:"The dispatcher: it turns a Kubernetes object into a call to the right storage driver.",what:"A cluster-wide deployment. It watches the replication objects, works out which driver owns the volume they name, finds that driver's sidecar through the CSIAddonsNode records the sidecars publish, and sends the operation over gRPC. It then writes the result back into the object's status.",here:"Runs as csi-addons-controller-manager in namespace csi-addons-system on each spoke, and nowhere else. Each one sees only its own cluster's objects, so the two sites never share a controller.",not:"It does not talk to the array and does not schedule pods. It only routes requests and records the answers."},
-dellDriver:{tag:"Dell, CSI driver",title:"csi-powerstore controller",one:"Dell's translator between Kubernetes and a PowerStore array, control half.",what:"The controller deployment creates, deletes, snapshots and attaches volumes, and implements the replication calls of CSI-Addons. Provisioning decisions and array-level operations happen here; the mounting happens in the node pods.",here:"Installed with Helm (chart csi-powerstore) rather than through an operator, in namespace powerstore. One pod per cluster. It reaches the array over its REST API and also carries the csi-addons sidecar.",not:"Not the node half. This pod never mounts a volume on a worker; powerstore-node does that."},
-dellSidecar:{tag:"csi-addons, one per driver",title:"csi-addons sidecar",one:"A helper container inside the driver's pod that carries the request the last metre.",what:"A sidecar is a second container in the same pod as the driver's controller. Its code comes from the kubernetes-csi-addons project, not from the storage vendor. It registers itself by creating a CSIAddonsNode record, so the controller can find it and see which operations the driver supports. It receives the controller's gRPC call and forwards it to the driver over the driver's own socket.",here:"It is the csi-addons container in the powerstore-controller pod on each spoke. The driver's node daemon on the workers does not carry one, because the replication calls are handled on the controller side.",not:"Not an implementation of the specification. The driver implements the CSI-Addons services and the sidecar is only the bridge that lets the controller reach them. It holds no state, and removing it leaves ordinary provisioning working but breaks every replication operation."},
-nodeDS:{tag:"Dell, one pod on every worker",title:"powerstore-node",one:"The half of the driver that runs on every worker and touches the disk.",what:"A DaemonSet pod on each worker. It logs in to the array over NVMe/TCP, creates the device for a volume, mounts it into the pod and unmounts it later. The controller pod never mounts anything.",here:"Three pods per spoke, one per worker, in namespace powerstore. Each worker normally holds two live paths to its array, one per array node, so a missing path is a worker-level problem rather than a cluster-wide one.",not:"Not the same pod as the controller. Provisioning decisions happen in the controller pod; the mount and the data path happen here."},
+dellDriver:{tag:"Dell, CSI driver",title:"csi-powerstore controller",one:"Dell's translator between Kubernetes and a PowerStore array, control half.",what:"The controller deployment creates, deletes, snapshots and attaches volumes, and implements the replication calls of CSI-Addons. Provisioning decisions and array-level operations happen here; the mounting happens in the node pods.",here:"Installed with Helm (chart csi-powerstore) rather than through an operator, in namespace powerstore. One pod per cluster. The container itself is the driver image quay.io/martjack/csi-powerstore:v26.11.17; the Deployment around it, and every sidecar beside it, come from the csi-powerstore-install bundle. It reaches the array over its REST API and also carries the csi-addons sidecar.",not:"Not the node half. This pod never mounts a volume on a worker; powerstore-node does that."},
+dellSidecar:{tag:"csi-addons, one per driver",title:"csi-addons sidecar",one:"A helper container inside the driver's pod that carries the request the last metre.",what:"A sidecar is a second container in the same pod as the driver's controller. Its code comes from the kubernetes-csi-addons project, not from the storage vendor. It registers itself by creating a CSIAddonsNode record, so the controller can find it and see which operations the driver supports. It receives the controller's gRPC call and forwards it to the driver over the driver's own socket.",here:"It is the csi-addons container in the powerstore-controller pod on each spoke, and its image is named in the install bundle's settings.yaml (images.csiAddons), switched on by controller.csiAddonsReplication.enabled. The driver's node daemon on the workers does not carry one, because the replication calls are handled on the controller side.",not:"Not an implementation of the specification. The driver implements the CSI-Addons services and the sidecar is only the bridge that lets the controller reach them. It holds no state, and removing it leaves ordinary provisioning working but breaks every replication operation."},
+nodeDS:{tag:"Dell, one pod on every worker",title:"powerstore-node",one:"The half of the driver that runs on every worker and touches the disk.",what:"A DaemonSet pod on each worker. It logs in to the array over NVMe/TCP, creates the device for a volume, mounts it into the pod and unmounts it later. The controller pod never mounts anything.",here:"Three pods per spoke, one per worker, in namespace powerstore. The DaemonSet comes from the install bundle's chart and its driver container is the same image as the controller pod's, so the two halves always run the same build. Each worker normally holds two live paths to its array, one per array node, so a missing path is a worker-level problem rather than a cluster-wide one.",not:"Not the same pod as the controller. Provisioning decisions happen in the controller pod; the mount and the data path happen here."},
 array0:{tag:"Dell, storage system",title:"PowerStore array (one per site)",one:"The disks themselves, and the replication engine that copies them to the other site.",what:"In this lab each array is a virtual appliance: two node virtual machines that together behave as one PowerStore system. The array owns the volumes and runs the replication sessions that copy changed blocks on a schedule. The driver only asks it to enable, promote, demote or resync.",here:"VSA-A is local to spoke-0 and VSA-B to spoke-1, and the last completed copy between them is what a failover can recover. Both arrays are listed in each spoke's configuration because driver builds before v26.11.10 checked the pair when a volume group is set up; from v26.11.10 only the local array is required. That is a configuration rule, not a promise that every worker has a path to both arrays.",not:"Not something Kubernetes can invent data for. Recovery can only return what the last completed copy contains, which is why the sync schedule defines the recovery point."},
 csm:{tag:"Dell, alternative, not on this path",title:"Dell CSM Replication",one:"Dell's own replication module for its drivers, separate from the csi-addons route.",what:"CSM is Dell's family of Container Storage Modules: Replication, Authorization, Resiliency and Observability. Replication is the one that matters here, and it ships its own replicator sidecar and its own custom resources. The other modules are separate products for access control, node failure handling and metrics, not parts of Replication.",here:"Not on this lab's csi-addons path. Replication here is driven by the csi-addons objects, and the Dell replicator is not part of that path, so nothing in this picture depends on it.",not:"Not a second copy of the same feature running at the same time, and not the same thing as the csi-addons sidecar. It is an alternative route to replication that this environment does not use."},
 cephDriver:{tag:"Ceph, CSI driver",title:"ceph-csi driver",one:"The same kind of translator, for Ceph storage instead of PowerStore.",what:"Exposes Ceph block volumes (RBD) and Ceph file systems (CephFS) to pods. Same shape as the Dell driver: a controller plus a node plugin, and a csi-addons sidecar when replication is needed.",here:"Shown for comparison. It is not part of this lab's Dell track; the two stacks have identical anatomy and the same csi-addons machinery drives both.",not:"Not interchangeable with the Dell driver at runtime. A volume lives on one storage system, and the driver is chosen by the storage class."},
