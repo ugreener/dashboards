@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group replication: disks, storage classes and the DR policy, end to end</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--muted:#8b949e;--green:#3fb950;--green-bg:#1b4332;--blue:#58a6ff;--blue-bg:#0c2d6b;--yellow:#d29922;--red:#f85149;--orange:#d18616;--purple:#bc8cff;--cyan:#39d2c0}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);color-scheme:dark;padding:24px;max-width:1440px;margin:0 auto;line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:#1c2128;border:1px solid var(--border);border-radius:4px;padding:0 4px}
+
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px}
+.hdr h1{font-size:23px;color:#fff;margin-bottom:6px;line-height:1.25}
+.hdr .sub{color:var(--muted);font-size:13px;max-width:940px}
+.hdr .sub+.sub{margin-top:4px}
+
+.primer{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--purple);border-radius:8px;padding:14px 18px;margin-bottom:18px}
+.primer h2{font-size:14px;color:#fff;margin-bottom:10px}
+.primer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.primer-grid h3{font-size:12px;color:var(--purple);margin-bottom:4px}
+.primer-grid p{font-size:12px;color:var(--text);line-height:1.6}
+.primer .terms{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.65}
+.primer .terms b{color:var(--text)}
+.primer .foot{font-size:12px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+
+.answer{background:linear-gradient(180deg,#161b22,#12161c);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:8px;padding:14px 18px;margin-bottom:18px}
+.answer h2{font-size:14px;color:#fff;margin-bottom:8px}
+.answer p{font-size:13px;color:var(--text);line-height:1.7}
+.answer .kicker{color:var(--green);font-weight:700}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px;font-size:11px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.leg{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ldot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.lline{width:22px;height:0;border-top:2px solid var(--muted);flex-shrink:0}
+.lline.dash{border-top-style:dashed;border-top-width:2px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;min-width:34px;height:30px;padding:0 11px;font-size:12px;font-weight:600;cursor:pointer;line-height:1;transition:background .15s,color .15s}
+.toolbar button:hover{background:#21262d;color:#fff}
+.toolbar #zoomLabel{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.toolbar .spacer{flex:1}
+.toolbar .hint{font-size:11px;color:var(--muted)}
+
+.diagram-wrap{overflow:auto;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;background:#0a0e14}
+.zoom-sizer{position:relative}
+.diagram{position:relative;width:1360px;height:1260px;background:#0a0e14}
+
+.band{position:absolute;border:2px dashed rgba(139,148,158,.35);border-radius:14px}
+.band-h{position:absolute;top:-12px;left:56px;background:#0a0e14;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+.blk{position:absolute;background:var(--card);border:2px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:box-shadow .15s,border-color .15s,opacity .15s;outline:none}
+#dia.dim > .blk:not(.on){opacity:.22}
+#dia.dim > .blk.on{opacity:1}
+#dia.dim > .band{opacity:.5}
+#dia.dim > svg{opacity:.3}
+.blk:hover,.blk:focus-visible{box-shadow:0 0 16px rgba(88,166,255,.35)}
+.blk:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.blk .k{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.blk .t{font-size:13px;font-weight:700;line-height:1.25;margin-top:3px}
+.blk .o{font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px}
+.blk .mini{font-size:10px;color:var(--text);line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px solid #232a33}
+.blk .mini b{color:var(--muted);font-weight:600}
+.blk .mini div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.dcap{font-size:11px;color:var(--muted);line-height:1.65;margin:0 0 18px;padding:0 2px}
+
+section.sec{margin:26px 0 6px}
+section.sec h2{font-size:16px;color:#fff;margin-bottom:4px}
+section.sec .lead{font-size:12px;color:var(--muted);margin-bottom:14px;max-width:1000px}
+
+.chain{border-left:2px solid var(--border);margin:0 0 8px 14px;padding-left:22px}
+.cstep{position:relative;padding:0 0 18px}
+.cstep:last-child{padding-bottom:0}
+.cstep .cn{position:absolute;left:-36px;top:0;width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--blue);color:var(--blue);font-size:12px;font-weight:800;line-height:22px;text-align:center}
+.cstep h3{font-size:13px;color:#fff;margin-bottom:3px}
+.cstep p{font-size:12px;color:var(--text);line-height:1.65}
+.cstep .ifbad{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.cstep .ifbad b{color:var(--yellow);font-weight:700}
+
+.tbl{margin:22px 0 6px}
+.tbl h2{font-size:15px;color:#fff;margin-bottom:4px}
+.tbl .lead{font-size:12px;color:var(--muted);margin-bottom:12px}
+.tbl table{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.55}
+.tbl th{background:var(--card);color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.tbl td:first-child{white-space:nowrap;color:var(--text);font-weight:700}
+.tbl td b{color:#fff}
+.tbl code{word-break:break-word}
+.tbl .pv{color:var(--blue);font-weight:700}
+.tbl .grp{color:var(--orange);font-weight:700}
+.tbl .none{color:var(--muted)}
+
+.callout{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:12px;line-height:1.7}
+.callout b{color:#fff}
+.callout h3{font-size:12px;color:var(--yellow);margin-bottom:4px}
+.callout code{word-break:break-word}
+
+.yamlblock{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.yamlblock h3{font-size:13px;color:#fff;margin-bottom:3px}
+.yamlblock .ycap{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.yamlblock pre.yaml{margin:0;background:#0a0e14;border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.55;color:#c9d1d9;tab-size:2}
+.yamlblock pre.yaml .c{color:#8b949e}
+.yamlblock pre.yaml .k{color:#79c0ff}
+.yamlblock pre.yaml .v{color:#a5d6ff}
+.yamlblock ul.look{margin:10px 0 0 18px;font-size:12px;color:var(--text);line-height:1.65}
+.yamlblock ul.look li{margin-bottom:3px}
+.yamlblock ul.look code{background:#0a0e14}
+
+.checklist{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:6px 0 18px}
+.checklist ol{margin:0 0 0 18px;font-size:12px;color:var(--text);line-height:1.7}
+.checklist li{margin-bottom:5px}
+.checklist .why{color:var(--muted)}
+
+pre.cmd{background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.6;color:#c9d1d9;margin:8px 0 10px}
+pre.cmd .c{color:#6e7681}
+
+.allx{margin:22px 0 6px}
+.allx h2{font-size:15px;color:#fff;margin-bottom:4px}
+.allx .lead{font-size:12px;color:var(--muted);margin-bottom:12px}
+.xgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.xcard{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:8px;padding:12px 14px}
+.xcard .xk{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.xcard h3{font-size:13px;color:#fff;margin:3px 0 6px}
+.xcard .xo{font-size:12px;color:var(--text);font-style:italic;margin-bottom:6px}
+.xcard p{font-size:12px;color:var(--text);line-height:1.6;margin-top:5px}
+.xcard .xl{color:var(--muted);font-weight:700}
+
+footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;padding-top:10px;border-top:1px solid var(--border);line-height:1.7}
+
+.pop{position:fixed;z-index:1000;width:390px;max-height:calc(100vh - 24px);overflow:auto;background:#12161c;border:1px solid #3d444d;border-radius:10px;padding:14px 16px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.pop-k{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:4px;padding-right:20px}
+.pop h3{font-size:15px;color:#fff;margin-bottom:6px;padding-right:20px;line-height:1.3}
+.pop .pop-one{font-size:12px;color:var(--text);font-style:italic;margin-bottom:9px;line-height:1.55}
+.pop .pop-p{font-size:12px;color:var(--text);line-height:1.6;margin-top:7px}
+.pop .pop-l{color:var(--muted);font-weight:700}
+.pop-x{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;background:#1c2128;border:1px solid var(--border);color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+.pop-x:hover{color:#fff;background:#262c35}
+.pop-hint{font-size:10px;color:var(--muted);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+
+@media(max-width:900px){.primer-grid,.xgrid{grid-template-columns:1fr}.hdr{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+<div>
+<h1>Group replication: disks, storage classes and the DR policy, end to end</h1>
+<p class="sub">Why a group StorageClass alone is not enough, why the policy never names a disk, and why the group path uses two replication classes per site. Written for a reader who has not met Kubernetes storage or RamenDR before.</p>
+<p class="sub"><a href="../ramendr/">VirtDR architecture</a> &middot; <a href="../csi-stack/">CSI and CSI-Addons stack</a> &middot; <a href="../ramendr-flows/">VIRTDR-218 scenarios</a> &middot; <a href="../">All dashboards</a></p>
+</div>
+</header>
+
+<section class="primer" aria-labelledby="primerH">
+<h2 id="primerH">Start here (no prior knowledge needed)</h2>
+<div class="primer-grid">
+<div>
+<h3>A claim is an order, a class is the template</h3>
+<p>A pod or a virtual machine asks for storage with a <b>claim</b> (a PersistentVolumeClaim, PVC). The claim names a <b>StorageClass</b>: the template that says which storage driver and which array should create the disk. The disk itself becomes a <b>volume</b> and is handed back through the claim.</p>
+</div>
+<div>
+<h3>Replication keeps a second copy</h3>
+<p><b>Replication</b> means the storage array copies a disk to the array at the other site on a schedule. The <b>RPO</b> (recovery point objective) is the oldest copy you are willing to recover: here the policy says 15 minutes, so a failover can lose at most roughly the last 15 minutes of writes.</p>
+</div>
+<div>
+<h3>An operator adds its own object kinds</h3>
+<p>A <b>custom resource</b> is a Kubernetes object defined by an operator rather than by Kubernetes itself. <code>DRPolicy</code>, <code>DRPlacementControl</code>, <code>VolumeReplicationGroup</code> and <code>VolumeGroupReplication</code> are custom resources. They are records of intent and status; the array is what moves the data.</p>
+</div>
+</div>
+<p class="terms"><b>Three more words used below.</b> A <b>VSA</b> is one Dell PowerStore array in this lab, built from two virtual machines. A <b>spoke</b> is one OpenShift cluster and its site: spoke-0 is edge95 and owns VSA-A, spoke-1 is edge97 and owns VSA-B. The <b>hub</b> (edge36) is the coordinator: it holds the policy, the application's DR object and the console. It has no storage array of its own.</p>
+<p class="foot">The picture is a comparison, not a live status page. It puts the per-volume layout on the left and the volume-group layout on the right so the same four layers line up: disk template, replication class, protection object, array result. The numbered chain below the picture explains the order in which the pieces must exist, which is the part that usually causes the confusion.</p>
+</section>
+
+<section class="answer" aria-labelledby="shortH">
+<h2 id="shortH">The short answer</h2>
+<p><span class="kicker">The StorageClass picks the layout. The policy picks the interval and the two sites. The replication classes are where those two choices must agree.</span> A claim names one StorageClass, and that choice is fixed once the claim is bound. The StorageClass carries the IDs that identify this site and the replication pair, and the DRPolicy does not name a StorageClass at all: Ramen writes into the policy's status one entry for each StorageClass family the two sites can share. That entry is what later lets the spoke pick a class. For the group layout, the match takes two classes on each site, a <code>VolumeGroupReplicationClass</code> and its companion <code>VolumeReplicationClass</code>. When both exist on both sides with the same pair IDs and the policy's interval, and each site carries its own storage ID, the policy entry says <code>grouping: true</code>, and Ramen creates one <code>VolumeGroupReplication</code> per application instead of one <code>VolumeReplication</code> per disk. The array then replicates one volume group, which is one consistency point for both disks.</p>
+</section>
+
+<div class="legend" aria-label="Diagram legend">
+<div class="leg"><span class="ldot" style="background:var(--blue)"></span>Per-volume path</div>
+<div class="leg"><span class="ldot" style="background:var(--orange)"></span>Volume-group path</div>
+<div class="leg"><span class="ldot" style="background:var(--purple)"></span>What Ramen writes into the policy</div>
+<div class="leg"><span class="lline"></span>Creates or selects</div>
+<div class="leg"><span class="lline dash" style="border-top-color:var(--purple)"></span>Status, not applied by a user</div>
+<div class="leg" style="border-left:1px solid var(--border);padding-left:14px">Dashed box = one comparison layer</div>
+</div>
+
+<div class="toolbar" role="toolbar" aria-label="Diagram controls">
+<button type="button" id="zoomOut" title="Zoom out" aria-label="Zoom out">&#8722;</button>
+<button type="button" id="zoomLabel" title="Reset to 100%" aria-label="Reset zoom to 100 percent">100%</button>
+<button type="button" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+<button type="button" id="zoomFit" title="Fit the whole diagram to the window">Fit</button>
+<span class="spacer"></span>
+<button type="button" id="showAll" aria-expanded="false" aria-controls="allx">Show all explanations</button>
+<span class="hint">Ctrl + wheel zooms</span>
+</div>
+
+<div class="diagram-wrap" id="diagramWrap">
+<div class="zoom-sizer" id="zoomSizer">
+<div class="diagram" id="dia">
+<svg id="svg" style="position:absolute;top:0;left:0;width:1360px;height:1260px;pointer-events:none;z-index:10;overflow:visible" aria-hidden="true"></svg>
+
+<!-- ============ LAYER 0: THE FRAME ============ -->
+<div class="band" style="left:20px;top:15px;width:1320px;height:185px"><span class="band-h">the frame &middot; one policy, two sites, one interval</span></div>
+
+<div class="blk" id="policy" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:45px;top:45px;width:610px;height:135px;border-color:var(--blue);border-left-width:5px">
+<div class="k">The frame &middot; hub object</div>
+<div class="t" style="color:var(--blue)">DRPolicy <code>dr-policy-15m</code></div>
+<div class="o">Pairs two clusters and fixes one interval. It names no StorageClass, no disk and no application.</div>
+<div class="mini"><div><b>spec.drClusters</b> spoke-0, spoke-1 &middot; <b>spec.schedulingInterval</b> 15m</div><div>Every replication class must repeat that interval exactly.</div></div>
+</div>
+
+<div class="blk" id="peerclasses" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:675px;top:45px;width:640px;height:135px;border-color:var(--purple);border-left-width:5px">
+<div class="k">Written by Ramen &middot; status, never applied</div>
+<div class="t" style="color:var(--purple);font-size:12px">status.async.peerClasses</div>
+<div class="o">One entry per StorageClass family that both sites can pair. This is the bridge from the policy to the classes.</div>
+<div class="mini"><div><b>powerstore-sc</b> &middot; replicationID ba9d&hellip; &middot; storageID 3cda&hellip; / dffb&hellip;</div><div><b>powerstore-sc-group</b> &middot; grouping: true &middot; groupreplicationID 4251&hellip; &middot; storageID f39e&hellip; / 3504&hellip;</div></div>
+</div>
+
+<!-- ============ LAYER 1: THE WORKLOAD ============ -->
+<div class="band" style="left:20px;top:210px;width:1320px;height:168px"><span class="band-h">the workload &middot; the same two disks either way</span></div>
+
+<div class="blk" id="vm" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:45px;top:240px;width:470px;height:130px;border-color:var(--border)">
+<div class="k">The workload &middot; unchanged</div>
+<div class="t">hammerdb-rhel9</div>
+<div class="o">One RHEL virtual machine, two disks. PostgreSQL writes across both.</div>
+<div class="mini"><div><b>rootdisk</b> 35Gi &middot; &hellip;-rootdisk-mgd-grp</div><div><b>datadisk</b> 20Gi &middot; &hellip;-datadisk-mgd-grp</div></div>
+</div>
+
+<div class="blk" id="claims" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:535px;top:240px;width:420px;height:130px;border-color:var(--border)">
+<div class="k">What Kubernetes sees</div>
+<div class="t">two claims, one selector</div>
+<div class="o">Each disk is a claim. The application's DR object selects the claims by label, not by name.</div>
+<div class="mini"><div><b>appname</b> hammerdb-rhel9-mgd-grp</div><div><b>storageClassName</b> powerstore-sc-group</div></div>
+</div>
+
+<div class="blk" id="choice" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:975px;top:240px;width:340px;height:130px;border-color:var(--border)">
+<div class="k">The only choice</div>
+<div class="t">the class in the claim</div>
+<div class="o">Nothing on the disk, the VM or the database changes. A bound claim keeps the class it was created with.</div>
+</div>
+
+<!-- ============ LAYER 2: STORAGE CLASS ============ -->
+<div class="band" style="left:20px;top:430px;width:655px;height:810px"><span class="band-h">per-volume layout &middot; one relationship per disk</span></div>
+<div class="band" style="left:685px;top:430px;width:655px;height:810px"><span class="band-h">volume-group layout &middot; one relationship for the set</span></div>
+
+<div class="blk" id="scpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:470px;width:619px;height:125px;border-color:var(--blue);border-left-width:5px">
+<div class="k">1 &middot; disk template</div>
+<div class="t" style="color:var(--blue)">powerstore-sc</div>
+<div class="o">One ordinary PowerStore volume per claim. Nothing in this class mentions grouping.</div>
+<div class="mini"><div><b>storageid</b> 3cda927b&hellip; (this site) &middot; <b>replicationid</b> ba9d6e6f&hellip; (the pair)</div><div>no <b>groupreplicationid</b></div></div>
+</div>
+
+<div class="blk" id="scgrp" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:703px;top:470px;width:619px;height:125px;border-color:var(--orange);border-left-width:5px">
+<div class="k">1 &middot; disk template</div>
+<div class="t" style="color:var(--orange)">powerstore-sc-group</div>
+<div class="o">The same driver and the same array. The extra label is the only thing that makes this family group-capable.</div>
+<div class="mini"><div><b>storageid</b> f39e2726&hellip; &middot; <b>replicationid</b> a906f2ca&hellip; &middot; <b>groupreplicationid</b> 4251c970&hellip;</div><div>both IDs are read by the group classes below</div></div>
+</div>
+
+<!-- ============ LAYER 3: REPLICATION CLASSES ============ -->
+<div class="blk" id="vrcpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:635px;width:619px;height:145px;border-color:var(--blue)">
+<div class="k">2 &middot; the class Ramen may pick</div>
+<div class="t" style="color:var(--blue)">powerstore-vrc-15m</div>
+<div class="o">The per-volume class. Its interval must equal the policy's 15m, and its labels must match the StorageClass above.</div>
+<div class="mini"><div><b>VolumeReplicationClass</b> &middot; storageid 3cda&hellip; + replicationid ba9d&hellip;</div><div><b>schedulingInterval</b> 15m &middot; source VSA-A (PS3b&hellip;) &rarr; target VSA-B (PSff&hellip;)</div></div>
+</div>
+
+<div class="blk" id="groupclasses" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:703px;top:635px;width:619px;height:145px;border-color:var(--orange)">
+<div class="k">2 &middot; two classes, both required</div>
+<div class="t" style="color:var(--orange);font-size:12px">powerstore-vgrc-15m + powerstore-vrc-group-15m</div>
+<div class="o">The group class selects the array group. The companion class is the one csi-addons names on the group's own VolumeReplication. The policy marks the family grouped only when both exist on both sites.</div>
+<div class="mini"><div><b>VGRC</b> storageid f39e&hellip; + groupreplicationid 4251&hellip; &middot; 15m</div><div><b>companion VRC</b> storageid f39e&hellip; + replicationid a906&hellip; &middot; 15m</div></div>
+</div>
+
+<!-- ============ LAYER 4: PROTECTION OBJECTS ============ -->
+<div class="blk" id="objpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:820px;width:619px;height:155px;border-color:var(--blue)">
+<div class="k">3 &middot; per site, created by Ramen</div>
+<div class="t" style="color:var(--blue)">one VolumeReplication per disk</div>
+<div class="o">Two objects, two independent relationships. Each has its own desired state and its own status.</div>
+<div class="mini"><div>vr-rootdisk &rarr; Primary, Replicating</div><div>vr-datadisk &rarr; Primary, Replicating</div><div>no VolumeGroupReplication for these claims</div></div>
+</div>
+
+<div class="blk" id="objgrp" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:703px;top:820px;width:619px;height:155px;border-color:var(--orange)">
+<div class="k">3 &middot; on the site with the claims, created by Ramen</div>
+<div class="t" style="color:var(--orange)">one VolumeGroupReplication for the set</div>
+<div class="o">Ramen labels the member claims, then creates one group object. csi-addons builds its content and the internal copy.</div>
+<div class="mini"><div>VGR &rarr; VolumeGroupReplicationContent (both volume handles)</div><div>VGR &rarr; companion VolumeReplication (dataSource = the VGR)</div><div>claims get <b>ramendr.openshift.io/consistency-group</b>=4251&hellip;</div></div>
+</div>
+
+<!-- ============ LAYER 5: ARRAY RESULT ============ -->
+<div class="blk" id="arraypv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:1015px;width:619px;height:140px;border-color:var(--blue);border-left-width:5px">
+<div class="k">4 &middot; the storage array</div>
+<div class="t" style="color:var(--blue)">two sessions, two consistency points</div>
+<div class="o">Each disk is copied on its own schedule. The two copies can complete at different moments.</div>
+<div class="mini"><div>2 volumes &middot; 2 replication sessions</div><div>a crash may catch the data and the log one cycle apart</div></div>
+</div>
+
+<div class="blk" id="arraygrp" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:703px;top:1015px;width:619px;height:140px;border-color:var(--orange);border-left-width:5px">
+<div class="k">4 &middot; the storage array</div>
+<div class="t" style="color:var(--orange)">one group, one session, one point</div>
+<div class="o">PowerStore keeps both member volumes in one volume group and replicates the group as one relationship.</div>
+<div class="mini"><div>1 volume group &middot; 2 member volumes &middot; 1 session</div><div>both disks share one crash-consistent copy</div></div>
+</div>
+
+<div class="blk" id="resultpv" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:38px;top:1170px;width:619px;height:55px;border-color:#30363d">
+<div class="o" style="margin-top:0;color:var(--text)">Result: two independent relationships. Correct for unrelated disks, weaker for a database split across them.</div>
+</div>
+
+<div class="blk" id="resultgrp" tabindex="0" role="button" aria-haspopup="dialog" aria-expanded="false" style="left:703px;top:1170px;width:619px;height:55px;border-color:#30363d">
+<div class="o" style="margin-top:0;color:var(--text)">Result: both disks always move together. That is why the database uses the group layout.</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<p class="dcap">The policy is drawn at the top because it frames both layouts, not because it is created first. The numbered chain below shows the real order: the StorageClasses and both replication classes must exist on both sites before the policy can write the peer entry, and only then can Ramen create the protection object on a spoke. The two layouts use the same driver, the same array and the same two disks; the only difference is the class the claim names and the classes that match it.</p>
+
+<!-- ============ THE CHAIN ============ -->
+<section class="sec" aria-labelledby="chainH">
+<h2 id="chainH">The matching chain, step by step</h2>
+<p class="lead">This is the dependency the diagram cannot show in one direction: the policy depends on the classes, and the workload depends on the policy. Each step names the object that must exist and what breaks when it does not.</p>
+<div class="chain">
+<div class="cstep"><span class="cn">1</span><h3>The claim names a StorageClass</h3><p>A DataVolume or a PVC says <code>storageClassName: powerstore-sc-group</code>. That one field selects the driver and the array, and it is the only workload-side choice in this whole chain. Once the claim is bound, the class cannot be changed.</p><div class="ifbad"><b>If it is wrong:</b> the disk lands on the other layout. Editing the StorageClass later does not move an existing volume.</div></div>
+<div class="cstep"><span class="cn">2</span><h3>The StorageClass carries the pair identity</h3><p>Every class has a <code>ramendr.openshift.io/storageid</code> that names the local array, and a <code>ramendr.openshift.io/replicationid</code> that names the replication pair. A group class also carries <code>ramendr.openshift.io/groupreplicationid</code>. The IDs are the same on both sites for the pair, and different per site for the storage.</p><div class="ifbad"><b>If a label is missing:</b> Ramen cannot pair the class, cannot match a replication class, and the claim is not protected.</div></div>
+<div class="cstep"><span class="cn">3</span><h3>A replication class on each site repeats the same IDs and the policy interval</h3><p>On that site, Ramen filters classes on four things: the same provisioner as the StorageClass, a <code>storageid</code> equal to that site's StorageClass <code>storageid</code>, the same <code>replicationid</code> (or <code>groupreplicationid</code>), and a <code>schedulingInterval</code> equal to the policy's interval. For the group path the match needs <i>two</i> classes per site: the <code>VolumeGroupReplicationClass</code> and the companion <code>VolumeReplicationClass</code>.</p><div class="ifbad"><b>If the interval differs:</b> a 5m class does not serve a 15m policy. Ramen logs <code>no VolumeReplicationClass found to match provisioner and schedule</code> and creates nothing.</div></div>
+<div class="cstep"><span class="cn">4</span><h3>The policy records the match on the hub</h3><p>Ramen compares the two clusters and writes one <code>status.async.peerClasses</code> entry per StorageClass family they can share. On the block-copy path used here, the entry appears only when the same StorageClass name exists on both clusters with the same driver, each site's own <code>storageid</code>, the same pair IDs, and the replication classes all line up on both sides. Ramen can also pair a family through snapshot classes for a different protection method, which these workloads do not use. A group family gets <code>grouping: true</code> only when the group class <i>and</i> its companion exist on both sites with the same IDs and interval.</p><div class="ifbad"><b>If the entry is absent:</b> the policy does not cover that StorageClass for block replication. A DRPC that selects its claims has nothing to protect, even though the class and the volume exist.</div></div>
+<div class="cstep"><span class="cn">5</span><h3>The spoke builds the protection object</h3><p>Ramen copies the peer entry into the site's <code>VolumeReplicationGroup</code>. For the per-volume path it creates one <code>VolumeReplication</code> per claim. For the group path it adds <code>ramendr.openshift.io/consistency-group=&lt;groupreplicationid&gt;</code> to every member claim and creates one <code>VolumeGroupReplication</code>, naming both the group class and the companion class.</p><div class="ifbad"><b>If a claim lacks the group label:</b> the group object's selector does not include it, so that disk is not in the group and is not protected by it.</div></div>
+<div class="cstep"><span class="cn">6</span><h3>csi-addons and the driver create the array relationship</h3><p>The csi-addons controller reads the object, finds the PowerStore sidecar and sends the call. The driver creates the array objects: two independent sessions for two <code>VolumeReplication</code> objects, or one volume group with one session for the <code>VolumeGroupReplication</code>.</p><div class="ifbad"><b>If the array objects are missing:</b> the Kubernetes objects can look healthy while no data is copied. Check the array sessions, not only the custom resources.</div></div>
+</div>
+
+<div class="callout">
+<h3>The four-way match, in the form Ramen applies it</h3>
+<p>This is the simplified filter from Ramen's <code>selectReplicationClassForStorageClass</code> (upstream <code>internal/controller/vrg_volrep.go</code>). It is the concrete answer to "why does the policy not list my class?".</p>
+<pre class="cmd">class.spec.provisioner            == storageClass.provisioner
+class.parameters.schedulingInterval == vrg.spec.async.schedulingInterval   <span class="c"># from the DRPolicy</span>
+class.labels[storageid]           == storageClass.labels[storageid]
+class.labels[replicationid]       == storageClass.labels[replicationid]         <span class="c"># or:</span>
+class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    <span class="c"># group class only</span></pre>
+<p>Two classes can match. When they do, Ramen takes the one annotated <code>replication.storage.openshift.io/is-default-class: "true"</code>. With no match it refuses to create the protection object and logs the class kind and the schedule it was looking for.</p>
+</div>
+</section>
+
+<!-- ============ LABEL TABLE ============ -->
+<section class="tbl" aria-labelledby="labelsH">
+<h2 id="labelsH">The labels, one by one</h2>
+<p class="lead">The value on the class is what Ramen matches; the same word in the policy status is what it reports back. The PVC does not carry the pairing label, which is the most common misreading of this setup.</p>
+<table>
+<thead><tr><th>Label</th><th>Lives on</th><th>What it names</th><th>Same on both sites?</th><th>If it is missing or wrong</th></tr></thead>
+<tbody>
+<tr><td><code>ramendr.openshift.io/storageid</code></td><td>Every StorageClass, every VolumeReplicationClass and VolumeGroupReplicationClass</td><td>A Ramen label for the storage family on this site. It is not the array's serial number: both classes here point at <code>arrayID PS3b37452a6e0f</code> yet carry different <code>storageid</code> values. Different values per site make this a Regional (async) pair rather than a Metro (sync) pair.</td><td class="none">No. Each site has its own value. In the policy status, <code>storageID</code> is the two-element list of those labels, not two array IDs.</td><td>The class is not paired. Ramen skips it when building the policy status.</td></tr>
+<tr><td><code>ramendr.openshift.io/replicationid</code></td><td>A per-volume StorageClass and its VolumeReplicationClass; a group StorageClass and its <i>companion</i> VolumeReplicationClass</td><td>The replication relationship, independent of the interval. Sibling classes for 5m and 15m share it. The group family has its own value, separate from the per-volume pair's.</td><td>Yes, the same pair value on both sites.</td><td>No per-volume match. The claim gets no <code>VolumeReplication</code>; the group path loses its companion class.</td></tr>
+<tr><td><code>ramendr.openshift.io/groupreplicationid</code></td><td>A group StorageClass and its VolumeGroupReplicationClass</td><td>The grouped relationship. This is the extra label that tells Ramen the family can use a volume group.</td><td>Yes, the same pair value on both sites.</td><td>No group class match. Ramen cannot create a <code>VolumeGroupReplication</code> and the family stays per-volume.</td></tr>
+<tr><td><code>ramendr.openshift.io/consistency-group</code></td><td>The member PVCs, added by Ramen after the class is known</td><td>The value of the group ID, so the group object's selector can find every member claim.</td><td class="none">No, it is local to the site's claims.</td><td>The group selector misses the claim, so that disk is not in the group.</td></tr>
+<tr><td><code>ramendr.openshift.io/resync-on-primary</code></td><td>Optionally, the VolumeGroupReplicationClass</td><td>An optional trigger some builds read from the class to request reprotect after a failover. It is separate from the group object's <code>autoResync</code> field.</td><td>Yes, when used at all.</td><td>No effect unless the deployed build reads it from the class; it does not change matching or grouping.</td></tr>
+</tbody>
+</table>
+</section>
+
+<!-- ============ OBJECT RESPONSIBILITIES ============ -->
+<section class="tbl" aria-labelledby="objectsH">
+<h2 id="objectsH">Which object does what</h2>
+<p class="lead">A useful test: if two objects look similar, ask which layer they belong to. The policy is the hub's pair; the StorageClass is the disk template; the replication class is the driver instruction; the replication object is the per-site request.</p>
+<table>
+<thead><tr><th>Object</th><th>Scope and namespace</th><th>Created by</th><th>Its job in this chain</th></tr></thead>
+<tbody>
+<tr><td><code>DRPolicy</code> <code>dr-policy-15m</code></td><td class="none">Hub, cluster-scoped</td><td>Console enrollment or an administrator</td><td>Names the two clusters and the interval. Its status is where Ramen records which StorageClass families the pair can actually use.</td></tr>
+<tr><td><code>StorageClass</code> <code>powerstore-sc</code> / <code>powerstore-sc-group</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle, per-site manifests</td><td>Chooses the driver and the array, and carries the IDs that pair this site with the peer. Same name on both sites, different <code>storageid</code>.</td></tr>
+<tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The per-volume instruction: source and target array, remote system, RPO, 15m interval. Ramen names it on each per-disk <code>VolumeReplication</code>.</td></tr>
+<tr><td><code>VolumeGroupReplicationClass</code> <code>powerstore-vgrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The group instruction. Ramen names it on the <code>VolumeGroupReplication</code>; csi-addons uses it to create and drive the group.</td></tr>
+<tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-group-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The companion class. The <code>VolumeGroupReplication</code> names it in <code>volumeReplicationClassName</code>, and csi-addons uses it for the internal copy whose dataSource is the group. Its existence on both sites is also part of the policy's <code>grouping: true</code> decision.</td></tr>
+<tr><td><code>DRPlacementControl</code></td><td class="none">Hub: <code>openshift-gitops</code> for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Console enrollment or a manifest</td><td>Attaches one application to the policy. It carries the claim selector and the preferred site, not a StorageClass name.</td></tr>
+<tr><td><code>VolumeReplicationGroup</code></td><td class="none">One per application per site: the app namespace for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Ramen hub operator, delivered to each spoke</td><td>The site's record: which claims are protected, which peer class applies, and what the local state is.</td></tr>
+<tr><td><code>VolumeReplication</code></td><td class="none">Application namespace, one per disk on the per-volume path</td><td>The local Ramen operator</td><td>Requests replication of one claim and reports its state, last sync and errors.</td></tr>
+<tr><td><code>VolumeGroupReplication</code></td><td class="none">Application namespace, one per group per site</td><td>The local Ramen operator</td><td>Requests replication of the whole set. It selects the member claims by label and names both group classes.</td></tr>
+<tr><td><code>VolumeGroupReplicationContent</code></td><td class="none">Cluster-scoped, one per group request</td><td>csi-addons</td><td>Holds the member volume handles and the destination group handle: the bridge between the Kubernetes group and the array volume group.</td></tr>
+<tr><td>Companion <code>VolumeReplication</code></td><td class="none">Application namespace, created beside the group object</td><td>csi-addons</td><td>The object that actually drives the array for the group. Its <code>dataSource.kind</code> is <code>VolumeGroupReplication</code>, not <code>PersistentVolumeClaim</code>.</td></tr>
+<tr><td>Array protection policy and replication session</td><td class="none">PowerStore, both arrays</td><td>The Dell driver, on request</td><td>The real copy. Per-volume: one session per disk. Group: one session for the volume group. Only this layer moves data.</td></tr>
+</tbody>
+</table>
+</section>
+
+<!-- ============ COMPARISON TABLE ============ -->
+<section class="tbl" aria-labelledby="cmpH">
+<h2 id="cmpH">The two layouts, side by side</h2>
+<p class="lead">The same VM, the same two disks and the same array. The table repeats the comparison in words so it can be read without the picture.</p>
+<table>
+<thead><tr><th>Question</th><th>Per-volume layout</th><th>Volume-group layout</th></tr></thead>
+<tbody>
+<tr><td>Storage template</td><td class="pv"><code>powerstore-sc</code></td><td class="grp"><code>powerstore-sc-group</code></td></tr>
+<tr><td>What marks it</td><td>The normal <code>replicationid</code> label on the class, with its own <code>storageid</code>.</td><td>A separate StorageClass with its own <code>storageid</code> and <code>replicationid</code>, plus the extra <code>groupreplicationid</code> label and a matching <code>VolumeGroupReplicationClass</code>. It is not the per-volume class with one label added.</td></tr>
+<tr><td>Classes needed per site</td><td>One <code>VolumeReplicationClass</code> for the policy interval.</td><td>Two: the <code>VolumeGroupReplicationClass</code> and its companion <code>VolumeReplicationClass</code>, both for the same interval.</td></tr>
+<tr><td>Protection object per site</td><td>One <code>VolumeReplication</code> per disk.</td><td>One <code>VolumeGroupReplication</code> for the application's group, on each site that holds the claims.</td></tr>
+<tr><td>What the array creates</td><td>One replication session per disk.</td><td>One PowerStore volume group and one replication session for it.</td></tr>
+<tr><td>Consistency point</td><td>None shared. The two sessions complete independently, so a crash can catch the data disk and the system disk one cycle apart.</td><td>One shared crash-consistent point for every member volume.</td></tr>
+<tr><td>Two disks means</td><td>Two relationships to watch, promote and resync.</td><td>One relationship to watch, promote and resync.</td></tr>
+<tr><td>Best fit</td><td>Disks that are independent: separate apps, scratch data, a single-disk workload.</td><td>A database whose data and log live on different disks and must agree after recovery.</td></tr>
+<tr><td>How to move an existing app</td><td>Already there: keep the claims and the class.</td><td>New claims on the group class, normally cloned from snapshots, then a new DR object whose selector matches only the new claims. A bound claim cannot be switched in place.</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<h3>What "group disks" actually means</h3>
+<p>It is not a special kind of disk and there is nothing unusual inside the VM. Both layouts use the same PowerStore driver on the same array, and the volumes are ordinary PowerStore volumes. "Group" is a property of the <i>template and the classes</i>: a StorageClass that carries a group ID, a matching group class, and a companion class. The disks only become a group when Ramen puts them in one <code>VolumeGroupReplication</code> and the driver puts them in one array volume group. The group family also has its own <code>replicationid</code> (a906f2ca&hellip; here), separate from the per-volume pair's ba9d6e6f&hellip;, plus the group ID 4251c970&hellip;. Three pairing IDs, two independent relationships.</p>
+</div>
+</section>
+
+<!-- ============ YAML ============ -->
+<section class="sec" aria-labelledby="yamlH">
+<h2 id="yamlH">The YAML, object by object</h2>
+<p class="lead">Concrete excerpts with the lab's real names and IDs. Comments mark the lines that matter. Values come from the recorded per-site install manifests, the 15-minute class set recorded for the grouped-replication run, and the upstream workload manifests. They are configuration, not a live reading, so re-read the objects on the cluster before changing anything. <b>Do not apply these excerpts to a live cluster:</b> the objects already exist, and duplicating a class creates a second match. Labels are shortened in the diagram for space; the YAML below uses the full <code>ramendr.openshift.io/</code> keys.</p>
+
+<div class="yamlblock">
+<h3>1. The workload side: a group DataVolume and the DR object's selector</h3>
+<p class="ycap">The same VM manifest works with either layout; only the claims change. This is the current group-backed managed RHEL workload.</p>
+<pre class="yaml">apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: hammerdb-rhel9-datadisk-mgd-grp
+  namespace: gitops-vms
+  labels:
+    app: hammerdb
+    appname: hammerdb-rhel9-mgd-grp        <span class="c"># the label the DRPC selects</span>
+spec:
+  source:
+    blank: {}
+  storage:
+    accessModes: [ReadWriteOnce]
+    resources:
+      requests:
+        storage: 20Gi
+    storageClassName: powerstore-sc-group <span class="c"># the only layout choice</span>
+---
+apiVersion: ramendr.openshift.io/v1alpha1
+kind: DRPlacementControl
+metadata:
+  name: dell-vm-placement-drpc
+  namespace: openshift-gitops
+spec:
+  drPolicyRef:
+    apiVersion: ramendr.openshift.io/v1alpha1
+    kind: DRPolicy
+    name: dr-policy-15m
+  preferredCluster: spoke-0
+  pvcSelector:                           <span class="c"># no storage class here either</span>
+    matchExpressions:
+      - key: appname
+        operator: In
+        values: [hammerdb-rhel9-mgd-grp]</pre>
+<ul class="look">
+<li>The claim selects the layout. The <code>DRPlacementControl</code> selects the claims; it never names a StorageClass.</li>
+<li>Both disks carry the same <code>appname</code>, so one selector covers the pair. Their class is what makes them a group.</li>
+<li>The rootdisk DataVolume is identical apart from its name and its 35Gi size.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>2. The per-volume StorageClass</h3>
+<p class="ycap">One array, one pair identity, no group ID. Shown for spoke-0; spoke-1 has the same name, its own <code>storageid</code>, and the same <code>replicationid</code>.</p>
+<pre class="yaml">apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: powerstore-sc
+  labels:
+    ramendr.openshift.io/storageid: 3cda927bf0be4808a6fa619a1b1a5097
+    ramendr.openshift.io/replicationid: ba9d6e6f44e24581b4d7abf1c9bfa01b
+provisioner: csi-powerstore.dellemc.com
+parameters:
+  arrayID: PS3b37452a6e0f
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+volumeBindingMode: Immediate</pre>
+<ul class="look">
+<li><code>storageid</code> is this site's storage. On spoke-1 it is <code>dffb15203c9b4e35bacc82790f224b05</code>.</li>
+<li><code>replicationid</code> is the pair, so it is identical on both sites.</li>
+<li>No <code>groupreplicationid</code>. Ramen therefore cannot build a group from this class.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>3. The group StorageClass</h3>
+<p class="ycap">Same driver, same array, one extra label. The class also keeps a <code>replicationid</code> because its companion per-volume class matches on it.</p>
+<pre class="yaml">apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: powerstore-sc-group
+  labels:
+    ramendr.openshift.io/storageid: f39e2726cdc836af86b6ec4ef8a67349
+    ramendr.openshift.io/replicationid: a906f2ca7dcc4f6f804b9628ae5c71fd
+    ramendr.openshift.io/groupreplicationid: 4251c970ec7af885d6ec79c1d2c40661
+provisioner: csi-powerstore.dellemc.com
+parameters:
+  arrayID: PS3b37452a6e0f
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+volumeBindingMode: Immediate</pre>
+<ul class="look">
+<li>The <code>groupreplicationid</code> is what the <code>VolumeGroupReplicationClass</code> matches.</li>
+<li>The <code>replicationid</code> is what the companion <code>powerstore-vrc-group-15m</code> matches.</li>
+<li>Both IDs are identical on the peer site; only <code>storageid</code> differs (<code>35047803194d7cd42ec66933e39f0b43</code> on spoke-1).</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>4. The per-volume replication class for the 15-minute policy</h3>
+<p class="ycap">This is the class Ramen names on each per-disk <code>VolumeReplication</code>. The parameters are the driver's instructions, not Ramen's.</p>
+<pre class="yaml">apiVersion: replication.storage.openshift.io/v1alpha1
+kind: VolumeReplicationClass
+metadata:
+  name: powerstore-vrc-15m
+  labels:
+    ramendr.openshift.io/storageid: 3cda927bf0be4808a6fa619a1b1a5097
+    ramendr.openshift.io/replicationid: ba9d6e6f44e24581b4d7abf1c9bfa01b
+spec:
+  provisioner: csi-powerstore.dellemc.com
+  parameters:
+    schedulingInterval: 15m
+    replication.storage.dell.com/replicationMode: ASYNC
+    replication.storage.dell.com/rpo: Fifteen_Minutes
+    replication.storage.dell.com/remoteSystem: VSA-B
+    replication.storage.dell.com/sourceArray: PS3b37452a6e0f
+    replication.storage.dell.com/targetArray: PSff392f423bd6
+    replication.storage.dell.com/prefix: rh
+    accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
+    replication.storage.openshift.io/replication-secret-name: empty-secret
+    replication.storage.openshift.io/replication-secret-namespace: powerstore</pre>
+<ul class="look">
+<li><code>schedulingInterval: 15m</code> is compared literally with the policy's <code>schedulingInterval</code>. A <code>5m</code> class is a different class, not a fallback.</li>
+<li>The labels are the match; the parameters are what the driver does after Ramen picks it.</li>
+<li>The peer site has the same class name and pair IDs, with <code>sourceArray</code> and <code>targetArray</code> swapped.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>5. The group replication class</h3>
+<p class="ycap">The class that tells csi-addons and the driver to replicate a whole volume group. It matches on <code>groupreplicationid</code>.</p>
+<pre class="yaml">apiVersion: replication.storage.openshift.io/v1alpha1
+kind: VolumeGroupReplicationClass
+metadata:
+  name: powerstore-vgrc-15m
+  labels:
+    ramendr.openshift.io/storageid: f39e2726cdc836af86b6ec4ef8a67349
+    ramendr.openshift.io/groupreplicationid: 4251c970ec7af885d6ec79c1d2c40661
+    ramendr.openshift.io/resync-on-primary: "true"   <span class="c"># optional, build-dependent</span>
+spec:
+  provisioner: csi-powerstore.dellemc.com
+  parameters:
+    schedulingInterval: 15m
+    replication.storage.dell.com/replicationMode: ASYNC
+    replication.storage.dell.com/rpo: Fifteen_Minutes
+    replication.storage.dell.com/remoteSystem: VSA-B
+    replication.storage.dell.com/sourceArray: PS3b37452a6e0f
+    replication.storage.dell.com/targetArray: PSff392f423bd6
+    replication.storage.dell.com/prefix: rh
+    replication.storage.openshift.io/group-replication-secret-name: empty-secret
+    replication.storage.openshift.io/group-replication-secret-namespace: powerstore</pre>
+<ul class="look">
+<li>No <code>accessibleTopology</code> here: a group spans volumes and nodes, so the class does not pin one topology key.</li>
+<li>The seven matching fields are identical to the per-volume class except the label key and the two secret parameters.</li>
+<li>The <code>resync-on-primary</code> label is a separate trigger, not part of matching and not the same as <code>autoResync</code>.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>6. The companion VolumeReplicationClass for the group</h3>
+<p class="ycap">The second group class. The <code>VolumeGroupReplication</code> names it, and csi-addons uses it for the internal copy whose dataSource is the group object.</p>
+<pre class="yaml">apiVersion: replication.storage.openshift.io/v1alpha1
+kind: VolumeReplicationClass
+metadata:
+  name: powerstore-vrc-group-15m
+  labels:
+    ramendr.openshift.io/storageid: f39e2726cdc836af86b6ec4ef8a67349
+    ramendr.openshift.io/replicationid: a906f2ca7dcc4f6f804b9628ae5c71fd
+spec:
+  provisioner: csi-powerstore.dellemc.com
+  parameters:
+    schedulingInterval: 15m
+    replication.storage.dell.com/replicationMode: ASYNC
+    replication.storage.dell.com/rpo: Fifteen_Minutes
+    replication.storage.dell.com/remoteSystem: VSA-B
+    replication.storage.dell.com/sourceArray: PS3b37452a6e0f
+    replication.storage.dell.com/targetArray: PSff392f423bd6
+    replication.storage.dell.com/prefix: rh
+    accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
+    replication.storage.openshift.io/replication-secret-name: empty-secret
+    replication.storage.openshift.io/replication-secret-namespace: powerstore</pre>
+<ul class="look">
+<li>It matches the group StorageClass on <code>replicationid</code>, not on <code>groupreplicationid</code>.</li>
+<li>It is required on <b>both</b> sites for the policy to mark the family <code>grouping: true</code>; a group class alone is not enough.</li>
+<li>It is not a per-disk class and it does not mean the app is on the per-volume layout.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>7. The policy spec and the status Ramen writes</h3>
+<p class="ycap">Only the <code>spec</code> is applied. The <code>status</code> excerpt is the recorded shape of the discovery result; do not apply it by hand.</p>
+<pre class="yaml">apiVersion: ramendr.openshift.io/v1alpha1
+kind: DRPolicy
+metadata:
+  name: dr-policy-15m
+spec:
+  drClusters:
+    - spoke-0
+    - spoke-1
+  schedulingInterval: 15m
+  replicationClassSelector: {}
+---
+# status: written by Ramen, not by the user
+status:
+  async:
+    peerClasses:
+      - storageClassName: powerstore-sc
+        replicationID: ba9d6e6f44e24581b4d7abf1c9bfa01b
+        storageID:
+          - 3cda927bf0be4808a6fa619a1b1a5097   <span class="c"># spoke-0</span>
+          - dffb15203c9b4e35bacc82790f224b05   <span class="c"># spoke-1</span>
+      - storageClassName: powerstore-sc-group
+        grouping: true
+        replicationID: a906f2ca7dcc4f6f804b9628ae5c71fd
+        groupreplicationID: 4251c970ec7af885d6ec79c1d2c40661
+        storageID:
+          - f39e2726cdc836af86b6ec4ef8a67349
+          - 35047803194d7cd42ec66933e39f0b43</pre>
+<ul class="look">
+<li>The field is <code>groupreplicationID</code> in the status (lowercase "groupreplication"), unlike <code>replicationID</code> and <code>storageID</code>.</li>
+<li><code>grouping: true</code> is the proof that both group classes were found on both sites.</li>
+<li><code>storageID</code> is the two-element list of the sites' storage-family labels, not two array serial numbers.</li>
+<li>An empty <code>replicationClassSelector</code> means no extra filter, not "no classes"; discovery still runs on labels and parameters.</li>
+<li>A policy can list only the per-volume entry for a while after the group classes are added; it updates on the next reconcile.</li>
+</ul>
+</div>
+
+<div class="yamlblock">
+<h3>8. What the site actually creates</h3>
+<p class="ycap">The group object is generated by Ramen. The name is <code>vgr-&lt;groupreplicationid&gt;-&lt;vrg-name&gt;</code>; this output is the recorded shape from the discovered RHEL app.</p>
+<pre class="yaml">apiVersion: replication.storage.openshift.io/v1alpha1
+kind: VolumeGroupReplication
+metadata:
+  name: vgr-4251c970ec7af885d6ec79c1d2c40661-hammerdb-drpc
+  namespace: hammerdb
+spec:
+  volumeGroupReplicationClassName: powerstore-vgrc-15m
+  volumeReplicationClassName: powerstore-vrc-group-15m   <span class="c"># generated by Ramen</span>
+  replicationState: primary
+  source:
+    selector:
+      matchExpressions:
+        - key: appname
+          operator: In
+          values: [hammerdb-rhel9-grp]
+        - key: ramendr.openshift.io/consistency-group
+          operator: In
+          values: [4251c970ec7af885d6ec79c1d2c40661]</pre>
+<pre class="yaml" style="margin-top:8px">$ oc get vgr -n hammerdb -o custom-columns='NAME:.metadata.name,VGRC:.spec.volumeGroupReplicationClassName,VRC:.spec.volumeReplicationClassName,STATE:.status.state'
+NAME                                                VGRC                 VRC                       STATE
+vgr-4251c970ec7af885d6ec79c1d2c40661-hammerdb-drpc  powerstore-vgrc-15m  powerstore-vrc-group-15m  Primary
+
+$ oc get volumereplication -n hammerdb -o custom-columns='NAME:.metadata.name,CLASS:.spec.volumeReplicationClass,SOURCE:.spec.dataSource.kind'
+NAME                                      CLASS                       SOURCE
+vr-c20d5ca2-e01a-4a9a-aade-789ab83b5f2d  powerstore-vrc-group-15m    VolumeGroupReplication</pre>
+<ul class="look">
+<li>The VGR carries <b>both</b> class names. That is why both classes must exist on the site, not only on the hub.</li>
+<li>The companion <code>VolumeReplication</code> has <code>dataSource.kind: VolumeGroupReplication</code>. It is not a hidden per-disk object.</li>
+<li>The selector combines the application's label with the consistency-group ID that Ramen added to the claims.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ LIVE CHECKS ============ -->
+<section class="sec" aria-labelledby="checkH">
+<h2 id="checkH">Check it on a live cluster (read-only)</h2>
+<p class="lead">These commands answer the four questions that decide whether a group is real: does the policy list the family, do the labels line up, which classes did Ramen pick, and did the array get one group or two sessions?</p>
+<pre class="cmd"><span class="c"># On the hub: which storage families does the policy cover, and is the group one grouped?</span>
+oc get drpolicy dr-policy-15m -o jsonpath='{range .status.async.peerClasses[*]}{.storageClassName}{" grouping="}{.grouping}{"\n"}{end}'
+oc get drpolicy dr-policy-15m -o jsonpath='{.status.async.peerClasses}' | python3 -m json.tool
+
+<span class="c"># On each spoke: the labels the classes match on</span>
+oc get sc powerstore-sc-group -o jsonpath='{range .metadata.labels}{@}{"\n"}{end}'
+oc get vgrc powerstore-vgrc-15m -o jsonpath='{.metadata.labels}{" | "}{.spec.parameters.schedulingInterval}{"\n"}'
+oc get vrc powerstore-vrc-group-15m -o jsonpath='{.metadata.labels}{" | "}{.spec.parameters.schedulingInterval}{"\n"}'
+
+<span class="c"># On a spoke: did Ramen build a group, and are the claims in it?</span>
+oc get vgr -n gitops-vms -o custom-columns='NAME:.metadata.name,VGRC:.spec.volumeGroupReplicationClassName,VRC:.spec.volumeReplicationClassName,STATE:.status.state'
+oc get pvc -n gitops-vms -o custom-columns='NAME:.metadata.name,SC:.spec.storageClassName,CG:.metadata.labels.ramendr\.openshift\.io/consistency-group'
+
+<span class="c"># On a spoke: a per-disk VolumeReplication should be absent for group claims</span>
+oc get volumereplication -n gitops-vms -o custom-columns='NAME:.metadata.name,CLASS:.spec.volumeReplicationClass,SOURCE:.spec.dataSource.kind'</pre>
+<p class="dcap" style="margin-top:0">Read the policy first. If <code>grouping</code> is not <code>true</code> for <code>powerstore-sc-group</code>, the problem is above the workload: a missing label, a missing class on one site, or an interval that does not match. Do not start by editing the VRG. <code>peerClasses</code> is class discovery, not protection health: it proves the classes matched, not that any disk is currently syncing. Check the group object, its companion <code>VolumeReplication</code> and the array session for that. An absent <code>grouping</code> field means not grouped. Every command above is a read-only <code>get</code>.</p>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="sec" aria-labelledby="checklistH">
+<h2 id="checklistH">The precondition a group test keeps repeating</h2>
+<p class="lead">Every group test case states the same setup. It is worth reading as one sentence: the group class, the matching classes on both sites, one group object per site, and no per-disk object for those claims.</p>
+<div class="checklist">
+<ol>
+<li>The workload's claims use <code>powerstore-sc-group</code> on both sites. <span class="why">A bound claim keeps its class; new claims are needed to change layout.</span></li>
+<li>A <code>VolumeGroupReplicationClass</code> for the policy interval exists on both sites, with the same <code>groupreplicationid</code> and each site's own <code>storageid</code>.</li>
+<li>A companion <code>VolumeReplicationClass</code> for the same interval exists on both sites, with the same <code>replicationid</code>.</li>
+<li>The policy's <code>status.async.peerClasses</code> contains the group entry with <code>grouping: true</code>. <span class="why">This is Ramen's own proof that both sites matched.</span></li>
+<li>Each site that holds the application's claims has one <code>VolumeGroupReplication</code> for the group, covering every member claim. The DRPC's <code>pvcSelector</code> matches those claims first, and Ramen adds the <code>consistency-group</code> label to them.</li>
+<li>No per-disk <code>VolumeReplication</code> exists for those claims (none whose <code>dataSource.kind</code> is <code>PersistentVolumeClaim</code>). Exactly one companion <code>VolumeReplication</code> with <code>dataSource.kind: VolumeGroupReplication</code> is expected, and the array shows one volume group with one session, not one session per disk.</li>
+</ol>
+</div>
+</section>
+
+<!-- ============ COMMON CONFUSIONS ============ -->
+<section class="tbl" aria-labelledby="wrongH">
+<h2 id="wrongH">What usually causes the confusion</h2>
+<p class="lead">Each row is a real reading of the objects that turns out to be one layer off.</p>
+<table>
+<thead><tr><th>What you see</th><th>What it actually means</th><th>Where to look next</th></tr></thead>
+<tbody>
+<tr><td>"The group StorageClass exists, so the app is grouped."</td><td>A class is only a template. Grouping also needs the group class and the companion class on both sites, plus the policy entry.</td><td><code>status.async.peerClasses</code> and <code>grouping: true</code>.</td></tr>
+<tr><td>"There are VolumeReplication objects, so this is the per-volume layout."</td><td>Both layouts use the same kind. The difference is <code>dataSource.kind</code>: a claim on the per-volume path, the group object on the group path.</td><td><code>spec.dataSource.kind</code> and <code>spec.volumeReplicationClass</code>.</td></tr>
+<tr><td>"Two sessions on the array means the group is broken."</td><td>Two sessions is correct for the per-volume layout. A group is one volume group with one session.</td><td>PowerStore Volume Groups and the session list.</td></tr>
+<tr><td>"The policy does not list my group class."</td><td>The policy lists only what both sites can pair. A missing companion class, a different interval or a different group ID keeps the entry out.</td><td>The labels and <code>schedulingInterval</code> on both sites' classes.</td></tr>
+<tr><td>"A 5-minute class is close enough for a 15-minute policy."</td><td>The interval is compared as a string. <code>5m</code> does not equal <code>15m</code>, so the class is filtered out.</td><td>The exact <code>schedulingInterval</code> in the class and the policy.</td></tr>
+<tr><td>"I edited the StorageClass to change the layout."</td><td>An existing claim keeps the class it was bound with. The class also may not be editable in the way you expect.</td><td>Create new claims on the group class, then a new DR object for them, as a separate migration change. Do not delete the old claims until the new set is protected.</td></tr>
+<tr><td>"The VGR says <code>Failed_Over</code> with <code>reprotect required</code>, so the classes are wrong."</td><td>That is the array's state after a failover, waiting for reprotect. It is not a class-matching error.</td><td>The VGR state and <code>autoResync</code>, then the reverse array session.</td></tr>
+<tr><td>"<code>resync-on-primary</code> and <code>autoResync</code> are the same switch."</td><td>One is an optional label on the class, the other is a field on the group object. They are independent, and either can be set without the other.</td><td>The class labels and <code>spec.autoResync</code> on the VGR.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="allx" id="allx" hidden aria-labelledby="allxH">
+<h2 id="allxH">Every block, explained</h2>
+<p class="lead">The same text as the popovers, in reading order. Useful for printing, screen readers, or reading straight through.</p>
+<div class="xgrid" id="xgrid"></div>
+</section>
+
+<footer>
+Conceptual explainer for the Dell PowerStore/RamenDR lab. The class names, labels and IDs were read from the per-site install manifests recorded on the lab hypervisors, the 15-minute class set recorded for the grouped-replication run, and the workload manifests on <code>elsapassaro/ramendr-starter-kit</code>, branch <code>ocp-4.22-rhdr-dell</code> (<code>clusters/dell-s4/workloads/</code>, <code>clusters/dell-s4/hub-dr/</code>). The matching rules follow the upstream Ramen source (<code>internal/controller/vrg_volrep.go</code>, <code>internal/controller/drpolicy_peerclass.go</code>) and the csi-addons CRDs.
+This is not a live status page: read the live DRPolicy, StorageClasses, replication classes and group objects before relying on a value. Which site currently holds the writable copy is not drawn here; read the live PlacementDecision and the group object's state.
+</footer>
+
+<div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden>
+<button class="pop-x" id="popClose" type="button" aria-label="Close explanation">&#215;</button>
+<div class="pop-k" id="popTag"></div>
+<h3 id="popTitle"></h3>
+<p class="pop-one" id="popOne"></p>
+<p class="pop-p"><span class="pop-l">What it is. </span><span id="popWhat"></span></p>
+<p class="pop-p"><span class="pop-l">In this lab. </span><span id="popHere"></span></p>
+<p class="pop-p" id="popNotWrap"><span class="pop-l">Not to be confused with. </span><span id="popNot"></span></p>
+<div class="pop-hint">Click a block to pin this open. Esc closes it.</div></div>
+
+<script>
+var BLOCKS = {
+policy:{tag:"The frame, hub object",title:"DRPolicy",one:"The object that pairs two clusters and fixes one replication interval.",what:"It names the two DR clusters and a schedule such as 15m. It does not name a StorageClass, a claim or a disk. Ramen compares the two clusters and writes into the policy's status one entry for each StorageClass family they can actually share.",here:"dr-policy-15m pairs spoke-0 and spoke-1 at 15 minutes. The managed RHEL and Windows application DR objects both refer to it by name.",not:"Not the object that protects one application. A DRPlacementControl attaches one application to the policy; the policy is the site pair itself."},
+peerclasses:{tag:"Status, written by Ramen",title:"status.async.peerClasses",one:"The policy's own record of which StorageClass families both sites can use together.",what:"Each entry carries the StorageClass name, the replication ID, the per-site storage IDs, and for a group family the group replication ID and grouping: true. It exists only when the class name, the driver, the IDs and the replication classes all matched on both clusters.",here:"dr-policy-15m records powerstore-sc and powerstore-sc-group. The group entry has grouping: true, which is the proof that the group class and its companion were found on both spokes.",not:"Not something a user applies. It is computed status; editing it by hand is overwritten on the next reconcile."},
+vm:{tag:"The workload",title:"hammerdb-rhel9 and its two disks",one:"One virtual machine whose database writes across a system disk and a data disk.",what:"The VM sees ordinary block devices. Kubernetes sees two claims. Neither the guest nor the disk knows whether the claims are on the per-volume or the group template; that is decided one layer up.",here:"Rootdisk 35Gi and datadisk 20Gi in gitops-vms, both on powerstore-sc-group, both selected by the same appname label.",not:"Not a special group disk. The same VM runs unchanged on either layout."},
+claims:{tag:"What Kubernetes sees",title:"Claims and the selector",one:"Each disk is a claim, and the application's DR object selects claims by label.",what:"A PersistentVolumeClaim names a StorageClass and asks for a size. A DRPlacementControl carries a PVC selector instead of a list of names, so it follows the application's claims without hard-coding them.",here:"Two claims carry appname=hammerdb-rhel9-mgd-grp. The DRPC selects exactly that label and does not name a StorageClass.",not:"Not the StorageClass. The claim chooses the class once; the DRPC chooses which claims the application protects."},
+choice:{tag:"The one choice",title:"The class in the claim",one:"The StorageClass name is the only workload-side decision between the two layouts.",what:"A StorageClass is a template: provisioner, array, reclaim policy and the labels Ramen reads. Changing which class a claim names changes the layout, the class match and the array result in one step.",here:"The managed RHEL and Windows apps use powerstore-sc-group. The old per-volume claims used powerstore-sc.",not:"Not editable in place on a bound claim. A different layout needs new claims."},
+scpv:{tag:"Layer 1, per-volume",title:"StorageClass powerstore-sc",one:"The ordinary template: one PowerStore volume per claim, with no group ID.",what:"It names the driver, the array and the storage ID for this site. The replication ID names the pair. Ramen uses those two labels to find a matching VolumeReplicationClass.",here:"On spoke-0 storageid is 3cda927b... and replicationid is ba9d6e6f...; spoke-1 has its own storageid and the same replicationid.",not:"Not a protection object. It creates a disk; the policy and the replication class decide whether that disk is copied."},
+scgrp:{tag:"Layer 1, volume group",title:"StorageClass powerstore-sc-group",one:"The same template with one extra label that marks the family as group-capable.",what:"It carries the local storage ID, a replication ID for the companion class and a group replication ID for the group class. The label is on the class, not on the disk or the claim.",here:"storageid f39e2726..., replicationid a906f2ca..., groupreplicationid 4251c970... on spoke-0. The peer has its own storageid and the same pair IDs.",not:"Not a guarantee that the app is grouped. Without both classes on both sites and a policy entry, the claim still gets per-volume treatment or no protection."},
+vrcpv:{tag:"Layer 2, per-volume",title:"VolumeReplicationClass powerstore-vrc-15m",one:"The driver instruction for copying one volume, selected by the four-way match.",what:"It carries the matching storage and replication labels, a 15m scheduling interval, and the driver parameters: source and target array, remote system, RPO and secret. Ramen names it on each per-disk VolumeReplication.",here:"It is the class used by the old per-volume claims and by any single-disk workload. The managed group apps do not use it.",not:"Not interchangeable with the 5m class. The interval is part of the match, not a preference."},
+groupclasses:{tag:"Layer 2, volume group",title:"VolumeGroupReplicationClass and its companion",one:"The group path needs two classes per site, and both must exist on both sides.",what:"The group class teaches the group controller how to replicate the set. The companion VolumeReplicationClass is named by the group object for the internal copy whose dataSource is the group. The policy marks the family grouping: true only when both are present on both clusters.",here:"powerstore-vgrc-15m matches on groupreplicationid 4251c970...; powerstore-vrc-group-15m matches on replicationid a906f2ca.... Both are 15m.",not:"Not two alternative classes and not a per-disk fallback. The companion is part of the group machinery."},
+objpv:{tag:"Layer 3, per-volume",title:"One VolumeReplication per disk",one:"Two independent requests, one for each claim.",what:"Ramen creates one object per claim. Each names powerstore-vrc-15m and has its own desired state, conditions and last sync. Promoting or resyncing one does not automatically move the other.",here:"The layout the group migration replaced for the database. It is still correct for unrelated disks.",not:"Not a consistency group. Two objects that finish at different times do not share a crash point."},
+objgrp:{tag:"Layer 3, volume group",title:"One VolumeGroupReplication per site",one:"One request that covers every member claim and names both group classes.",what:"Ramen adds the consistency-group label to the member claims and creates the group object with a selector over them. csi-addons builds the VolumeGroupReplicationContent and the companion VolumeReplication whose dataSource is the group.",here:"One per site, named vgr-<groupreplicationid>-<vrg-name>. The member claims are the two DataVolume claims, both labelled appname=hammerdb-rhel9-mgd-grp.",not:"Not one object per disk. If you see a per-disk VolumeReplication for these claims, they are on the other path or stale from an earlier setup."},
+arraypv:{tag:"Layer 4, per-volume",title:"Two sessions, two consistency points",one:"The array copies each volume on its own schedule.",what:"PowerStore creates one replication session per volume. Each session has its own last-sync time and can complete independently. A crash between the two completions leaves the pair at slightly different points in time.",here:"Correct for independent disks. For a database split across data and log, it is the weaker choice.",not:"Not data loss by itself. It is a narrower recovery guarantee, not a failure."},
+arraygrp:{tag:"Layer 4, volume group",title:"One volume group, one session",one:"The array copies the whole set as one relationship and one consistency point.",what:"PowerStore groups the member volumes and replicates the group. The group is promoted, demoted and resynced as one unit, so the database sees a matching data and log pair.",here:"This is what the managed RHEL and Windows workloads use. The group and its session exist on both arrays, with the roles reversed.",not:"Not a Kubernetes object. The volume group lives on the array; Kubernetes only names it through the replication classes and the group object."},
+resultpv:{tag:"Result",title:"Two independent relationships",one:"The per-volume layout gives each disk its own recovery unit.",what:"It is simpler to reason about one disk at a time and is the right choice when the disks are unrelated. The cost is that a multi-disk application has no shared crash point.",here:"Acceptable for scratch or single-disk workloads; weaker for the database whose files span both disks.",not:"Not wrong. It is a different guarantee, not a broken configuration."},
+resultgrp:{tag:"Result",title:"Both disks move together",one:"The group layout gives the pair one crash-consistent recovery unit.",what:"One object per site, one array volume group, one session. Promotion and resync happen for the set, so the database's data and log agree after recovery.",here:"Why the database uses powerstore-sc-group. The price is two classes per site and a stricter set of labels to keep aligned.",not:"Not automatic for every workload. A single-disk app gains little and still needs the group classes."}
+};
+
+var ORDER = ["policy","peerclasses","vm","claims","choice","scpv","scgrp","vrcpv","groupclasses","objpv","objgrp","arraypv","arraygrp","resultpv","resultgrp"];
+
+(function(){
+var dia=document.getElementById('dia');
+var svg=document.getElementById('svg');
+
+function off(e){var x=0,y=0;while(e&&e!==dia){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}return{x:x,y:y};}
+function box(id){var e=document.getElementById(id);var p=off(e);return{l:p.x,t:p.y,w:e.offsetWidth,h:e.offsetHeight,r:p.x+e.offsetWidth,b:p.y+e.offsetHeight,cx:p.x+e.offsetWidth/2,cy:p.y+e.offsetHeight/2};}
+function el(n,attrs){var e=document.createElementNS('http://www.w3.org/2000/svg',n);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+function labelAt(g,label,x,y,color){
+  var lw=label.length*6.2+16, lh=18;
+  g.appendChild(el('rect',{x:x-lw/2,y:y-lh/2,width:lw,height:lh,rx:'3',fill:'#0a0e14'}));
+  var t=el('text',{x:x,y:y+1,'text-anchor':'middle','dominant-baseline':'middle',fill:color,'font-size':'10','font-weight':'600'});
+  t.textContent=label;
+  g.appendChild(t);
+}
+
+function head(g,x1,y1,x2,y2,color){
+  var ang=Math.atan2(y2-y1,x2-x1), ah=8, a=0.42;
+  var p2=[x2-ah*Math.cos(ang-a),y2-ah*Math.sin(ang-a)];
+  var p3=[x2-ah*Math.cos(ang+a),y2-ah*Math.sin(ang+a)];
+  g.appendChild(el('polygon',{points:x2+','+y2+' '+p2[0]+','+p2[1]+' '+p3[0]+','+p3[1],fill:color}));
+}
+
+function arrow(x1,y1,x2,y2,color,label,lx,ly,dashed){
+  var ang=Math.atan2(y2-y1,x2-x1);
+  var g=el('g',{});
+  g.appendChild(el('path',{d:'M'+x1+' '+y1+' L'+(x2-6*Math.cos(ang))+' '+(y2-6*Math.sin(ang)),stroke:color,'stroke-width':'2',fill:'none','stroke-linecap':'round','stroke-dasharray':dashed?'7 5':'none'}));
+  g.appendChild(el('circle',{cx:x1,cy:y1,r:'3.2',fill:color}));
+  head(g,x1,y1,x2,y2,color);
+  if(label)labelAt(g,label,lx!==undefined?lx:(x1+x2)/2,ly!==undefined?ly:(y1+y2)/2,color);
+  svg.appendChild(g);
+}
+
+function route(pts,color,label,lx,ly,dashed){
+  var g=el('g',{});
+  var d='M'+pts.map(function(p){return p[0]+' '+p[1];}).join(' L');
+  g.appendChild(el('path',{d:d,stroke:color,'stroke-width':'2',fill:'none','stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':dashed===false?'none':'7 5'}));
+  g.appendChild(el('circle',{cx:pts[0][0],cy:pts[0][1],r:'3.2',fill:color}));
+  var a=pts[pts.length-2], b=pts[pts.length-1];
+  head(g,a[0],a[1],b[0],b[1],color);
+  if(label)labelAt(g,label,lx,ly,color);
+  svg.appendChild(g);
+  return g;
+}
+
+setTimeout(function(){
+  var blue='#58a6ff', orange='#d18616', purple='#bc8cff';
+
+  // workload -> the one choice
+  arrow(515,305,535,305,blue);
+
+  // the claim chooses a class: one fork into two columns
+  route([[745,370],[745,400],[348,400],[348,470]],blue,'storageClassName: powerstore-sc',500,391);
+  route([[745,370],[745,400],[1013,400],[1013,470]],orange,'powerstore-sc-group',870,391);
+
+  // per-volume column
+  arrow(348,595,348,635,blue);
+  arrow(348,780,348,820,blue,'one per disk',365,797);
+  arrow(348,975,348,1015,blue);
+
+  // volume-group column
+  arrow(1013,595,1013,635,orange);
+  arrow(1013,780,1013,820,orange,'one for the set',1030,797);
+  arrow(1013,975,1013,1015,orange);
+},180);
+})();
+
+(function(){
+var pop=document.getElementById('pop');
+var popTag=document.getElementById('popTag'), popTitle=document.getElementById('popTitle'),
+    popOne=document.getElementById('popOne'), popWhat=document.getElementById('popWhat'),
+    popHere=document.getElementById('popHere'), popNotWrap=document.getElementById('popNotWrap'),
+    popNot=document.getElementById('popNot');
+var current=null, pinned=false, hideTimer=null;
+
+function key(card){return card.getAttribute('data-pop')||card.id;}
+
+function render(id){
+  var d=BLOCKS[id]; if(!d) return false;
+  popTag.textContent=d.tag; popTitle.textContent=d.title; popOne.textContent=d.one;
+  popWhat.textContent=d.what; popHere.textContent=d.here;
+  if(d.not){popNot.textContent=d.not; popNotWrap.hidden=false;}else{popNotWrap.hidden=true;}
+  return true;
+}
+
+function place(card){
+  var r=card.getBoundingClientRect();
+  pop.hidden=false;
+  var pw=pop.offsetWidth, ph=pop.offsetHeight, gap=14;
+  var x=r.right+gap;
+  if(x+pw>window.innerWidth-12) x=r.left-pw-gap;
+  if(x<12) x=12;
+  var y=r.top;
+  if(y+ph>window.innerHeight-12) y=window.innerHeight-12-ph;
+  if(y<12) y=12;
+  pop.style.left=x+'px';
+  pop.style.top=y+'px';
+}
+
+function show(card){
+  if(!render(key(card))) return;
+  clearTimeout(hideTimer);
+  if(current&&current!==card){ current.setAttribute('aria-expanded','false'); current.classList.remove('on'); }
+  current=card;
+  place(card);
+  card.setAttribute('aria-expanded','true');
+  card.classList.add('on');
+  document.getElementById('dia').classList.add('dim');
+}
+
+function hide(){
+  clearTimeout(hideTimer);
+  if(current){
+    current.setAttribute('aria-expanded','false');
+    current.classList.remove('on');
+  }
+  document.getElementById('dia').classList.remove('dim');
+  current=null; pinned=false;
+  pop.hidden=true;
+}
+
+function scheduleHide(){
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(function(){ if(!pinned) hide(); },140);
+}
+
+function pin(card){
+  clearTimeout(hideTimer);
+  if(current===card && pinned){ hide(); return; }
+  if(current&&current!==card){ current.setAttribute('aria-expanded','false'); current.classList.remove('on'); }
+  pinned=true;
+  show(card);
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('.blk'),function(card){
+  var k=key(card);
+  if(BLOCKS[k]) card.setAttribute('aria-label',BLOCKS[k].title+'. '+BLOCKS[k].one);
+  card.addEventListener('mouseenter',function(){ if(!pinned) show(card); });
+  card.addEventListener('mouseleave',function(){ if(!pinned) scheduleHide(); });
+  card.addEventListener('focus',function(){ if(!pinned) show(card); });
+  card.addEventListener('blur',function(){ if(!pinned) scheduleHide(); });
+  card.addEventListener('click',function(e){ e.stopPropagation(); pin(card); });
+  card.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pin(card); }
+  });
+});
+
+pop.addEventListener('mouseenter',function(){ clearTimeout(hideTimer); });
+pop.addEventListener('mouseleave',function(){ if(!pinned) scheduleHide(); });
+document.getElementById('popClose').addEventListener('click',hide);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') hide(); });
+document.addEventListener('click',function(e){
+  if(pinned && !pop.contains(e.target) && !e.target.closest('.blk')) hide();
+});
+
+var xgrid=document.getElementById('xgrid');
+ORDER.forEach(function(id){
+  var d=BLOCKS[id]; if(!d) return;
+  var c=document.createElement('div');
+  c.className='xcard';
+  var colour = id==='peerclasses' ? 'var(--purple)'
+             : id.indexOf('grp')>=0||id==='scgrp'||id==='groupclasses'||id==='objgrp'||id==='arraygrp'||id==='resultgrp' ? 'var(--orange)'
+             : 'var(--blue)';
+  c.style.borderLeftColor=colour;
+  c.innerHTML='<div class="xk"></div><h3></h3><div class="xo"></div>'+
+    '<p><span class="xl">What it is. </span><span class="w"></span></p>'+
+    '<p><span class="xl">In this lab. </span><span class="h"></span></p>'+
+    '<p class="n"><span class="xl">Not to be confused with. </span><span class="nn"></span></p>';
+  c.querySelector('.xk').textContent=d.tag;
+  var h3=c.querySelector('h3'); h3.textContent=d.title; h3.style.color=colour;
+  c.querySelector('.xo').textContent=d.one;
+  c.querySelector('.w').textContent=d.what;
+  c.querySelector('.h').textContent=d.here;
+  if(d.not){c.querySelector('.nn').textContent=d.not;}else{c.querySelector('.n').hidden=true;}
+  xgrid.appendChild(c);
+});
+
+var btn=document.getElementById('showAll'), allx=document.getElementById('allx');
+btn.addEventListener('click',function(){
+  var open=allx.hidden;
+  allx.hidden=!open;
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.textContent=open?'Hide all explanations':'Show all explanations';
+  if(open) allx.scrollIntoView({behavior:'smooth',block:'start'});
+});
+})();
+
+(function(){
+  var ZOOM_MIN=0.2, ZOOM_MAX=2, ZOOM_STEP=0.1, FIT_MARGIN_PX=16;
+  var zoom=1;
+  function natSize(){var d=document.getElementById('dia');return d?{w:d.scrollWidth,h:d.scrollHeight}:{w:0,h:0};}
+  function applyZoom(){
+    var d=document.getElementById('dia'),sizer=document.getElementById('zoomSizer');
+    if(!d||!sizer)return;
+    var n=natSize();
+    d.style.transformOrigin='0 0';
+    d.style.transform='scale('+zoom+')';
+    sizer.style.width=(n.w*zoom)+'px';
+    sizer.style.height=(n.h*zoom)+'px';
+    var lbl=document.getElementById('zoomLabel');if(lbl)lbl.textContent=Math.round(zoom*100)+'%';
+  }
+  function setZoom(z){zoom=Math.min(ZOOM_MAX,Math.max(ZOOM_MIN,Math.round(z*100)/100));applyZoom();}
+  function fitZoom(){
+    var wrap=document.getElementById('diagramWrap'),n=natSize();
+    if(!wrap||!n.w)return;
+    setZoom(Math.floor(Math.min(1,(wrap.clientWidth-FIT_MARGIN_PX)/n.w)*100)/100);
+  }
+  var zi=document.getElementById('zoomIn'),zo=document.getElementById('zoomOut'),
+      zl=document.getElementById('zoomLabel'),zf=document.getElementById('zoomFit'),
+      wrap=document.getElementById('diagramWrap');
+  if(zi)zi.addEventListener('click',function(){setZoom(zoom+ZOOM_STEP);});
+  if(zo)zo.addEventListener('click',function(){setZoom(zoom-ZOOM_STEP);});
+  if(zl)zl.addEventListener('click',function(){setZoom(1);});
+  if(zf)zf.addEventListener('click',fitZoom);
+  if(wrap)wrap.addEventListener('wheel',function(e){
+    if(!(e.ctrlKey||e.metaKey))return;
+    if(e.deltaY===0)return;
+    e.preventDefault();
+    setZoom(zoom+(e.deltaY<0?ZOOM_STEP:-ZOOM_STEP));
+  },{passive:false});
+  window.addEventListener('load',applyZoom);
+  setTimeout(applyZoom,150);
+})();
+</script>
+</body>
+</html>
