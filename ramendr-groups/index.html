@@ -50,7 +50,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .diagram{position:relative;width:1360px;height:1260px;background:#0a0e14}
 
 .band{position:absolute;border:2px dashed rgba(139,148,158,.35);border-radius:14px}
-.band-h{position:absolute;top:-12px;left:56px;background:#0a0e14;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.band-h{position:absolute;top:-12px;left:56px;background:#0a0e14;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;z-index:11}
 
 .blk{position:absolute;background:var(--card);border:2px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:box-shadow .15s,border-color .15s,opacity .15s;outline:none}
 #dia.dim > .blk:not(.on){opacity:.22}
@@ -170,7 +170,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <p>A <b>custom resource</b> is a Kubernetes object defined by an operator rather than by Kubernetes itself. <code>DRPolicy</code>, <code>DRPlacementControl</code>, <code>VolumeReplicationGroup</code> and <code>VolumeGroupReplication</code> are custom resources. They are records of intent and status; the array is what moves the data.</p>
 </div>
 </div>
-<p class="terms"><b>Three more words used below.</b> A <b>VSA</b> is one Dell PowerStore array in this lab, built from two virtual machines. A <b>spoke</b> is one OpenShift cluster and its site: spoke-0 is edge95 and owns VSA-A, spoke-1 is edge97 and owns VSA-B. The <b>hub</b> (edge36) is the coordinator: it holds the policy, the application's DR object and the console. It has no storage array of its own.</p>
+<p class="terms"><b>A few more words used below.</b> A <b>VSA</b> is one Dell PowerStore array in this lab, built from two virtual machines. A <b>spoke</b> is one OpenShift cluster and its site: spoke-0 is edge95 and owns VSA-A, spoke-1 is edge97 and owns VSA-B. The <b>hub</b> (edge36) is the coordinator: it holds the policy, the application's DR object and the console. It has no storage array of its own. A <b>consistency point</b> is one moment in time that a set of disks is copied together, so a database's data and log come from the same moment.</p>
 <p class="foot">The picture is a comparison, not a live status page. It puts the per-volume layout on the left and the volume-group layout on the right so the same four layers line up: disk template, replication class, protection object, array result. The numbered chain below the picture explains the order in which the pieces must exist, which is the part that usually causes the confusion.</p>
 </section>
 
@@ -374,7 +374,7 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 <tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The per-volume instruction: source and target array, remote system, RPO, 15m interval. Ramen names it on each per-disk <code>VolumeReplication</code>.</td></tr>
 <tr><td><code>VolumeGroupReplicationClass</code> <code>powerstore-vgrc-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The group instruction. Ramen names it on the <code>VolumeGroupReplication</code>; csi-addons uses it to create and drive the group.</td></tr>
 <tr><td><code>VolumeReplicationClass</code> <code>powerstore-vrc-group-15m</code></td><td class="none">Both spokes, cluster-scoped</td><td>Dell install bundle</td><td>The companion class. The <code>VolumeGroupReplication</code> names it in <code>volumeReplicationClassName</code>, and csi-addons uses it for the companion <code>VolumeReplication</code> whose dataSource is the group. Its existence on both sites is also part of the policy's <code>grouping: true</code> decision.</td></tr>
-<tr><td><code>DRPlacementControl</code></td><td class="none">Hub: <code>openshift-gitops</code> for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Console enrollment or a manifest</td><td>Attaches one application to the policy. It carries the claim selector and the preferred site, not a StorageClass name.</td></tr>
+<tr><td><code>DRPlacementControl</code></td><td class="none">Hub: <code>openshift-gitops</code> for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Console enrollment or a manifest</td><td>Attaches one application to the policy. It carries the claim selector for a managed app (or the protected namespaces for a discovered one) and the preferred site, not a StorageClass name.</td></tr>
 <tr><td><code>VolumeReplicationGroup</code></td><td class="none">One per application per site: the app namespace for managed apps, <code>openshift-dr-ops</code> for discovered apps</td><td>Ramen hub operator, delivered to each spoke</td><td>The site's record: which claims are protected, which peer class applies, and what the local state is.</td></tr>
 <tr><td><code>VolumeReplication</code></td><td class="none">Application namespace, one per disk on the per-volume path</td><td>The local Ramen operator</td><td>Requests replication of one claim and reports its state, last sync and errors.</td></tr>
 <tr><td><code>VolumeGroupReplication</code></td><td class="none">Application namespace, one per application's group on the site holding the claims</td><td>The local Ramen operator</td><td>Requests replication of the whole set. It selects the member claims by label and names both group classes.</td></tr>
@@ -405,7 +405,7 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 </table>
 <div class="callout">
 <h3>What "group disks" actually means</h3>
-<p>It is not a special kind of disk and there is nothing unusual inside the VM. Both layouts use the same PowerStore driver on the same array, and the volumes are ordinary PowerStore volumes. "Group" is a property of the <i>template and the classes</i>: a StorageClass that carries a group ID, a matching group class, and a companion class. The disks only become a group when Ramen puts them in one <code>VolumeGroupReplication</code> and the driver puts them in one array volume group. The group family also has its own <code>replicationid</code> (a906f2ca&hellip; here), separate from the per-volume pair's ba9d6e6f&hellip;, plus the group ID 4251c970&hellip;. Three pairing IDs, two independent relationships.</p>
+<p>It is not a special kind of disk and there is nothing unusual inside the VM. Both layouts use the same PowerStore driver on the same array, and the volumes are ordinary PowerStore volumes. "Group" is a property of the <i>template and the classes</i>: a StorageClass that carries a group ID, a matching group class, and a companion class. The disks only become a group when Ramen puts them in one <code>VolumeGroupReplication</code> and the driver puts them in one array volume group. The group family also has its own <code>replicationid</code> (a906f2ca&hellip; here), separate from the per-volume pair's ba9d6e6f&hellip;, plus the group ID 4251c970&hellip;. Three replication IDs, two independent relationships.</p>
 </div>
 </section>
 
@@ -559,8 +559,8 @@ spec:
     replication.storage.openshift.io/group-replication-secret-name: empty-secret
     replication.storage.openshift.io/group-replication-secret-namespace: powerstore</pre>
 <ul class="look">
-<li>No <code>accessibleTopology</code> here: a group spans volumes and nodes, so the class does not pin one topology key.</li>
-<li>The seven matching fields are identical to the per-volume class except the label key and the two secret parameters.</li>
+<li>The recorded group class has no <code>accessibleTopology</code> parameter. The companion per-volume class carries one.</li>
+<li>Apart from the label key and the group secret parameters, the driver parameters match the per-volume class.</li>
 <li>The <code>resync-on-primary</code> label is a separate trigger, not part of matching and not the same as <code>autoResync</code>.</li>
 </ul>
 </div>
