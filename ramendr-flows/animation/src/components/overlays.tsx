@@ -145,7 +145,7 @@ const toS = (t: string) => {
   const [h, m, s] = t.split(':').map(Number);
   return h * 3600 + m * 60 + s;
 };
-export const TimelineBar: React.FC<{now: string | null; events?: TEvent[]; marker?: 'triangle' | 'dot'}> = ({now, events = EVENTS, marker = 'triangle'}) => {
+export const TimelineBar: React.FC<{now: string | null; events?: TEvent[]; marker?: 'triangle' | 'dot'; footnote?: boolean}> = ({now, events = EVENTS, marker = 'triangle', footnote = true}) => {
   const EV = events;
   const X0 = 120;
   const X1 = 1800;
@@ -164,8 +164,7 @@ export const TimelineBar: React.FC<{now: string | null; events?: TEvent[]; marke
   return (
     <svg width={1920} height={130} style={{position: 'absolute', left: 0, bottom: 0}}>
       <rect x={0} y={0} width={1920} height={130} fill={C.bg} />
-      <text x={40} y={122} textAnchor="start" fill={C.faint} fontFamily={sans} fontSize={12}>Recorded milestones, spacing simplified</text>
-      <line x1={X0} y1={60} x2={X1} y2={60} stroke={C.border} strokeWidth={4} strokeLinecap="round" />
+      {footnote ? <text x={40} y={122} textAnchor="start" fill={C.faint} fontFamily={sans} fontSize={12}>Recorded milestones, spacing simplified</text> : null}      <line x1={X0} y1={60} x2={X1} y2={60} stroke={C.border} strokeWidth={4} strokeLinecap="round" />
       {now ? <line x1={X0} y1={60} x2={x(now)} y2={60} stroke={C.blue} strokeWidth={4} strokeLinecap="round" /> : null}
       {EV.map(([t, label, col], i) => {
         const done = now !== null && toS(now) >= toS(t);

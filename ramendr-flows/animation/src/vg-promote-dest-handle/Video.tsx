@@ -101,7 +101,7 @@ export const DestHandlePromote: React.FC<{chapters: number[]}> = ({chapters}) =>
     {seg.type === 'beat' && ch === 6 && b.id === '6.8' ? <ClosingCard f={f}/> : null}
     {seg.type === 'beat' ? <Hud chapter={b.chapter.title} clock={CLOCK_LABELS[b.id] ?? CLOCK[b.id] ?? null} ticket="unfiled bug"/> : null}
     {seg.type === 'beat' && ch >= 2 ? <PhaseTracker current={ch - 2} phases={PHASES}/> : null}
-    {seg.type === 'beat' && ch >= 2 ? <TimelineBar now={CLOCK[b.id] ?? null} events={EVENTS}/> : null}
+    {seg.type === 'beat' && ch >= 2 ? <TimelineBar now={CLOCK[b.id] ?? null} events={EVENTS} footnote={false}/> : null}
     {seg.type === 'beat' ? <BeatPanel id={b.id} f={f} dur={b.audio}/> : null}
     {seg.type === 'beat' && m.screenshot ? <Screenshot src={`evidence/vg-promote-dest-handle/${m.screenshot}`} date="2026-12-01" caption={m.caption ?? ''} focus={m.focus} a={win(.14, .98)} z={progIO(f, b.audio * .2, b.audio * .65)} y={shot.y} x={shot.x} w={shot.w} iw={m.iw ?? 1920} ih={m.ih ?? 1080} pad={m.pad} halo={m.halo} sourceLabel={wideShot ? 'hub console · recorded 1 Dec 2026' : 'hub console · recorded 1 Dec 2026'}/> : null}
     {seg.type === 'beat' && m.define ? <DefinitionPanel term={m.define.term} text={m.define.text} a={win(.05, .97)} bottom={150} opaque/> : null}

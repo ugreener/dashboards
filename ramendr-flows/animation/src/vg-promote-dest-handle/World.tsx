@@ -33,12 +33,12 @@ export const FOCUS: Record<string, string[]> = {
   '2.5': ['vsaA', 'vsaB', 'vgrcSrc', 'vgrcTgt'],
   '3.1': ['vgrcSrc', 's3'],
   '3.2': ['vgrcSrc', 'vsaA'],
-  '3.3': ['vgrcTgt', 's3'],
+  '3.3': ['vgrcTgt'],
   '3.4': ['vgrcTgt'],
   '3.5': ['vgrcTgt'],
   '3.6': ['vgrcSrc', 'vgrcTgt'],
   '4.1': ['vrgTgt', 'vgrTgt'],
-  '4.2': ['vgrcTgt', 'vgrTgt', 'csi'],
+  '4.2': ['vgrcTgt', 'vgrTgt', 'csi', 'driver'],
   '4.3': ['csi', 'driver', 'vsaB'],
   '4.4': ['driver', 'vsaB'],
   '4.5': ['driver', 'vsaB'],
@@ -47,7 +47,7 @@ export const FOCUS: Record<string, string[]> = {
   '5.1': ['vgrTgt'],
   '5.2': ['vgrTgt'],
   '5.4': ['vrgTgt', 'vgrTgt'],
-  '5.5': ['drpc', 'vgrTgt'],
+  '5.5': ['drpc', 'vrgTgt', 'vgrTgt'],
   '6.1': ['vgrcSrc', 'vgrcTgt'],
   '6.2': ['vsaA', 'vsaB', 'vgrcTgt'],
   '6.3': ['vgrcTgt'],
@@ -94,6 +94,11 @@ const REGION_KEYS: Record<string, string[]> = {
   arrayA: ['vsaA'],
   arrayB: ['vsaB'],
 };
+const HIDE_CARDS: Record<string, string[]> = {
+  '4.1': ['driver'],
+  '5.5': ['vgrcTgt', 'csi'],
+};
+
 const REGION_OF: Record<string, string> = {
   drpc: 'hub', policy: 'hub', s3: 'hub', hubCtl: 'hub',
   vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source',
@@ -120,6 +125,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
     return 0.18;
   };
   const cardOn = (key: string) => {
+    if ((HIDE_CARDS[c.id] ?? []).includes(key)) return 0;
     if (panel && !keys.includes(key)) return 0;
     if (regOn(REGION_OF[key]) === 0) return 0;
     return 1;
@@ -170,7 +176,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {keys.includes('drpc') && keys.includes('vrgTgt') ? arrow(380, 290, 1640, 465, 'M380,290 L380,385 L1640,385 L1640,465', 1010, 372, 'fail over to spoke-1', C.orange, prog(c.f, c.dur * .1, c.dur * .1 + 24), true) : null}
 
       {/* upload and restore of the group record */}
-      {keys.includes('vgrcSrc') && keys.includes('s3') ? arrow(660, 750, 1520, 290, 'M660,750 L690,750 L690,375 L1520,375 L1520,290', 1105, 375, 'upload record', C.cyan, prog(c.f, c.dur * .1, c.dur * .1 + 24)) : null}
+      {keys.includes('vgrcSrc') && keys.includes('s3') ? arrow(120, 750, 1520, 290, 'M120,750 L80,750 L80,375 L1520,375 L1520,290', 1105, 375, 'upload record', C.cyan, prog(c.f, c.dur * .1, c.dur * .1 + 24)) : null}
       {keys.includes('s3') && keys.includes('vgrcTgt') ? arrow(1600, 290, 1640, 745, 'M1600,290 L1600,425 L1640,425 L1640,745', 1600, 410, 'restore record', C.cyan, prog(c.f, c.dur * .12, c.dur * .12 + 24)) : null}
 
       {/* the promotion chain on the target */}
