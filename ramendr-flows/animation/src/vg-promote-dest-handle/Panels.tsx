@@ -71,7 +71,7 @@ export const PANEL_DATA: Record<string, {title: string; rows: string[]; color?: 
     '          local  04456de5-f8e6-4a55-8b08-b31f66ff81d8',
   ], color: C.red, monoRows: [0, 1, 2, 3, 4, 5, 6, 7], small: true},
   '6.5': {title: 'The tested build', rows: [
-    'ODR hub operator v4.22.999-rhodf',
+    'ODR 4.22.999-rhodf',
     'Ramen upstream ref aa9dfb8',
     'No destination-volume-group-handle',
     'No cleanupVGRCForRestore rewrite',
@@ -218,8 +218,8 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
     <LABEL x={1570} y={650} w={720} h={120} title="VSA-B · PSff392f423bd6" sub="the surviving array" color={C.array} a={A(4)}/>
     <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
       <g opacity={A(5)} stroke={C.blue} strokeWidth={4} fill="none">
-        <path d="M1240,290 L1240,360 L510,360 L510,420" markerEnd="url(#g1)"/>
-        <path d="M1240,290 L1240,360 L1930,360 L1930,420" markerEnd="url(#g1)"/>
+        <path d="M1240,340 L1240,380 L510,380 L510,420" markerEnd="url(#g1)"/>
+        <path d="M1240,340 L1240,380 L1930,380 L1930,420" markerEnd="url(#g1)"/>
       </g>
       <g opacity={A(6)} stroke={C.orange} strokeWidth={4} fill="none">
         <path d="M510,540 L510,650" markerEnd="url(#g2)"/>
