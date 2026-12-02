@@ -194,7 +194,7 @@ export const ColdOpen: React.FC<{id: string; f: number; dur: number}> = ({id, f,
       <div style={{fontFamily: mono, fontSize: 22, color: C.amber, letterSpacing: 3}}>THE RECORD THIS VIDEO FOLLOWS</div>
       <div style={{fontSize: 44, fontWeight: 800, color: C.text, marginTop: 18}}>Unfiled bug · found 1 December 2026</div>
       <div style={{fontSize: 28, color: C.text, marginTop: 22, lineHeight: 1.45}}>A volume-group promotion asks the surviving array for the source array's group ID.</div>
-      <div style={{fontSize: 23, color: C.dim, marginTop: 26, lineHeight: 1.5}}>Hub ocp-edge36 · spoke-0 ocp-edge95 / VSA-A · spoke-1 ocp-edge97 / VSA-B</div>
+      <div style={{fontSize: 23, color: C.dim, marginTop: 26, lineHeight: 1.5}}>Hub ocp-edge36 · spoke-0 ocp-edge95 (VSA-A) · spoke-1 ocp-edge97 (VSA-B)</div>
       <div style={{fontSize: 23, color: C.dim, marginTop: 8}}>ODR 4.22.999-rhodf · Ramen upstream ref aa9dfb8 · run record and source comparison</div>
     </div>
   </div>;
@@ -211,27 +211,27 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
   const A = (i: number, step = 0.09) => prog(f, dur * (.03 + i * step), dur * (.03 + i * step) + 22);
   if (id === '1.1') return <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
     <div style={{position: 'absolute', left: 120, top: 150, fontSize: 40, fontWeight: 700, color: C.text}}>Two sites, two arrays, one hub</div>
-    <LABEL x={760} y={230} w={960} h={110} title="HUB · ocp-edge36" sub="runs the recovery coordinator and keeps the archive" color={C.blue} a={A(0)}/>
-    <LABEL x={150} y={420} w={720} h={120} title="SPOKE-0 · SOURCE" sub="runs the application before the loss" color={C.spoke0} a={A(1)}/>
-    <LABEL x={1570} y={420} w={720} h={120} title="SPOKE-1 · TARGET" sub="must take over after the loss" color={C.spoke1} a={A(2)}/>
-    <LABEL x={150} y={650} w={720} h={120} title="VSA-A · PS3b37452a6e0f" sub="the source array" color={C.array} a={A(3)}/>
-    <LABEL x={1570} y={650} w={720} h={120} title="VSA-B · PSff392f423bd6" sub="the surviving array" color={C.array} a={A(4)}/>
+    <LABEL x={480} y={230} w={960} h={110} title="HUB · ocp-edge36" sub="runs the recovery coordinator and keeps the archive" color={C.blue} a={A(0)}/>
+    <LABEL x={130} y={420} w={640} h={120} title="SPOKE-0 · SOURCE" sub="runs the application before the loss" color={C.spoke0} a={A(1)}/>
+    <LABEL x={1150} y={420} w={640} h={120} title="SPOKE-1 · TARGET" sub="must take over after the loss" color={C.spoke1} a={A(2)}/>
+    <LABEL x={130} y={650} w={640} h={120} title="VSA-A · PS3b37452a6e0f" sub="the source array" color={C.array} a={A(3)}/>
+    <LABEL x={1150} y={650} w={640} h={120} title="VSA-B · PSff392f423bd6" sub="the surviving array" color={C.array} a={A(4)}/>
     <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
       <g opacity={A(5)} stroke={C.blue} strokeWidth={4} fill="none">
-        <path d="M1240,340 L1240,380 L510,380 L510,420" markerEnd="url(#g1)"/>
-        <path d="M1240,340 L1240,380 L1930,380 L1930,420" markerEnd="url(#g1)"/>
+        <path d="M960,340 L960,380 L450,380 L450,420" markerEnd="url(#g1)"/>
+        <path d="M960,340 L960,380 L1470,380 L1470,420" markerEnd="url(#g1)"/>
       </g>
       <g opacity={A(6)} stroke={C.orange} strokeWidth={4} fill="none">
-        <path d="M510,540 L510,650" markerEnd="url(#g2)"/>
-        <path d="M1930,540 L1930,650" markerEnd="url(#g2)"/>
-        <path d="M870,710 L1570,710" strokeDasharray="14 10" markerEnd="url(#g2)"/>
+        <path d="M450,540 L450,650" markerEnd="url(#g2)"/>
+        <path d="M1470,540 L1470,650" markerEnd="url(#g2)"/>
+        <path d="M770,710 L1150,710" strokeDasharray="14 10" markerEnd="url(#g2)"/>
       </g>
       <defs>
         <marker id="g1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,7 L10,3.5 z" fill={C.blue}/></marker>
         <marker id="g2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,7 L10,3.5 z" fill={C.orange}/></marker>
       </defs>
     </svg>
-    <div style={{position: 'absolute', left: 930, top: 680, padding: '8px 18px', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.orange}`, fontFamily: mono, fontSize: 20, color: C.orange, opacity: A(6)}}>async copy · 15m</div>
+    <div style={{position: 'absolute', left: 855, top: 680, width: 210, padding: '8px 0', borderRadius: 12, background: C.bg, border: `1.5px solid ${C.orange}`, fontFamily: mono, fontSize: 20, color: C.orange, textAlign: 'center', opacity: A(6)}}>async copy · 15m</div>
     <div style={{position: 'absolute', left: 120, top: 870, width: 1680, fontSize: 25, color: C.dim, opacity: A(7)}}>The hub writes the instruction. Each site runs its own manager. Each array owns its own copy.</div>
   </div>;
 
@@ -284,7 +284,7 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
 
   if (id === '1.5') return <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
     <div style={{position: 'absolute', left: 120, top: 130, fontSize: 40, fontWeight: 700, color: C.text}}>The record that should carry both</div>
-    <div style={{position: 'absolute', left: 130, top: 250, width: 1040, padding: '20px 24px', border: `2px solid ${C.purple}`, borderRadius: 16, background: C.panel, fontFamily: mono, fontSize: 21, lineHeight: 1.6, opacity: A(0)}}>
+    <div style={{position: 'absolute', left: 130, top: 250, width: 1040, padding: '20px 24px', border: `2px solid ${C.purple}`, borderRadius: 16, background: C.panel, fontFamily: mono, fontSize: 21, lineHeight: 1.6, whiteSpace: 'pre', opacity: A(0)}}>
       <div style={{color: C.dim}}>kind: VolumeGroupReplicationContent</div>
       <div style={{color: C.dim}}>metadata:</div>
       <div style={{color: C.dim}}>{'  name: vgrcontent-c1b8667a-7bee-4582-b074-400426bd4556'}</div>
@@ -294,10 +294,12 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
       <div style={{color: C.text, background: `${C.green}18`}}>{'  destinationVolumeGroupID: c3d34b97-a98c-41a4-a0f9-dfd5f0a9e7d7'}</div>
       <div style={{color: C.dim}}>{'  persistentVolumeMappingList: 2 entries'}</div>
     </div>
-    <div style={{position: 'absolute', left: 1230, top: 280, width: 540, opacity: A(2)}}>
+    <div style={{position: 'absolute', left: 1230, top: 368, width: 540, opacity: A(2)}}>
       <div style={{fontSize: 24, fontWeight: 700, color: C.amber}}>spec</div>
       <div style={{fontSize: 22, color: C.text, lineHeight: 1.45, marginTop: 6}}>the handle the driver is told to act on</div>
-      <div style={{fontSize: 24, fontWeight: 700, color: C.green, marginTop: 34}}>status</div>
+    </div>
+    <div style={{position: 'absolute', left: 1230, top: 434, width: 540, opacity: A(2)}}>
+      <div style={{fontSize: 24, fontWeight: 700, color: C.green}}>status</div>
       <div style={{fontSize: 22, color: C.text, lineHeight: 1.45, marginTop: 6}}>the other array's name for the same group</div>
     </div>
     <div style={{position: 'absolute', left: 130, top: 760, width: 1640, fontSize: 27, color: C.dim, opacity: A(3)}}>On the healthy source, both fields are filled. The record knows the pair.</div>
