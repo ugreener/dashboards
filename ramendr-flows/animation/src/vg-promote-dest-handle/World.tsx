@@ -180,7 +180,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {keys.includes('s3') && keys.includes('vgrcTgt') ? arrow(1600, 290, 1640, 745, 'M1600,290 L1600,425 L1640,425 L1640,745', 1600, 410, 'restore record', C.cyan, prog(c.f, c.dur * .12, c.dur * .12 + 24)) : null}
 
       {/* the promotion chain on the target */}
-      {keys.includes('driver') && keys.includes('vsaB') ? arrow(2200, 1200, 1900, 1365, 'M2200,1200 L2200,1300 L1900,1300 L1900,1365', 2060, 1288, 'find this group', C.purple, prog(c.f, c.dur * .2, c.dur * .2 + 22)) : null}
+      {keys.includes('driver') && keys.includes('vsaB') ? arrow(2200, 1200, 2270, 1365, 'M2200,1200 L2270,1200 L2270,1365', 2270, 1288, 'find this group', C.purple, prog(c.f, c.dur * .2, c.dur * .2 + 22)) : null}
 
       {/* the blocked peer lookup */}
       {keys.includes('driver') && keys.includes('vsaA') ? <g opacity={prog(c.f, c.dur * .2, c.dur * .2 + 24)}>
