@@ -78,7 +78,7 @@ export const CH: [string, number, string, string][] = [
   ['4.1', 0.25, 'vrgTgt', 'primary · takes over'],
   ['4.2', 0.3, 'vgrTgt', 'handle b36b8acf'],
   ['4.3', 0.25, 'driver', 'searching VSA-B'],
-  ['4.4', 0.3, 'vsaB', 'no group b36b8acf'],
+  ['4.4', 0.12, 'vsaB', 'no group b36b8acf'],
   ['4.5', 0.3, 'driver', 'VSA-A not configured'],
   ['5.1', 0.25, 'vgrTgt', 'Completed=False(FailedToPromote)'],
   ['5.2', 0.25, 'vgrTgt', 'four groups, four source IDs'],
@@ -173,7 +173,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       </defs>
 
       {/* failover instruction from the hub to the target site */}
-      {keys.includes('drpc') && keys.includes('vrgTgt') ? arrow(380, 290, 1640, 465, 'M380,290 L380,385 L1640,385 L1640,465', 1010, 372, 'fail over to spoke-1', C.orange, prog(c.f, c.dur * .1, c.dur * .1 + 24), true) : null}
+      {keys.includes('drpc') && keys.includes('vrgTgt') ? arrow(380, 290, 1380, 465, 'M380,290 L380,385 L1310,385 L1310,465 L1380,465', 1010, 372, 'fail over to spoke-1', C.orange, prog(c.f, c.dur * .1, c.dur * .1 + 24), true) : null}
 
       {/* upload and restore of the group record */}
       {keys.includes('vgrcSrc') && keys.includes('s3') ? arrow(120, 750, 1520, 290, 'M120,750 L80,750 L80,375 L1520,375 L1520,290', 1105, 375, 'upload record', C.cyan, prog(c.f, c.dur * .1, c.dur * .1 + 24)) : null}
