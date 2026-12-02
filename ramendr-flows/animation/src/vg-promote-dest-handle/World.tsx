@@ -155,7 +155,8 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       return <Card key={key} x={n.box[0]} y={n.box[1]} w={n.box[2]} kind={n.kind} name={n.name} role={n.role}
         lines={[n.scope, s || (isDead ? 'unreachable · no answer' : 'recorded configuration')]}
         appear={appear} focus={isDead ? 0.35 : focus(key)} hl={keys.includes(key) && !isDead ? 0.25 : 0}
-        color={isDead ? C.faint : n.color} detail={detailFor(key)} nameSize={n.nameSize}/>;
+        color={isDead ? C.faint : n.color} detail={detailFor(key)} nameSize={n.nameSize}
+        badge={c.id === '4.4' && key === 'vsaB' ? <div style={{padding: '4px 12px', borderRadius: 10, background: C.red, color: C.bg, fontFamily: mono, fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap'}}>NOT FOUND</div> : undefined}/>;
     })}
 
     <svg width={2500} height={1660} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
