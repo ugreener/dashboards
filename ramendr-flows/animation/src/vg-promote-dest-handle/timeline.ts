@@ -2,13 +2,13 @@ import timing from './timing.json';
 import {FPS, sec} from '../lib/anim';
 export type Chapter={n:number;title:string;sub?:string};
 export const CHAPTERS:Chapter[]=[
-  {n:0,title:'A whole source site disappears',sub:'Eight writable disks, zero running applications'},
-  {n:1,title:'Cast of characters',sub:'One job for every object in the recovery chain'},
-  {n:2,title:'The loss on the clock',sub:'Suspend the nodes, then power off the array'},
-  {n:3,title:'Promotion succeeded alone',sub:'Writable disks and bound claims on the target'},
-  {n:4,title:'The resync that needs the dead peer',sub:'Reprotect asks an array that is gone'},
-  {n:5,title:'One condition closes the gate',sub:'DataReady withholds the object restore'},
-  {n:6,title:'Why the peer matters',sub:'Source, documentation, and what stays unproven'},
+  {n:0,title:'The group was never missing',sub:'A DR failover asked the wrong array for the right data'},
+  {n:1,title:'Two sites, two names',sub:'One group, two IDs, and one record that should carry both'},
+  {n:2,title:'The site that disappeared',sub:'Nodes suspended, then the source array powered off'},
+  {n:3,title:'The record that arrived incomplete',sub:'The destination ID never made the trip'},
+  {n:4,title:'The wrong number at the wrong array',sub:"Promotion asks VSA-B for VSA-A's group"},
+  {n:5,title:'Four applications, one wall',sub:'FailedToPromote on every group'},
+  {n:6,title:'The missing handover',sub:'What Ramen did not save, and upstream fixed'},
 ];
 export type Segment={type:'chapter';chapter:Chapter;from:number;dur:number}|{type:'beat';id:string;chapter:Chapter;from:number;dur:number;audio:number;afterChapter:boolean};
 export const PAD_BEFORE=sec(.35);

@@ -1,0 +1,155 @@
+{
+ "0.1": {
+  "chapter": "Cold open",
+  "t": "2026-12-01T18:24:06Z"
+ },
+ "0.2": {
+  "chapter": "Cold open"
+ },
+ "0.3": {
+  "chapter": "Cold open"
+ },
+ "1.1": {
+  "chapter": "Two sites, two names"
+ },
+ "1.2": {
+  "chapter": "Two sites, two names"
+ },
+ "1.3": {
+  "chapter": "Two sites, two names"
+ },
+ "1.4": {
+  "chapter": "Two sites, two names"
+ },
+ "1.5": {
+  "chapter": "Two sites, two names"
+ },
+ "1.6": {
+  "chapter": "Two sites, two names"
+ },
+ "1.7": {
+  "chapter": "Two sites, two names"
+ },
+ "1.8": {
+  "chapter": "Two sites, two names"
+ },
+ "1.9": {
+  "chapter": "Two sites, two names"
+ },
+ "2.1": {
+  "chapter": "The site that disappeared",
+  "t": "2026-12-01T18:24:06Z",
+  "screenshot": "baseline-four-healthy.png",
+  "caption": "Protected applications page, before the loss. All four rows read healthy on spoke-0. Cropped to the four rows.",
+  "iw": 1450,
+  "ih": 400
+ },
+ "2.2": {
+  "chapter": "The site that disappeared",
+  "t": "2026-12-01T18:24:06Z"
+ },
+ "2.3": {
+  "chapter": "The site that disappeared",
+  "t": "2026-12-01T18:25:51Z",
+  "screenshot": "failover-dialog-hammerdb.png",
+  "caption": "Failover dialog for hammerdb-drpc. Target cluster spoke-1, failover readiness Ready. The dialog warns that failover force stops active replication.",
+  "iw": 900,
+  "ih": 590
+ },
+ "2.4": {
+  "chapter": "The site that disappeared",
+  "t": "2026-12-01T18:24:47Z"
+ },
+ "2.5": {
+  "chapter": "The site that disappeared"
+ },
+ "3.1": {
+  "chapter": "The record that arrived incomplete",
+  "t": "2026-12-01T18:25:52Z"
+ },
+ "3.2": {
+  "chapter": "The record that arrived incomplete"
+ },
+ "3.3": {
+  "chapter": "The record that arrived incomplete",
+  "t": "2026-12-01T18:25:52Z"
+ },
+ "3.4": {
+  "chapter": "The record that arrived incomplete"
+ },
+ "3.5": {
+  "chapter": "The record that arrived incomplete"
+ },
+ "3.6": {
+  "chapter": "The record that arrived incomplete"
+ },
+ "4.1": {
+  "chapter": "The wrong number at the wrong array",
+  "t": "2026-12-01T18:25:53Z"
+ },
+ "4.2": {
+  "chapter": "The wrong number at the wrong array"
+ },
+ "4.3": {
+  "chapter": "The wrong number at the wrong array"
+ },
+ "4.4": {
+  "chapter": "The wrong number at the wrong array",
+  "t": "2026-12-01T18:25:54Z"
+ },
+ "4.5": {
+  "chapter": "The wrong number at the wrong array"
+ },
+ "4.6": {
+  "chapter": "The wrong number at the wrong array"
+ },
+ "4.7": {
+  "chapter": "The wrong number at the wrong array"
+ },
+ "5.1": {
+  "chapter": "Four applications, one wall",
+  "t": "2026-12-01T18:25:54Z"
+ },
+ "5.2": {
+  "chapter": "Four applications, one wall",
+  "t": "2026-12-01T18:28:34Z"
+ },
+ "5.3": {
+  "chapter": "Four applications, one wall",
+  "t": "2026-12-01T18:28:34Z",
+  "screenshot": "stuck-four-failingover.png",
+  "caption": "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1. Cropped to the four rows.",
+  "iw": 1450,
+  "ih": 300
+ },
+ "5.4": {
+  "chapter": "Four applications, one wall"
+ },
+ "5.5": {
+  "chapter": "Four applications, one wall"
+ },
+ "6.1": {
+  "chapter": "The missing handover"
+ },
+ "6.2": {
+  "chapter": "The missing handover"
+ },
+ "6.3": {
+  "chapter": "The missing handover"
+ },
+ "6.4": {
+  "chapter": "The missing handover"
+ },
+ "6.5": {
+  "chapter": "The missing handover"
+ },
+ "6.6": {
+  "chapter": "The missing handover"
+ },
+ "6.7": {
+  "chapter": "The missing handover"
+ },
+ "6.8": {
+  "chapter": "The missing handover"
+ }
+}

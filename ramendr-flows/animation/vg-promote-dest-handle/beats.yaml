@@ -1,1 +1,316 @@
-{}
+# yamllint disable rule:line-length
+ticket: unfiled
+beats:
+  # ---------------------------------------------------------------- chapter 0
+  - id: "0.1"
+    chapter: Cold open
+    t: "2026-12-01T18:24:06Z"
+    visual: Title card, then the source site going dark
+    narration: "On the first of December, a test team switched off an entire site. Six cluster nodes stopped, and both storage nodes of the source array powered off. Then the team asked four protected applications to fail over. Their disks were already on the surviving array. Every promotion stopped with the same message: volume group not found."
+    evidence: run record 2026-12-01, node suspension 18:24:06Z, VSA-A power-off 18:24:23Z to 18:24:47Z, target VGR conditions
+    pause_after: 1.8
+
+  - id: "0.2"
+    chapter: Cold open
+    visual: Two array cards with two different group IDs
+    narration: "The disks were not missing. The surviving array held a complete copy of every group. The failover was asking for that copy by the number it had at the site that burned down. The number was real, but it belonged to the other array."
+    evidence: failure-capture/arrays-state.txt, session pairs
+    pause_after: 1.4
+
+  - id: "0.3"
+    chapter: Cold open
+    visual: Recorded-run stamp
+    narration: "Every name and time here comes from one recorded run on the Dell PowerStore lab. The bug is new and not yet filed. The code comparison comes from the Ramen source at the tested build and at upstream main."
+    evidence: run record, ODR hub 4.22.999-rhodf, Ramen ref aa9dfb8
+    pause_after: 1.4
+
+  # ---------------------------------------------------------------- chapter 1
+  - id: "1.1"
+    chapter: Two sites, two names
+    visual: Hub, two spokes and two arrays
+    narration: "Start with the shape. A hub cluster runs the recovery coordinator. Two spoke clusters run the applications. Each spoke has its own PowerStore array. VSA-A sits with spoke-0, the source. VSA-B sits with spoke-1, the target. The arrays copy to each other."
+    evidence: run topology, VSA-A PS3b37452a6e0f, VSA-B PSff392f423bd6
+
+  - id: "1.2"
+    chapter: Two sites, two names
+    visual: Two disks grouped into one volume group
+    narration: "Each application has two disks, a root disk and a data disk. The array groups them into one volume group, so they are copied and promoted together. A volume group is the unit of storage failover here. One group, two disks."
+    evidence: preflight source_handles, two grouped claims per app
+
+  - id: "1.3"
+    chapter: Two sites, two names
+    visual: Two large ID cards for the same group
+    narration: "Here is the heart of the story. The same volume group has a different ID on each array. On VSA-A the hammerdb group is b36b8acf. On VSA-B the same group is c3d34b97. Both names point at the same data, but each array only answers to its own number."
+    evidence: failure-capture/arrays-state.txt
+    pause_after: 1.6
+
+  - id: "1.4"
+    chapter: Two sites, two names
+    visual: Session table with local and remote IDs
+    narration: "The replication session keeps the pair. On VSA-A the session says local b36b8acf, remote c3d34b97. On VSA-B it says the reverse. This is not a detail. It is the only map between the two names."
+    evidence: failure-capture/arrays-state.txt
+
+  - id: "1.5"
+    chapter: Two sites, two names
+    visual: VolumeGroupReplicationContent with spec and status
+    narration: "Ramen keeps a record for the group, the VolumeGroupReplicationContent. Its spec holds the handle it will give the driver. Its status holds the destination group ID, the other array's number. On the healthy source, both fields are filled."
+    evidence: Ramen vrg_volgrouprep.go, csi-addons VGRC controller
+
+  - id: "1.6"
+    chapter: Two sites, two names
+    visual: Hub DRPC to target VRG to VGR
+    narration: "On failover, the hub's DRPlacementControl asks the target site to take over. The target's VolumeReplicationGroup becomes primary and creates a VolumeGroupReplication for the group. The D R P C is the hub control sheet. The V R G is the site manager."
+    evidence: Ramen runfailover and vrg_volgrouprep.go
+
+  - id: "1.7"
+    chapter: Two sites, two names
+    visual: VGR to csi-addons to csi-powerstore
+    narration: "That object asks csi-addons to promote the group. csi-addons is the translator between Kubernetes and the storage driver. The driver is csi-powerstore, the only component that talks to the array."
+    evidence: csi-addons volumereplication_controller.go
+
+  - id: "1.8"
+    chapter: Two sites, two names
+    visual: Driver secret with one array in its list
+    narration: "The driver loads the arrays listed in its secret. On spoke-1 that is VSA-B, the local array. It can only look up group IDs on the arrays it has credentials for. It cannot ask an array it does not know."
+    evidence: csi-powerstore array Locker.Arrays and the target driver config
+    pause_after: 1.2
+
+  - id: "1.9"
+    chapter: Two sites, two names
+    visual: Four-part recap
+    narration: "Two sites, two arrays, one group with two IDs, one record that should carry both, and a driver that can only ask its local array. Keep those four things in mind."
+    evidence: recap of chapters 0 and 1
+    pause_after: 1.2
+
+  # ---------------------------------------------------------------- chapter 2
+  - id: "2.1"
+    chapter: The site that disappeared
+    t: "2026-12-01T18:24:06Z"
+    visual: Console table, four healthy rows on spoke-0
+    screenshot: baseline-four-healthy.png
+    iw: 1450
+    ih: 400
+    caption: "Protected applications page, before the loss. All four rows read healthy on spoke-0. Cropped to the four rows."
+    narration: "Before the loss, all four applications were healthy on spoke-0. The console shows four rows, all green. The hammerdb row is expanded: one protected namespace, one consistency group."
+    evidence: 02-row-hammerdb-drpc.png, run 2026-12-01
+    pause_after: 1.2
+
+  - id: "2.2"
+    chapter: The site that disappeared
+    t: "2026-12-01T18:24:06Z"
+    visual: Source site darkens, array powers off
+    narration: "At 18:24:06 the team suspended all six spoke-0 nodes. Seventeen seconds later it began powering off both VSA-A storage nodes, finishing at 18:24:47. Compute and storage at the source were both gone."
+    evidence: run record, node suspension and VSA-A power-off times
+    pause_after: 2.0
+
+  - id: "2.3"
+    chapter: The site that disappeared
+    t: "2026-12-01T18:25:51Z"
+    visual: Failover dialog, target spoke-1
+    screenshot: failover-dialog-hammerdb.png
+    iw: 900
+    ih: 590
+    caption: "Failover dialog for hammerdb-drpc. Target cluster spoke-1, failover readiness Ready. The dialog warns that failover force stops active replication."
+    narration: "The four failovers were initiated between 18:25:51 and 18:28:31, each inside its preflight deadline. The first was hammerdb at 18:25:51. The dialog says the target is ready and the last copy is recent."
+    evidence: 12-failover-dialog-hammerdb-drpc.png, hub-ramen.log DRAction Failover
+    pause_after: 1.4
+
+  - id: "2.4"
+    chapter: The site that disappeared
+    t: "2026-12-01T18:24:47Z"
+    visual: Surviving array with both IDs
+    narration: "VSA-B was untouched. It still had every destination-side group: c3d34b97 for hammerdb, c984999f for hammerdb-win, 8a173450 for dell-vm, 04456de5 for dell-win. The data and the local names were both there."
+    evidence: failure-capture/arrays-state.txt, four destination-side sessions
+    pause_after: 1.6
+
+  - id: "2.5"
+    chapter: The site that disappeared
+    visual: So far card
+    narration: "So far: the source is gone, the target array is healthy, and the four failovers have started. The next question is what the target knew about those local names."
+    evidence: run record and array state
+
+  # ---------------------------------------------------------------- chapter 3
+  - id: "3.1"
+    chapter: The record that arrived incomplete
+    t: "2026-12-01T18:25:52Z"
+    visual: Source record uploaded to S3
+    narration: "Ramen does not keep its records only in memory. While the source is primary, it uploads the group record and the disk records to the S3 bucket. On failover, the target downloads them and recreates the objects."
+    evidence: Ramen uploadVGRandVGRCtoS3Stores and restore path
+
+  - id: "3.2"
+    chapter: The record that arrived incomplete
+    visual: Source record with both fields
+    narration: "On the source, the group record had both numbers: the source handle in spec, the destination group ID in status. The status also had the per-disk mapping between source and destination volume handles."
+    evidence: source VGRC status, csi-addons GetReplicationDestinationInfo
+
+  - id: "3.3"
+    chapter: The record that arrived incomplete
+    t: "2026-12-01T18:25:52Z"
+    visual: Target record with empty destination field
+    narration: "On the target, the recreated record had the source handle in spec, and an empty destination field and empty mapping. The status is not restored. Kubernetes drops it when the object is recreated."
+    evidence: target VGR conditions, target VGRC status empty, CRD status subresource
+    pause_after: 1.8
+
+  - id: "3.4"
+    chapter: The record that arrived incomplete
+    visual: Annotation and restore rewrite
+    narration: "Upstream Ramen has a step that prevents this. Before upload, it copies the destination group ID from status into an annotation on the record. On restore, it reads that annotation and rewrites the spec handle to the destination ID."
+    evidence: RamenDR/ramen PR #2693, annotateWithDestinationVolumeGroupHandle
+
+  - id: "3.5"
+    chapter: The record that arrived incomplete
+    visual: Code comparison, tested build vs upstream main
+    narration: "The tested build does not have that step. Its restore function clears the resource version and the owner reference, adds the secret references, and stops. The source handle stays in spec. The destination number is never written anywhere the target can read."
+    evidence: vrg_volgrouprep.go cleanupVGRCForRestore at aa9dfb8, absent rewrite
+    pause_after: 1.8
+
+  - id: "3.6"
+    chapter: The record that arrived incomplete
+    visual: So far card
+    narration: "So the target had the right data on the right array, but the record it restored pointed at the other array's number. The next chapter is the promotion that used it."
+    evidence: recap of chapter 3
+
+  # ---------------------------------------------------------------- chapter 4
+  - id: "4.1"
+    chapter: The wrong number at the wrong array
+    t: "2026-12-01T18:25:53Z"
+    visual: Target VRG becomes primary
+    narration: "When the failover starts, the target V R G switches to primary. It creates a VolumeGroupReplication with replication state primary. csi-addons sees that and prepares to promote the group."
+    evidence: target VGR spec replicationState primary
+
+  - id: "4.2"
+    chapter: The wrong number at the wrong array
+    visual: csi-addons reads the spec handle
+    narration: "csi-addons builds the promotion request from the record's spec handle. It does not read the destination status field. At this point the status is empty anyway. So the handle in the request is b36b8acf, the source array's number."
+    evidence: csi-addons volumereplication_controller.go groupHandle from spec
+
+  - id: "4.3"
+    chapter: The wrong number at the wrong array
+    visual: Driver searches VSA-B
+    narration: "The request reaches the PowerStore driver on spoke-1. The driver takes the handle and searches the arrays in its configuration. It searches VSA-B for b36b8acf."
+    evidence: failure-capture/target-driver.log, findVolumeGroupOnArray
+
+  - id: "4.4"
+    chapter: The wrong number at the wrong array
+    t: "2026-12-01T18:25:54Z"
+    visual: Not found on VSA-B
+    narration: "VSA-B has no group with that ID. Its copy of the group is c3d34b97. The driver returns not found: volume group b36b8acf not found on source or target array."
+    evidence: failure-capture/target-driver.log 18:25:54Z
+    pause_after: 2.0
+
+  - id: "4.5"
+    chapter: The wrong number at the wrong array
+    visual: Driver cannot query the powered-off peer
+    narration: "The peer is VSA-A, and it is powered off. But even with it on, the target driver is not configured with VSA-A, so it cannot query it. The lookup is limited to the arrays in the driver's secret."
+    evidence: csi-powerstore Locker.Arrays, target driver config
+    pause_after: 1.4
+
+  - id: "4.6"
+    chapter: The wrong number at the wrong array
+    visual: Driver log line
+    narration: "The log states it plainly. EnableVolumeReplication failed. Failed to find volume group b36b8acf on source or target array. The driver searched VSA-B. The ID belongs to VSA-A."
+    evidence: failure-capture/target-driver.log line 23
+    pause_after: 1.8
+
+  - id: "4.7"
+    chapter: The wrong number at the wrong array
+    visual: So far card
+    narration: "So the promotion failed before any disk was made writable. The disks were present, but the request named them with the wrong array's number."
+    evidence: recap of chapter 4
+
+  # ---------------------------------------------------------------- chapter 5
+  - id: "5.1"
+    chapter: Four applications, one wall
+    t: "2026-12-01T18:25:54Z"
+    visual: VolumeGroupReplication conditions
+    narration: "csi-addons writes the driver's answer onto the VolumeGroupReplication: completed false, reason failed to promote, degraded true. The message carries the same not found. The request never reaches the disks."
+    evidence: failure-capture/target-dr-objects.yaml VGR conditions
+
+  - id: "5.2"
+    chapter: Four applications, one wall
+    t: "2026-12-01T18:28:34Z"
+    visual: Four groups, four source IDs
+    narration: "The same thing happens to all four groups: b36b8acf, 3d71169c, a9e7ce06, 09c6964d. Four different source IDs, four local copies with different destination IDs, four failures."
+    evidence: failure-capture/target-dr-objects.yaml all four VGRs
+    pause_after: 1.4
+
+  - id: "5.3"
+    chapter: Four applications, one wall
+    t: "2026-12-01T18:28:34Z"
+    visual: Console table, four FailingOver rows
+    screenshot: stuck-four-failingover.png
+    iw: 1450
+    ih: 300
+    caption: "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1. Cropped to the four rows."
+    narration: "The console shows all four rows FailingOver on spoke-1. The hub phase is FailedOver, but the progression stays WaitForReadiness and Available is false. No application starts."
+    evidence: 16-stuck-state-list.png, hub-dr-objects.yaml DRPC fields
+    pause_after: 1.6
+
+  - id: "5.4"
+    chapter: Four applications, one wall
+    visual: Contrast with the October bug
+    narration: "This is not the October bug. There, promotion succeeded and the resync to the dead peer blocked the restore. Here promotion itself never succeeds, because the target is given a group ID that only existed on the source array."
+    evidence: DFBUGS-12519 comparison, peer-array-gate trace
+    pause_after: 1.6
+
+  - id: "5.5"
+    chapter: Four applications, one wall
+    visual: So far card
+    narration: "So the run stops at the first storage step. The later steps, the object restore and the guest start, are never reached."
+    evidence: recap of chapter 5
+
+  # ---------------------------------------------------------------- chapter 6
+  - id: "6.1"
+    chapter: The missing handover
+    visual: Cause in one sentence
+    narration: "The bug is a missing handover of the destination volume group handle. Ramen saves the source handle, but not the destination handle, so the restored record cannot tell the target which local group to promote."
+    evidence: trace conclusion, Ramen cleanupVGRCForRestore
+    pause_after: 1.8
+
+  - id: "6.2"
+    chapter: The missing handover
+    visual: Arrays did their job, record did not
+    narration: "The arrays did their job. The target had the copy and the local ID. The driver did what it was told. The missing piece is in Ramen's archive and restore path, and upstream already has the fix."
+    evidence: arrays-state, target VGR conditions, Ramen PRs
+
+  - id: "6.3"
+    chapter: The missing handover
+    visual: Fix code, annotation and restore rewrite
+    narration: "Upstream PR 2693, merged in August, annotates the record with the destination group ID before upload. PR 2701 adds the per-disk destination handles and makes the upload read the fresh annotation. On restore, Ramen rewrites the spec handle and the disk handles to the destination values."
+    evidence: RamenDR/ramen PR #2693 and #2701, merged Aug 2026
+    pause_after: 1.6
+
+  - id: "6.4"
+    chapter: The missing handover
+    visual: With the fix, the driver finds the local group
+    narration: "With the fix, the restored record says c3d34b97, not b36b8acf. The driver searches VSA-B, finds the local group, and promotes it. The rest of the failover can proceed."
+    evidence: source trace inference, not a run result
+    pause_after: 1.6
+
+  - id: "6.5"
+    chapter: The missing handover
+    visual: Tested build lacks the functions
+    narration: "The tested build is 4.22.999. Its Ramen operator image is built from upstream aa9dfb8, which does not contain those functions. The image lacks the annotation string. That is why this is a missing backport, not a configuration error."
+    evidence: ODR hub CSV 4.22.999-rhodf, Ramen ref aa9dfb8, binary string check
+    pause_after: 1.4
+
+  - id: "6.6"
+    chapter: The missing handover
+    visual: What the run proves and does not prove
+    narration: "This run proves the target had the copy, the local ID, and a healthy array, and that promotion still failed on the source ID. It does not prove that the fix alone brings the applications up. The fix removes this blocker. The later object restore and guest start were not exercised."
+    evidence: run record and source trace
+    pause_after: 1.4
+
+  - id: "6.7"
+    chapter: The missing handover
+    visual: Final lesson
+    narration: "A replica has two names. The site that made the copy knows both. The site that survives may know only its own. If the recovery record carries only the source name, the surviving site asks its array for a group that was never there. The handover must include the local name."
+    evidence: trace conclusion
+    pause_after: 2.2
+
+  - id: "6.8"
+    chapter: The missing handover
+    visual: Closing card
+    narration: "The group was never missing. The number was."
+    evidence: trace conclusion
+    pause_after: 2.4

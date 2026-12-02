@@ -55,7 +55,7 @@ import {GroupedReplication} from './grouped-replication/Video';
 import {buildTimeline as buildTimelineGR} from './grouped-replication/timeline';
 
 const ALL_PAG = Array.from({length: 7}, (_, i) => i);
-const ALL_DH = Array.from({length: 6}, (_, i) => i);
+const ALL_DH = Array.from({length: 7}, (_, i) => i);
 const ALL_PBG = Array.from({length: 8}, (_, i) => i);
 
 const ALL_291 = Array.from({length: 14}, (_, i) => i);
