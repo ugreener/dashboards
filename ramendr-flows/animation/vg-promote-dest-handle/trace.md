@@ -222,8 +222,8 @@ PNG captures were dispositioned.
 
 | Capture                                    | Disposition                                                                                                  |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `01-protected-applications.png`            | Duplicate of 02 without the expanded row. 02 is used.                                                        |
-| `02-row-hammerdb-drpc.png`                 | Used at 2.1. Cropped to the four healthy rows as `baseline-four-healthy.png`.                                |
+| `01-protected-applications.png`            | Used at 2.1. Cropped to the four healthy rows as `baseline-four-healthy.png`.                                |
+| `02-row-hammerdb-drpc.png`                 | Duplicate of 01 with the first row expanded. The expansion is not needed. Skipped as duplicate.              |
 | `03-rows-1-2-expanded.png`                 | Intermediate expansion of rows 1 and 2. Same state as 02. Skipped as duplicate.                              |
 | `04-rows-3-4-expanded.png`                 | Intermediate expansion of rows 3 and 4. Same state as 02. Skipped as duplicate.                              |
 | `05-dr-status-popover.png`                 | Healthy baseline popover. Same state as 02, no additional failure evidence. Skipped as duplicate.            |

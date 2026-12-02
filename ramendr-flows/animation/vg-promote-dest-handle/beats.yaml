@@ -88,11 +88,11 @@ beats:
     t: "2026-12-01T18:24:06Z"
     visual: Console table, four healthy rows on spoke-0
     screenshot: baseline-four-healthy.png
-    iw: 1450
-    ih: 400
+    iw: 1370
+    ih: 300
     caption: "Protected applications page, before the loss. All four rows read healthy on spoke-0. Cropped to the four rows."
-    narration: "Before the loss, all four applications were healthy on spoke-0. The console shows four rows, all green. The hammerdb row is expanded: one protected namespace, one consistency group."
-    evidence: 02-row-hammerdb-drpc.png, run 2026-12-01
+    narration: "Before the loss, all four applications were healthy on spoke-0. The console shows four rows, all green. The policy is the same for all four: a fifteen-minute interval."
+    evidence: 01-protected-applications.png, run 2026-12-01
     pause_after: 1.2
 
   - id: "2.2"
@@ -119,7 +119,7 @@ beats:
     chapter: The site that disappeared
     t: "2026-12-01T18:24:47Z"
     visual: Surviving array with both IDs
-    narration: "VSA-B was untouched. It still had every destination-side group: c3d34b97 for hammerdb, c984999f for hammerdb-win, 8a173450 for dell-vm, 04456de5 for dell-win. The data and the local names were both there."
+    narration: "VSA-B was untouched. It still had every destination-side group: c3d34b97 for hammerdb, c984999f for hammerdb-win, 8a173450 for dell-vm-workload, 04456de5 for dell-win-workload. The data and the local names were both there."
     evidence: failure-capture/arrays-state.txt, four destination-side sessions
     pause_after: 1.6
 
@@ -160,7 +160,7 @@ beats:
   - id: "3.5"
     chapter: The record that arrived incomplete
     visual: Code comparison, tested build vs upstream main
-    narration: "The tested build does not have that step. Its restore function clears the resource version and the owner reference, adds the secret references, and stops. The source handle stays in spec. The destination number is never written anywhere the target can read."
+    narration: "The tested build does not have that step. Its restore function clears the resource version and the group reference, adds the secret references, and stops. The source handle stays in spec. The destination number is never written anywhere the target can read."
     evidence: vrg_volgrouprep.go cleanupVGRCForRestore at aa9dfb8, absent rewrite
     pause_after: 1.8
 
