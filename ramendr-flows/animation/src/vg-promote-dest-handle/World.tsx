@@ -99,6 +99,12 @@ const SITE_OF: Record<string, string> = {
   vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source', vsaA: 'source',
   vrgTgt: 'target', vgrTgt: 'target', vgrcTgt: 'target', csi: 'target', driver: 'target', vsaB: 'target',
 };
+const REGION_OF: Record<string, string> = {
+  drpc: 'hub', policy: 'hub', s3: 'hub', hubCtl: 'hub',
+  vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source',
+  vrgTgt: 'target', vgrTgt: 'target', vgrcTgt: 'target', csi: 'target', driver: 'target',
+  vsaA: 'arrayA', vsaB: 'arrayB',
+};
 
 export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const keys = FOCUS[c.id] ?? [];
@@ -122,7 +128,16 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
     if (oneSite === 'hub' && id !== 'hub') return 0;
     return 0.18;
   };
-  const cardOn = (key: string) => (panel && !keys.includes(key) ? 0 : 1);
+  const cardOn = (key: string) => {
+    if (panel && !keys.includes(key)) return 0;
+    if (regOn(REGION_OF[key]) === 0) return 0;
+    return 1;
+  };
+  const detailFor = (key: string) => {
+    const changed = CH.some(([beat, , k]) => beat === c.id && k === key);
+    const d = Math.max(0, Math.min(1, (c.zoom - .65) / .2));
+    return changed ? 1 : d;
+  };
   const tip = 'tip-vgh';
 
   const arrow = (x1: number, y1: number, x2: number, y2: number, path: string, midX: number, midY: number, label: string, color: string, opacity: number, dashed = false) => (
@@ -149,7 +164,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       return <Card key={key} x={n.box[0]} y={n.box[1]} w={n.box[2]} kind={n.kind} name={n.name} role={n.role}
         lines={[n.scope, s || (isDead ? 'unreachable · no answer' : 'recorded configuration')]}
         appear={appear} focus={isDead ? 0.35 : focus(key)} hl={keys.includes(key) && !isDead ? 0.25 : 0}
-        color={isDead ? C.faint : n.color} detail={Math.max(0, Math.min(1, (c.zoom - .65) / .2))} nameSize={n.nameSize}/>;
+        color={isDead ? C.faint : n.color} detail={detailFor(key)} nameSize={n.nameSize}/>;
     })}
 
     <svg width={2500} height={1660} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>

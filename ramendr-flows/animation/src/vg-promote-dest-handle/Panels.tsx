@@ -119,12 +119,13 @@ const CodeCompare: React.FC<{id: string; f: number}> = ({id, f}) => {
         ]} hl={[0, 1, 2, 3]}/>
       </> : <>
         <CodeBlock label="tested 4.22.999 · aa9dfb8" color={C.red} a={prog(f, 18, 40)} lines={[
-          'func (v *VRGInstance) cleanupVGRCForRestore(vgrc) error {',
+          'func (v *VRGInstance) cleanupVGRCForRestore(',
+          '    vgrc *volrep.VolumeGroupReplicationContent) error {',
           '  vgrc.ResourceVersion = ""',
           '  vgrc.Spec.VolumeGroupReplicationRef = nil',
           '  return v.processVGRCSecrets(vgrc)',
           '}',
-        ]} hl={[1, 2, 3, 4]}/>
+        ]} hl={[1, 2, 3, 4, 5]}/>
         <CodeBlock label="upstream main · PR #2693, #2701" color={C.green} a={prog(f, 60, 85)} lines={[
           'if destHandle, ok := vgrc.Annotations[',
           '    destinationVolumeGroupHandleAnnotation]; ok {',
