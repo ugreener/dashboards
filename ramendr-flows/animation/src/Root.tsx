@@ -33,6 +33,8 @@ import {ReprotectWindow} from './virtdr-334/Video';
 import {buildTimeline as buildTimeline334} from './virtdr-334/timeline';
 import {PeerArrayGate} from './peer-array-gate/Video';
 import {buildTimeline as buildTimelinePAG} from './peer-array-gate/timeline';
+import {DestHandlePromote} from './vg-promote-dest-handle/Video';
+import {buildTimeline as buildTimelineDH} from './vg-promote-dest-handle/timeline';
 import {PlaceholderBackupGate} from './placeholder-backup-gate/Video';
 import {buildTimeline as buildTimelinePBG} from './placeholder-backup-gate/timeline';
 import {EnrollFirstProtection} from './enroll-first-protection/Video';
@@ -53,6 +55,7 @@ import {GroupedReplication} from './grouped-replication/Video';
 import {buildTimeline as buildTimelineGR} from './grouped-replication/timeline';
 
 const ALL_PAG = Array.from({length: 7}, (_, i) => i);
+const ALL_DH = Array.from({length: 6}, (_, i) => i);
 const ALL_PBG = Array.from({length: 8}, (_, i) => i);
 
 const ALL_291 = Array.from({length: 14}, (_, i) => i);
@@ -297,6 +300,15 @@ export const Root: React.FC = () => (
       width={1920}
       height={1080}
       defaultProps={{chapters: ALL_VG}}
+    />
+    <Composition
+      id="vg-promote-dest-handle"
+      component={DestHandlePromote}
+      durationInFrames={Math.max(1, buildTimelineDH(ALL_DH).total)}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      defaultProps={{chapters: ALL_DH}}
     />
     <Composition
       id="dell-dr-qa"
