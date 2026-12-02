@@ -90,7 +90,7 @@ beats:
     screenshot: baseline-four-healthy.png
     iw: 1370
     ih: 300
-    caption: "Protected applications page, before the loss. All four rows read healthy on spoke-0. Cropped to the four rows."
+    caption: "Protected applications page, before the loss. All four rows read healthy on spoke-0."
     narration: "Before the loss, all four applications were healthy on spoke-0. The console shows four rows, all green. The policy is the same for all four: a fifteen-minute interval."
     evidence: 01-protected-applications.png, run 2026-12-01
     pause_after: 1.2
@@ -241,7 +241,7 @@ beats:
     screenshot: stuck-four-failingover.png
     iw: 1450
     ih: 300
-    caption: "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1. Cropped to the four rows."
+    caption: "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1."
     narration: "The console shows all four rows FailingOver on spoke-1. The hub phase is FailedOver, but the progression stays WaitForReadiness and Available is false. No application starts."
     evidence: 16-stuck-state-list.png, hub-dr-objects.yaml DRPC fields
     pause_after: 1.6

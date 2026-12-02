@@ -40,7 +40,7 @@
   "chapter": "The site that disappeared",
   "t": "2026-12-01T18:24:06Z",
   "screenshot": "baseline-four-healthy.png",
-  "caption": "Protected applications page, before the loss. All four rows read healthy on spoke-0. Cropped to the four rows.",
+  "caption": "Protected applications page, before the loss. All four rows read healthy on spoke-0.",
   "iw": 1370,
   "ih": 300
  },
@@ -118,7 +118,7 @@
   "chapter": "Four applications, one wall",
   "t": "2026-12-01T18:28:34Z",
   "screenshot": "stuck-four-failingover.png",
-  "caption": "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1. Cropped to the four rows.",
+  "caption": "Protected applications page, after the four failovers. All four rows read FailingOver on spoke-1.",
   "iw": 1450,
   "ih": 300
  },

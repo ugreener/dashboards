@@ -27,8 +27,8 @@ export const NODES: Record<string, Node> = {
 export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])) as Record<string, Box>;
 
 export const FOCUS: Record<string, string[]> = {
-  '2.2': ['vrgSrc', 'vsaA'],
-  '2.3': ['drpc'],
+  '2.2': ['vrgSrc', 'vgrSrc', 'vgrcSrc', 'vsaA'],
+  '2.3': ['vrgTgt', 'vgrTgt', 'vgrcTgt', 'csi', 'driver'],
   '2.4': ['vsaA', 'vsaB'],
   '2.5': ['vsaA', 'vsaB', 'vgrcSrc', 'vgrcTgt'],
   '3.1': ['vgrcSrc', 's3'],
@@ -69,7 +69,7 @@ const reached = (id: string, other: string) => {
 export const CH: [string, number, string, string][] = [
   ['2.2', 0.2, 'vsaA', 'powering off'],
   ['2.2', 0.55, 'vsaA', 'powered off · 18:24:47'],
-  ['2.3', 0.25, 'drpc', 'failover to spoke-1'],
+  ['2.3', 0.25, 'vrgTgt', 'takes over'],
   ['2.4', 0.3, 'vsaB', 'local group c3d34b97'],
   ['3.1', 0.3, 's3', 'record received'],
   ['3.2', 0.35, 'vgrcSrc', 'spec b36b8acf · status c3d34b97'],
@@ -94,6 +94,11 @@ const REGION_KEYS: Record<string, string[]> = {
   arrayA: ['vsaA'],
   arrayB: ['vsaB'],
 };
+const SITE_OF: Record<string, string> = {
+  drpc: 'hub', policy: 'hub', s3: 'hub', hubCtl: 'hub',
+  vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source', vsaA: 'source',
+  vrgTgt: 'target', vgrTgt: 'target', vgrcTgt: 'target', csi: 'target', driver: 'target', vsaB: 'target',
+};
 
 export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const keys = FOCUS[c.id] ?? [];
@@ -109,7 +114,13 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const regOn = (id: string) => {
     const on = (REGION_KEYS[id] ?? []).some(k => keys.includes(k));
     if (on) return 1;
-    return panel ? 0 : 0.18;
+    if (panel) return 0;
+    const sites = new Set(keys.map(k => SITE_OF[k]).filter(Boolean));
+    const oneSite = sites.size === 1 ? [...sites][0] : null;
+    if (oneSite === 'source' && (id === 'target' || id === 'arrayB')) return 0;
+    if (oneSite === 'target' && (id === 'source' || id === 'arrayA')) return 0;
+    if (oneSite === 'hub' && id !== 'hub') return 0;
+    return 0.18;
   };
   const cardOn = (key: string) => (panel && !keys.includes(key) ? 0 : 1);
   const tip = 'tip-vgh';

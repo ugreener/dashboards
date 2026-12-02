@@ -11,12 +11,14 @@ import BEATS from './beats.json';
 type Meta = {t?: string; screenshot?: string; focus?: {x: number; y: number; w: number; h: number}; caption?: string; define?: {term: string; text: string}; card?: {kind: string; name: string; role: string}; def?: Def; iw?: number; ih?: number; pad?: number; halo?: number};
 const META = BEATS as Record<string, Meta>;
 type Cam = {x: number; y: number; z: number; sx: number; sy: number};
-const CAMS: Record<string, Partial<Cam>> = {};
+const CAMS: Record<string, Partial<Cam>> = {
+  '2.3': {x: 1917, y: 840, z: 0.6, sx: 1490, sy: 555},
+};
 const SHOT_ONLY = new Set(['2.1', '5.3']);
 const SHOT_POS: Record<string, {x: number; y: number; w: number}> = {
-  '2.1': {x: 420, y: 245, w: 1450},
-  '2.3': {x: 940, y: 190, w: 900},
-  '5.3': {x: 420, y: 275, w: 1450},
+  '2.1': {x: 235, y: 245, w: 1450},
+  '2.3': {x: 150, y: 190, w: 900},
+  '5.3': {x: 235, y: 275, w: 1450},
 };
 const fit = (id: string): Cam => {
   const side = (!!META[id]?.screenshot || PANEL_BEATS.has(id)) && !SHOT_ONLY.has(id);
