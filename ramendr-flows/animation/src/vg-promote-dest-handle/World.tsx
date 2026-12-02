@@ -94,11 +94,6 @@ const REGION_KEYS: Record<string, string[]> = {
   arrayA: ['vsaA'],
   arrayB: ['vsaB'],
 };
-const SITE_OF: Record<string, string> = {
-  drpc: 'hub', policy: 'hub', s3: 'hub', hubCtl: 'hub',
-  vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source', vsaA: 'source',
-  vrgTgt: 'target', vgrTgt: 'target', vgrcTgt: 'target', csi: 'target', driver: 'target', vsaB: 'target',
-};
 const REGION_OF: Record<string, string> = {
   drpc: 'hub', policy: 'hub', s3: 'hub', hubCtl: 'hub',
   vrgSrc: 'source', vgrSrc: 'source', vgrcSrc: 'source',
@@ -121,13 +116,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
     const on = (REGION_KEYS[id] ?? []).some(k => keys.includes(k));
     if (on) return 1;
     if (panel) return 0;
-    const sites = new Set(keys.map(k => SITE_OF[k]).filter(Boolean));
-    const oneSite = sites.size === 1 ? [...sites][0] : null;
-    if (oneSite === 'source' && (id === 'target' || id === 'arrayB')) return 0;
-    if (oneSite === 'target' && (id === 'source' || id === 'arrayA')) return 0;
-    if (oneSite === 'hub' && id !== 'hub') return 0;
-    if (sites.has('hub') && sites.has('source') && !sites.has('target') && (id === 'target' || id === 'arrayB')) return 0;
-    if (sites.has('hub') && sites.has('target') && !sites.has('source') && (id === 'source' || id === 'arrayA')) return 0;
+    if (keys.length > 0) return 0;
     return 0.18;
   };
   const cardOn = (key: string) => {
@@ -184,8 +173,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {keys.includes('s3') && keys.includes('vgrcTgt') ? arrow(1600, 290, 1640, 745, 'M1600,290 L1600,425 L1640,425 L1640,745', 1600, 410, 'restore record', C.cyan, prog(c.f, c.dur * .12, c.dur * .12 + 24)) : null}
 
       {/* the promotion chain on the target */}
-      {keys.includes('vgrTgt') && keys.includes('csi') ? arrow(2200, 695, 2200, 745, 'M2200,695 L2200,745', 2200, 0, '', C.green, prog(c.f, c.dur * .15, c.dur * .15 + 18)) : null}
-      {keys.includes('csi') && keys.includes('driver') ? arrow(2200, 940, 2200, 1005, 'M2200,940 L2200,1005', 2200, 0, '', C.purple, prog(c.f, c.dur * .25, c.dur * .25 + 18)) : null}
       {keys.includes('driver') && keys.includes('vsaB') ? arrow(2200, 1200, 1900, 1365, 'M2200,1200 L2200,1300 L1900,1300 L1900,1365', 2060, 1288, 'find this group', C.purple, prog(c.f, c.dur * .2, c.dur * .2 + 22)) : null}
 
       {/* the blocked peer lookup */}

@@ -146,7 +146,7 @@ export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
   const a = prog(f, 0, 24);
   return <div style={{position: 'absolute', left: 900, top: 220, width: 950, padding: 28, border: `2px solid ${d.color ?? C.blue}`, borderRadius: 20, background: C.bg, opacity: a, fontFamily: sans, boxShadow: '0 20px 70px #000c'}}>
     <div style={{fontSize: 28, fontWeight: 700, color: d.color ?? C.blue, marginBottom: 16}}>{d.title}</div>
-    {d.rows.map((r, i) => <div key={i} style={{marginTop: d.small ? 8 : 14, fontSize: d.small ? 19 : 23, lineHeight: 1.3, color: C.text, opacity: prog(f, dur * (.03 + i * .04), dur * (.03 + i * .04) + 20), transform: `translateX(${(1 - prog(f, dur * (.03 + i * .04), dur * (.03 + i * .04) + 20)) * 18}px)`, fontFamily: (d.monoRows ?? []).includes(i) ? mono : sans, overflowWrap: 'break-word'}}>{r}</div>)}
+    {d.rows.map((r, i) => <div key={i} style={{marginTop: d.small ? 8 : 14, fontSize: d.small ? 19 : 23, lineHeight: 1.3, color: C.text, opacity: prog(f, dur * (.03 + i * .04), dur * (.03 + i * .04) + 20), transform: `translateX(${(1 - prog(f, dur * (.03 + i * .04), dur * (.03 + i * .04) + 20)) * 18}px)`, fontFamily: (d.monoRows ?? []).includes(i) ? mono : sans, whiteSpace: 'pre-wrap', overflowWrap: 'break-word'}}>{r}</div>)}
   </div>;
 };
 
