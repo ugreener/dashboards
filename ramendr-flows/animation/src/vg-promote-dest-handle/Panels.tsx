@@ -8,15 +8,15 @@ export const PHASES = ['Lose site', 'Restore', 'Promote', 'Fail', 'Cause'];
 
 export const PANEL_DATA: Record<string, {title: string; rows: string[]; color?: string; monoRows?: number[]; small?: boolean}> = {
   '2.4': {title: 'The surviving array had both names', rows: [
-    'VSA-A source  →  VSA-B target',
+    'VSA-A source name  /  VSA-B local name',
     'hammerdb: b36b8acf-7eb9-4fbc-b2b3-31191528ba27',
-    '          → c3d34b97-a98c-41a4-a0f9-dfd5f0a9e7d7',
+    '          local c3d34b97-a98c-41a4-a0f9-dfd5f0a9e7d7',
     'hammerdb-win: 3d71169c-8b95-4947-b985-6e548514a622',
-    '          → c984999f-84f1-4fa6-9a69-91b5fe06b2fc',
-    'dell-vm: a9e7ce06-9b48-428a-83a7-1dd272b061b3',
-    '          → 8a173450-55bf-466e-9a24-78bb4edd769c',
-    'dell-win: 09c6964d-2f93-47bc-944c-908971d0e989',
-    '          → 04456de5-f8e6-4a55-8b08-b31f66ff81d8',
+    '          local c984999f-84f1-4fa6-9a69-91b5fe06b2fc',
+    'dell-vm-workload: a9e7ce06-9b48-428a-83a7-1dd272b061b3',
+    '          local 8a173450-55bf-466e-9a24-78bb4edd769c',
+    'dell-win-workload: 09c6964d-2f93-47bc-944c-908971d0e989',
+    '          local 04456de5-f8e6-4a55-8b08-b31f66ff81d8',
   ], color: C.green, monoRows: [0, 1, 2, 3, 4, 5, 6, 7, 8], small: true},
   '3.2': {title: 'What the source record carried', rows: [
     'spec.volumeGroupReplicationHandle',
@@ -65,10 +65,10 @@ export const PANEL_DATA: Record<string, {title: string; rows: string[]; color?: 
     '           local  c3d34b97-a98c-41a4-a0f9-dfd5f0a9e7d7',
     'hammerdb-win · source 3d71169c-8b95-4947-b985-6e548514a622',
     '               local  c984999f-84f1-4fa6-9a69-91b5fe06b2fc',
-    'dell-vm · source a9e7ce06-9b48-428a-83a7-1dd272b061b3',
-    '          local  8a173450-55bf-466e-9a24-78bb4edd769c',
-    'dell-win · source 09c6964d-2f93-47bc-944c-908971d0e989',
-    '          local  04456de5-f8e6-4a55-8b08-b31f66ff81d8',
+    'dell-vm-workload · source a9e7ce06-9b48-428a-83a7-1dd272b061b3',
+    '                  local  8a173450-55bf-466e-9a24-78bb4edd769c',
+    'dell-win-workload · source 09c6964d-2f93-47bc-944c-908971d0e989',
+    '                   local  04456de5-f8e6-4a55-8b08-b31f66ff81d8',
   ], color: C.red, monoRows: [0, 1, 2, 3, 4, 5, 6, 7], small: true},
   '6.5': {title: 'The tested build', rows: [
     'ODR 4.22.999-rhodf',
