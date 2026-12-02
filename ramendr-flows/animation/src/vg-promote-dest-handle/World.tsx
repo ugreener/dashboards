@@ -126,6 +126,8 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
     if (oneSite === 'source' && (id === 'target' || id === 'arrayB')) return 0;
     if (oneSite === 'target' && (id === 'source' || id === 'arrayA')) return 0;
     if (oneSite === 'hub' && id !== 'hub') return 0;
+    if (sites.has('hub') && sites.has('source') && !sites.has('target') && (id === 'target' || id === 'arrayB')) return 0;
+    if (sites.has('hub') && sites.has('target') && !sites.has('source') && (id === 'source' || id === 'arrayA')) return 0;
     return 0.18;
   };
   const cardOn = (key: string) => {
@@ -178,7 +180,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {keys.includes('drpc') && keys.includes('vrgTgt') ? arrow(380, 290, 1640, 465, 'M380,290 L380,385 L1640,385 L1640,465', 1010, 372, 'fail over to spoke-1', C.orange, prog(c.f, c.dur * .1, c.dur * .1 + 24), true) : null}
 
       {/* upload and restore of the group record */}
-      {keys.includes('vgrcSrc') && keys.includes('s3') ? arrow(390, 745, 1520, 290, 'M390,745 L390,395 L1520,395 L1520,290', 955, 382, 'upload record', C.cyan, prog(c.f, c.dur * .1, c.dur * .1 + 24)) : null}
+      {keys.includes('vgrcSrc') && keys.includes('s3') ? arrow(660, 750, 1520, 290, 'M660,750 L690,750 L690,375 L1520,375 L1520,290', 1105, 375, 'upload record', C.cyan, prog(c.f, c.dur * .1, c.dur * .1 + 24)) : null}
       {keys.includes('s3') && keys.includes('vgrcTgt') ? arrow(1600, 290, 1640, 745, 'M1600,290 L1600,425 L1640,425 L1640,745', 1600, 410, 'restore record', C.cyan, prog(c.f, c.dur * .12, c.dur * .12 + 24)) : null}
 
       {/* the promotion chain on the target */}

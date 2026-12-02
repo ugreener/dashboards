@@ -31,6 +31,9 @@ const fit = (id: string): Cam => {
   else if (all(r => r[1] >= 420 && r[1] < 1310)) y0 = 420;
   else if (all(r => r[1] < 420)) y0 = 40;
   else y0 = y0 < 420 ? 40 : 420;
+  const hasSource = keys.some(k => ['vrgSrc', 'vgrSrc', 'vgrcSrc', 'vsaA'].includes(k));
+  const hasTarget = keys.some(k => ['vrgTgt', 'vgrTgt', 'vgrcTgt', 'csi', 'driver', 'vsaB'].includes(k));
+  if (hasSource && hasTarget) { x0 = 70; x1 = 2505; }
   if (all(r => r[0] < 1280)) { x0 = 70; x1 = 1280; }
   else if (all(r => r[0] >= 1330)) { x0 = 1330; x1 = 2505; }
   else if (all(r => r[1] < 420)) { x0 = 70; x1 = 2450; }
