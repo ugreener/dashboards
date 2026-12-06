@@ -329,7 +329,7 @@
     DataSource:['CDI reference to an image source such as rhel9.','Decouples initial rootdisk population from the underlying image PVC. It is not the failover disk source.'],
     Klusterlet:['ACM agent configuration on an imported spoke.','Enables the agents that receive hub work and report managed-cluster state.'],
     MultiClusterHub:['ACM installation configuration: multiclusterhub in the ACM operator namespace.','Provides hub management services behind cluster import, selection and observation; not a per-workload failover trigger.'],
-    MultiClusterEngine:['MCE installation configuration: cluster-scoped multiclusterengine in the MCE operator namespace.','Provides cluster lifecycle/registration infrastructure; the operator runs in its own install namespace.'],
+    MultiClusterEngine:['MCE installation configuration: cluster-scoped multiclusterengine.','Provides cluster lifecycle/registration infrastructure; the MCE operator runs in its own install namespace.'],
     MirrorPeer:['ODF multicluster storage relationship.','Not needed by this Dell array-native path; shown only to distinguish the ODF architecture.'],
     Submariner:['Cross-cluster networking configuration.','Not part of the current Dell path; array replication does not use an ODF pod-network tunnel.'],
     DellCSIReplicationGroup:['Resource from the retired Dell CSM replication path.','Not needed by the active Ramen/csi-addons VolumeReplication workflow.']
