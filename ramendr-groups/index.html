@@ -429,6 +429,7 @@ class.labels[groupreplicationid]  == storageClass.labels[groupreplicationid]    
 <section class="sec" aria-labelledby="yamlH">
 <h2 id="yamlH">The YAML, object by object</h2>
 <p class="lead">Concrete excerpts with the lab's real names and IDs. Comments mark the lines that matter. Values come from the recorded per-site install manifests, the 15-minute class set recorded for the grouped-replication run, and the upstream workload manifests. They are configuration, not a live reading, so re-read the objects on the cluster before changing anything. <b>Do not apply these excerpts to a live cluster:</b> the objects already exist, and duplicating a class creates a second match. Labels are shortened in the diagram for space; the YAML below uses the full <code>ramendr.openshift.io/</code> keys.</p>
+<p class="dcap">Namespace names in these excerpts are the scenario's choices, not product requirements, except where the table above says the namespace is fixed: <code>openshift-gitops</code> for a managed application's DRPC and Placement, and <code>openshift-dr-ops</code> for a discovered application's DR objects. Workload and driver-install namespaces can be any name.</p>
 
 <div class="yamlblock">
 <h3>1. The workload side: a group DataVolume and the DR object's selector</h3>
