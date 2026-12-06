@@ -461,7 +461,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <section class="sitecmp" aria-labelledby="cmpH">
 <h2 id="cmpH">What runs where, and why the boxes differ</h2>
 <p class="lead">Same request path every time. The site changes what each piece is allowed to do, not the shape of the handoff.</p>
-<p class="dcap">A namespace is named below only where the product fixes it: the ODF csi-addons operator in <code>openshift-storage</code>, the RHDR operator in <code>openshift-dr-system</code>, the two DR layouts in <code>openshift-gitops</code> and <code>openshift-dr-ops</code>, and the operator-installer global namespace. Elsewhere the table says "install namespace" or "application namespace", because the name is a local choice.</p>
+<p class="dcap">A namespace is named below only where the product fixes it: the ODF csi-addons operator in <code>openshift-storage</code>, the RHDR operator in <code>openshift-dr-system</code>, the two DR layouts (the Argo CD namespace <code>openshift-gitops</code> for managed apps and the Ramen ops namespace <code>openshift-dr-ops</code> for discovered apps), and the operator-installer global namespace. Elsewhere the table says "install namespace" or "application namespace", because the name is a local choice.</p>
 <table>
 <thead><tr><th>Piece</th><th>Where it runs</th><th>What differs there</th></tr></thead>
 <tbody>
