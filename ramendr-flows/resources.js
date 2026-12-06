@@ -105,7 +105,7 @@
     DataSource:["A named pointer to an operating-system image that can be used to fill a new disk.","The RHEL system disk was first filled from the rhel9 image. A new copy from it is a fresh install, not the VM's latest data."],
     Klusterlet:["The settings for ACM's helper program on a spoke. That helper connects the spoke to the hub.","It is the helper that opens ManifestWork envelopes and reports the spoke's status. It does not copy disks."],
     MultiClusterHub:["The installation settings for ACM itself on the hub.","It makes the management features possible, but it does not choose where any app runs."],
-    MultiClusterEngine:["The installation settings for the part of ACM that adds and manages clusters.","Its program runs in the multicluster-engine folder; its settings apply to the whole hub."],
+    MultiClusterEngine:["The installation settings for the part of ACM that adds and manages clusters.","Its program runs in its own install namespace; its settings apply to the whole hub."],
     MirrorPeer:["Part of a different storage product (OpenShift Data Foundation) used in other DR setups. It is not used here.","This lab copies disks using the Dell arrays' own replication, so this piece does not apply."],
     Submariner:["A tool that connects the internal networks of two clusters, needed by some other DR setups.","It is not used here: the Dell arrays copy the disks directly between themselves."],
     DellCSIReplicationGroup:["Part of Dell's older copying method, which this lab no longer uses.","Shown only to avoid confusion; the current method uses the VRG and VolumeReplication objects."]
