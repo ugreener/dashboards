@@ -83,6 +83,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .sitecmp td.hub{color:var(--blue)}
 .sitecmp td.spk{color:var(--cyan)}
 .sitecmp .none{color:var(--muted)}
+.sitecmp table.ns code{white-space:nowrap}
 
 .dcap{font-size:11px;color:var(--muted);line-height:1.65;margin:0 0 18px;padding:0 2px}
 
@@ -490,7 +491,7 @@ footer{font-size:10px;color:var(--muted);text-align:center;margin-top:22px;paddi
 <section class="sitecmp" aria-labelledby="nsH">
 <h2 id="nsH">Which namespace holds which object</h2>
 <p class="lead">The same layout read the other way round: by namespace instead of by piece. Each row says what the namespace holds and why that name is the one in use, whether the product fixes it, the chosen DR layout fixes it, or this lab picked it.</p>
-<table>
+<table class="ns">
 <thead><tr><th scope="col">Namespace</th><th scope="col">Runs on</th><th scope="col">What lives there</th><th scope="col">Why this name</th></tr></thead>
 <tbody>
 <tr><td><code>openshift-gitops</code></td><td class="hub">Hub</td><td><code>ApplicationSet</code>, DR <code>Placement</code>, <code>PlacementDecision</code> and <code>DRPC</code> for a managed app</td><td>Fixed by that DR layout, not by the product. The Argo CD generator reads <code>PlacementDecision</code> objects only from its own namespace, and Ramen requires the <code>DRPC</code> and its <code>Placement</code> to sit together.</td></tr>
