@@ -542,7 +542,7 @@ spec:
     replication.storage.dell.com/sourceArray: PS3b37452a6e0f
     replication.storage.dell.com/targetArray: PSff392f423bd6
     replication.storage.dell.com/prefix: rh
-    accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
+    ramendr.openshift.io/accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
     replication.storage.openshift.io/replication-secret-name: empty-secret
     replication.storage.openshift.io/replication-secret-namespace: powerstore</pre>
 <ul class="look">
@@ -576,7 +576,7 @@ spec:
     replication.storage.openshift.io/group-replication-secret-name: empty-secret
     replication.storage.openshift.io/group-replication-secret-namespace: powerstore</pre>
 <ul class="look">
-<li>The recorded group class has no <code>accessibleTopology</code> parameter. The companion per-volume class carries one.</li>
+<li>The recorded group class has no <code>accessibleTopology</code> parameter. The companion per-volume class carries it under the prefixed key <code>ramendr.openshift.io/accessibleTopology</code>. The deployed build reads only that prefixed key, and it checks a matching companion class first, so an unprefixed key there shadows the group class.</li>
 <li>Apart from the label key and the group secret parameters, the driver parameters match the per-volume class.</li>
 <li>The <code>resync-on-primary</code> label is a separate trigger, not part of matching and not the same as <code>autoResync</code>.</li>
 </ul>
@@ -602,7 +602,7 @@ spec:
     replication.storage.dell.com/sourceArray: PS3b37452a6e0f
     replication.storage.dell.com/targetArray: PSff392f423bd6
     replication.storage.dell.com/prefix: rh
-    accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
+    ramendr.openshift.io/accessibleTopology: '[{"csi-powerstore.dellemc.com/10.46.48.20-nvmetcp": "true"}]'
     replication.storage.openshift.io/replication-secret-name: empty-secret
     replication.storage.openshift.io/replication-secret-namespace: powerstore</pre>
 <ul class="look">
