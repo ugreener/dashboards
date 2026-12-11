@@ -1,0 +1,16 @@
+[
+ {
+  "file": "bug-failover-blocked-peer-array-down.png",
+  "id": "1301620",
+  "size": 130637,
+  "created": "2026-11-09T14:16:11.944+0000",
+  "step": "failover blocked, peer array down"
+ },
+ {
+  "file": "bug-failover-popover-white-text-on-light-bg.png",
+  "id": "1216911",
+  "size": 163442,
+  "created": "2026-09-29T11:18:34.367+0000",
+  "step": "failover popover, cleaning up"
+ }
+]
