@@ -151,7 +151,7 @@ export const DefinitionPanel: React.FC<{term: string; text: string; a: number; x
 export type Def = {what: string; creator: string; reader: string; where: string; analogy: string};
 
 /** Glossary definition panel: what / who creates / who reads / where / analogy, rows revealed by `p` 0..1. */
-export const GlossaryPanel: React.FC<{d: Def; p: number; x?: number; y?: number; w?: number}> = ({d, p, x = 860, y = 210, w = 1000}) => {
+export const GlossaryPanel: React.FC<{d: Def; p: number; x?: number; y?: number; w?: number; gap?: number}> = ({d, p, x = 860, y = 210, w = 1000, gap = 22}) => {
   const rows: [string, string, string][] = [
     ['What it is', d.what, C.text],
     ['Created by', d.creator, C.dim],
@@ -164,7 +164,7 @@ export const GlossaryPanel: React.FC<{d: Def; p: number; x?: number; y?: number;
       {rows.map(([k, v, col], i) => {
         const a = Math.min(1, Math.max(0, p * 6 - i));
         return (
-          <div key={k} style={{display: 'flex', gap: 22, marginBottom: 22, opacity: a, transform: `translateX(${(1 - a) * 30}px)`}}>
+          <div key={k} style={{display: 'flex', gap: 22, marginBottom: gap, opacity: a, transform: `translateX(${(1 - a) * 30}px)`}}>
             <div style={{flex: 'none', width: 150, fontSize: 18, letterSpacing: 1.5, textTransform: 'uppercase', color: C.purple, fontWeight: 700, paddingTop: 5}}>{k}</div>
             <div style={{fontSize: i === 0 ? 30 : 27, lineHeight: 1.35, color: col, fontStyle: i === 4 ? 'italic' : undefined}}>{v}</div>
           </div>

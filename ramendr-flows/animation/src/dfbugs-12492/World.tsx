@@ -122,8 +122,9 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const on = (...k: string[]) => k.every((x) => keys.includes(x));
   const active = new Set(keys.map((k) => BAND[k]).filter(Boolean));
   const bandOn = (b: string) => keys.length === 0 || active.has(b);
-  const bandOpacity = (b: string) => (panel && !bandOn(b) ? 0 : bandOn(b) ? 1 : 0.16);
-  const bandHide = (b: string) => panel || !bandOn(b);
+  const oneBand = active.size === 1;
+  const bandOpacity = (b: string) => (bandOn(b) ? 1 : oneBand ? 0 : 0.16);
+  const bandHide = (b: string) => (oneBand ? !bandOn(b) : panel || !bandOn(b));
   const appearAll = c.id === '0.1' ? 0 : prog(c.f, -16, 34) * (phase(c.id) === 1 ? 0 : 1);
   const node = (key: string) => {
     const n = NODES[key];
@@ -165,11 +166,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
 
       {on('drpc', 'phase') ? arrow('M360,782 L360,808', C.cyan, false, null, 0, 0) : null}
       {on('drpc', 'prog') ? arrow('M900,782 L900,808', C.cyan, false, null, 0, 0) : null}
-      {on('drpc', 'avail') ? arrow('M640,782 C640,900 620,930 640,968', C.cyan, false, null, 0, 0) : null}
-      {on('phase', 'row') ? arrow('M360,808 C360,600 500,420 500,302', C.orange, true, 'phase drives the row', 640, 470, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
-      {on('prog', 'pop') ? arrow('M905,808 C905,600 1000,420 1000,302', C.amber, true, 'progression drives the steps', 1340, 430, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
-      {on('phase', 'banner') ? arrow('M360,808 C360,500 1500,420 1800,302', C.red, true, 'the phase change fires the toast', 1660, 520, prog(c.f, c.dur * 0.15, c.dur * 0.15 + 24)) : null}
-      {on('vrT', 'vmiT') ? arrow('M1815,782 C1815,740 1850,720 1880,782', C.red, false, null, 0, 0) : null}
     </svg>
   </div>;
 };

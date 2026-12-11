@@ -55,7 +55,7 @@
    "role": "tells Ramen how this site replicates, and carries this site's node key"
   },
   "def": {
-   "what": "A cluster-scoped class that names the local array, the peer array, the remote system and the recovery point.",
+   "what": "A cluster-scoped class that names the local array, the peer array and the remote system.",
    "creator": "The storage administrator, mirrored on both sites with the roles reversed.",
    "reader": "Ramen, when it creates a volume replication or a volume group replication, and the driver that serves it.",
    "where": "Cluster scope, on each cluster. This one is on spoke-0 and names VSA-A as its source array.",

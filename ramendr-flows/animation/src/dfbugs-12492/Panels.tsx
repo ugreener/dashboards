@@ -10,8 +10,8 @@ const Chip: React.FC<{t: string; c: string; a?: number}> = ({t, c, a = 1}) => (
 );
 
 const Head: React.FC<{kicker: string; title: string; color: string; f: number; dur: number}> = ({kicker, title, color, f, dur}) => <>
-  <div style={{position: 'absolute', left: 110, top: 158, fontSize: 27, letterSpacing: 2, color, fontWeight: 700, opacity: prog(f, -10, 24)}}>{kicker}</div>
-  <div style={{position: 'absolute', left: 110, top: 203, fontSize: 44, fontWeight: 800, color: C.text, opacity: prog(f, -10, 26)}}>{title}</div>
+  <div style={{position: 'absolute', left: 110, top: 172, fontSize: 27, letterSpacing: 2, color, fontWeight: 700, opacity: prog(f, -10, 24)}}>{kicker}</div>
+  <div style={{position: 'absolute', left: 110, top: 217, fontSize: 44, fontWeight: 800, color: C.text, opacity: prog(f, -10, 26)}}>{title}</div>
 </>;
 
 export const ColdOpen: React.FC<{f: number; dur: number}> = ({f, dur}) => (
@@ -276,9 +276,9 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
   if (!def) return null;
   const p = prog(f, dur * 0.04, dur * 0.7);
   return <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
-    <div style={{position: 'absolute', left: 110, top: 158, fontSize: 27, letterSpacing: 2, color: C.purple, fontWeight: 700}}>NEW TERM</div>
-    <div style={{position: 'absolute', left: 110, top: 203, fontSize: 44, fontWeight: 800, color: C.text, fontFamily: mono}}>{card?.kind ?? ''}</div>
-    <GlossaryPanel d={def} p={p} x={110} y={320} w={1700} />
+    <div style={{position: 'absolute', left: 110, top: 172, fontSize: 27, letterSpacing: 2, color: C.purple, fontWeight: 700}}>NEW TERM</div>
+    <div style={{position: 'absolute', left: 110, top: 217, fontSize: 44, fontWeight: 800, color: C.text, fontFamily: mono}}>{card?.kind ?? ''}</div>
+    <GlossaryPanel d={def} p={p} x={110} y={370} w={1700} gap={34} />
   </div>;
 };
 

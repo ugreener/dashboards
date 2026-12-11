@@ -18,17 +18,17 @@ export const NODES: Record<string, Node> = {
   s3: {kind: 'S3 bucket', name: 'ramen-metadata', role: 'holds the protected record of each volume', lines: (s) => ['hub · minio', s], box: [1310, 120, 520, 185], color: C.s3, nameSize: 20},
 
   vrg0: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 470, 1090, 120], color: C.orange},
-  vm0: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest that uses the disk', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 620, 520, 160], color: C.green},
-  pvc0: {kind: 'PersistentVolumeClaim', name: PVC, role: 'the request for the root disk', lines: (s) => ['spoke-0 · gitops-vms', s], box: [670, 620, 530, 160], color: C.blue, nameSize: 13},
-  pv0: {kind: 'PersistentVolume', name: PV, role: 'the disk record, and where it is allowed to run', lines: (s) => ['spoke-0 · cluster scope', s], box: [110, 810, 1090, 180], color: C.dim},
+  vm0: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest that uses the disk', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 640, 520, 160], color: C.green},
+  pvc0: {kind: 'PersistentVolumeClaim', name: PVC, role: 'the request for the root disk', lines: (s) => ['spoke-0 · gitops-vms', s], box: [670, 640, 530, 160], color: C.blue, nameSize: 13},
+  pv0: {kind: 'PersistentVolume', name: PV, role: 'the disk record, and where it is allowed to run', lines: (s) => ['spoke-0 · cluster scope', s], box: [110, 830, 1090, 180], color: C.dim},
   class0: {kind: 'VolumeReplicationClass', name: CLASS, role: "names this site's array and its node key", lines: (s) => ['spoke-0 · cluster scope', s], box: [110, 1020, 1090, 130], color: C.purple},
   nodes0: {kind: 'Node label · 3 workers', name: KEY0, role: 'the nodes that can reach this array', lines: (s) => ['spoke-0 · every worker', s], box: [110, 1180, 1090, 100], color: C.cyan, nameSize: 15},
 
   vrg1: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 470, 1095, 120], color: C.orange},
-  vm1: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest record on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 620, 340, 160], color: C.green, nameSize: 18},
-  vmi1: {kind: 'VirtualMachineInstance', name: 'hammerdb-rhel9', role: 'the guest that must be placed on a node', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1635, 620, 350, 160], color: C.pink, nameSize: 17},
-  pvc1: {kind: 'PersistentVolumeClaim', name: PVC, role: 'the request, rebuilt on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [2005, 620, 365, 160], color: C.blue, nameSize: 13},
-  pv1: {kind: 'PersistentVolume', name: PV, role: 'the restored record, with its address', lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 810, 1095, 180], color: C.dim},
+  vm1: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest record on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 640, 340, 160], color: C.green, nameSize: 18},
+  vmi1: {kind: 'VirtualMachineInstance', name: 'hammerdb-rhel9', role: 'the guest that must be placed on a node', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1635, 640, 350, 160], color: C.pink, nameSize: 17},
+  pvc1: {kind: 'PersistentVolumeClaim', name: PVC, role: 'the request, rebuilt on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [2005, 640, 365, 160], color: C.blue, nameSize: 13},
+  pv1: {kind: 'PersistentVolume', name: PV, role: 'the restored record, with its address', lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 830, 1095, 180], color: C.dim},
   class1: {kind: 'VolumeReplicationClass', name: CLASS, role: "names this site's array and its node key", lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 1020, 1095, 130], color: C.purple},
   nodes1: {kind: 'Node label · 3 workers', name: KEY1, role: 'the nodes that can reach this array', lines: (s) => ['spoke-1 · every worker', s], box: [1275, 1180, 1095, 100], color: C.cyan, nameSize: 15},
 
@@ -123,8 +123,9 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const on = (...k: string[]) => k.every((x) => keys.includes(x));
   const active = new Set(keys.map((k) => BAND[k]).filter(Boolean));
   const bandOn = (b: string) => keys.length === 0 || active.has(b);
-  const bandOpacity = (b: string) => (panel && !bandOn(b) ? 0 : bandOn(b) ? 1 : 0.16);
-  const bandHide = (b: string) => panel || !bandOn(b);
+  const oneBand = active.size === 1;
+  const bandOpacity = (b: string) => (bandOn(b) ? 1 : oneBand ? 0 : 0.16);
+  const bandHide = (b: string) => (oneBand ? !bandOn(b) : panel || !bandOn(b));
   const intro = phase(c.id) === 1 ? 0 : 1;
   const appearAll = c.id === '0.1' ? 0 : prog(c.f, -16, 34) * intro;
   const node = (key: string) => {
@@ -146,25 +147,22 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
         <marker id="tip12673" markerWidth={12} markerHeight={12} refX={9} refY={4} orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L11,4 z" fill="context-stroke" /></marker>
       </defs>
 
-      {on('drpc', 'vrg0') ? arrow('M460,305 C460,360 460,410 460,468', C.cyan, true, 'delivers the work order', 460, 385, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
-      {on('drpc', 'vrg1') ? arrow('M1620,305 C1620,360 1620,410 1620,468', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
-      {on('s3', 'vrg1') ? arrow('M1570,305 C1650,360 1660,400 1670,468', C.purple, true, 'restores the records', 1850, 385, prog(c.f, c.dur * 0.08, c.dur * 0.08 + 24)) : null}
+      {on('drpc', 'vrg0') ? arrow('M810,292 C1100,350 1150,350 1180,468', C.cyan, true, 'delivers the work order', 1000, 352, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
+      {on('drpc', 'vrg1') ? arrow('M810,292 C1400,350 2320,350 2320,468', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
+      {on('s3', 'vrg1') ? arrow('M1570,305 C1900,350 2280,352 2280,468', C.purple, true, 'restores the records', 1900, 352, prog(c.f, c.dur * 0.08, c.dur * 0.08 + 24)) : null}
 
-      {on('vrg0', 'vm0') ? arrow('M370,590 L370,618', C.green, false, null, 0, 0) : null}
-      {on('vrg0', 'pvc0') ? arrow('M935,590 L935,618', C.blue, false, null, 0, 0) : null}
-      {on('vm0', 'pvc0') ? arrow('M630,700 L668,700', C.dim, true, null, 0, 0) : null}
-      {on('pvc0', 'pv0') ? arrow('M935,780 L935,808', C.purple, false, null, 0, 0) : null}
-      {on('pv0', 'arrayA') ? arrow('M655,990 L655,1390', C.orange, false, 'the real disk', 780, 1180, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
+      {on('vrg0', 'vm0') ? arrow('M370,590 L370,638', C.green, false, null, 0, 0) : null}
+      {on('vrg0', 'pvc0') ? arrow('M935,590 L935,638', C.blue, false, null, 0, 0) : null}
+      {on('vm0', 'pvc0') ? arrow('M630,720 L668,720', C.dim, true, null, 0, 0) : null}
+      {on('pvc0', 'pv0') ? arrow('M935,800 L935,828', C.purple, false, null, 0, 0) : null}
 
-      {on('vrg1', 'vm1') ? arrow('M1445,590 L1445,618', C.green, false, null, 0, 0) : null}
-      {on('vrg1', 'pvc1') ? arrow('M2185,590 L2185,618', C.blue, false, null, 0, 0) : null}
-      {on('vm1', 'vmi1') ? arrow('M1615,700 L1633,700', C.dim, true, null, 0, 0) : null}
-      {on('pvc1', 'pv1') ? arrow('M2185,780 L2185,808', C.purple, false, null, 0, 0) : null}
-      {on('pv1', 'arrayB') ? arrow('M1820,990 L1820,1390', C.orange, false, 'the promoted copy', 1950, 1180, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
+      {on('vrg1', 'vm1') ? arrow('M1445,590 L1445,638', C.green, false, null, 0, 0) : null}
+      {on('vrg1', 'pvc1') ? arrow('M2185,590 L2185,638', C.blue, false, null, 0, 0) : null}
+      {on('vm1', 'vmi1') ? arrow('M1615,720 L1633,720', C.dim, true, null, 0, 0) : null}
+      {on('pvc1', 'pv1') ? arrow('M2185,800 L2185,828', C.purple, false, null, 0, 0) : null}
 
-      {on('class1', 'vrg1') ? arrow('M1820,1018 C1820,960 1750,900 1700,592', C.cyan, true, 'the target node key', 2000, 900, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
-      {on('vrg1', 'pv1') ? arrow('M1640,592 C1650,700 1700,760 1720,808', C.green, false, 'writes it into the PV', 1900, 745, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
-      {on('pv1', 'vmi1') ? arrow('M1600,808 C1560,760 1520,700 1490,782', C.red, false, null, 0, 0) : null}
+      {on('class1', 'vrg1') ? arrow('M2350,1018 C2400,900 2400,700 2352,594', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
+      {on('vrg1', 'pv1') ? arrow('M1278,600 C1245,700 1245,790 1290,828', C.green, false, null, 0, 0, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
     </svg>
   </div>;
 };
