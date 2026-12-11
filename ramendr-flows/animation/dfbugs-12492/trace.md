@@ -130,3 +130,17 @@ independent.
 - Whether Ramen clears `status.lastGroupSyncTime` at failover. The two console paths are verified, the Ramen
   timing is not.
 - The console plugin image used on 29 Oct, which the ticket itself records as unknown.
+
+## Attachment coverage
+
+| Attachment | Created | Disposition |
+| --- | --- | --- |
+| bug-failover-popover-white-text-on-light-bg.png | 2026-09-29 | used at beats 4.1 and 4.2 (popover title, step count, progression, banner); read at full resolution by a reviewer |
+| bug-failover-blocked-peer-array-down.png | 2026-11-09 | used at beat 4.3 (four FailedOver rows); read at full resolution by a reviewer |
+| bug-failover-blocked-vr-conditions.txt | 2026-11-09 | read for beats 3.4, 3.5 and 4.4; quoted conditions only, not shown on screen |
+
+Total: 3 attachments, all dispositioned, none skipped.
+
+## Archive coverage
+
+None. The ticket has no archives; the text attachment was read directly.
