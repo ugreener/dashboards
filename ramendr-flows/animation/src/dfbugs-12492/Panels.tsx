@@ -83,7 +83,7 @@ const TheRecord: React.FC<{f: number; dur: number}> = ({f, dur}) => (
       <div style={{flex: 'none', width: 360, fontFamily: mono, fontSize: 23, color: C.cyan}}>{k}</div>
       <div style={{fontSize: 25, color: C.text, lineHeight: 1.4}}>{v}</div>
     </div>)}
-    <div style={{position: 'absolute', left: 110, top: 1010, width: 1700, fontSize: 26, color: C.amber, lineHeight: 1.45, opacity: prog(f, dur * 0.66, dur * 0.66 + 24)}}>
+    <div style={{position: 'absolute', left: 110, top: 948, width: 1700, fontSize: 26, color: C.amber, lineHeight: 1.45, opacity: prog(f, dur * 0.66, dur * 0.66 + 24)}}>
       Four different questions. A screen that answers one of them cannot claim the others.
     </div>
   </div>
@@ -92,12 +92,12 @@ const TheRecord: React.FC<{f: number; dur: number}> = ({f, dur}) => (
 const TwoFields: React.FC<{f: number; dur: number}> = ({f, dur}) => (
   <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
     <Head kicker="PHASE AND PROGRESSION" title="The stage flips before the work ends." color={C.cyan} f={f} dur={dur} />
-    <div style={{position: 'absolute', left: 110, top: 300, width: 810, padding: '26px 30px', border: `2px solid ${C.cyan}`, borderRadius: 18, background: `${C.cyan}0e`, opacity: prog(f, dur * 0.05, dur * 0.05 + 24)}}>
+    <div style={{position: 'absolute', left: 110, top: 300, width: 810, minHeight: 205, padding: '26px 30px', border: `2px solid ${C.cyan}`, borderRadius: 18, background: `${C.cyan}0e`, opacity: prog(f, dur * 0.05, dur * 0.05 + 24)}}>
       <div style={{fontFamily: mono, fontSize: 17, color: C.cyan, letterSpacing: 1.2}}>status.phase</div>
       <div style={{fontSize: 27, color: C.text, marginTop: 10, lineHeight: 1.4}}>FailingOver, then FailedOver, then Relocating, then Relocated.</div>
       <div style={{fontSize: 22, color: C.dim, marginTop: 10}}>Moves when the target has taken over.</div>
     </div>
-    <div style={{position: 'absolute', left: 960, top: 300, width: 850, padding: '26px 30px', border: `2px solid ${C.amber}`, borderRadius: 18, background: `${C.amber}0e`, opacity: prog(f, dur * 0.12, dur * 0.12 + 24)}}>
+    <div style={{position: 'absolute', left: 960, top: 300, width: 850, minHeight: 205, padding: '26px 30px', border: `2px solid ${C.amber}`, borderRadius: 18, background: `${C.amber}0e`, opacity: prog(f, dur * 0.12, dur * 0.12 + 24)}}>
       <div style={{fontFamily: mono, fontSize: 17, color: C.amber, letterSpacing: 1.2}}>status.progression</div>
       <div style={{fontSize: 27, color: C.text, marginTop: 10, lineHeight: 1.4}}>WaitForReadiness, Restoring, Cleaning Up, Completed.</div>
       <div style={{fontSize: 22, color: C.dim, marginTop: 10}}>Moves step by step, and only ends at Completed.</div>
@@ -256,7 +256,7 @@ const RecapB: React.FC<{f: number; dur: number}> = ({f, dur}) => (
       <div style={{fontFamily: mono, fontSize: 17, color: col as string, letterSpacing: 1.3}}>{k.toUpperCase()}</div>
       <div style={{fontSize: 28, color: C.text, marginTop: 8, lineHeight: 1.4}}>{v}</div>
     </div>)}
-    <div style={{position: 'absolute', left: 110, top: 1000, width: 1700, fontSize: 25, color: C.dim, lineHeight: 1.45, opacity: prog(f, dur * 0.62, dur * 0.62 + 24)}}>
+    <div style={{position: 'absolute', left: 110, top: 938, width: 1700, fontSize: 25, color: C.dim, lineHeight: 1.45, opacity: prog(f, dur * 0.62, dur * 0.62 + 24)}}>
       The fix is in the console. The defect and its two backports are separate records.
     </div>
   </div>
@@ -459,7 +459,7 @@ export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
     <div style={{fontFamily: mono, fontSize: full ? 16 : 14, letterSpacing: 1.3, color: d.color}}>{d.kicker}</div>
     <div style={{fontSize: full ? 38 : 28, fontWeight: 700, color: C.text, marginTop: 10, marginBottom: full ? 24 : 16, lineHeight: 1.25}}>{d.title}</div>
     {d.mono ? d.mono.map((l, i) => <div key={l} style={{fontFamily: mono, fontSize: full ? 19 : 16, color: d.color, lineHeight: 1.5, marginBottom: 12, overflowWrap: 'anywhere', opacity: prog(f, dur * (0.06 + i * 0.02), dur * (0.06 + i * 0.02) + 18)}}>{l}</div>) : null}
-    {d.lines.map((l, i) => <div key={l} style={{fontSize: full ? 27 : 23, color: i === d.lines.length - 1 && full ? C.amber : C.text, lineHeight: 1.42, marginTop: full ? 14 : 12, opacity: prog(f, dur * (0.2 + i * 0.1), dur * (0.2 + i * 0.1) + 20)}}>{l}</div>)}
+    {d.lines.map((l, i) => <div key={l} style={{fontSize: full ? 27 : 23, color: i === d.lines.length - 1 && full ? C.amber : C.text, lineHeight: 1.42, marginTop: full ? 14 : 12, opacity: prog(f, dur * (0.08 + i * 0.08), dur * (0.08 + i * 0.08) + 20)}}>{l}</div>)}
     {id === '5.6' ? <div style={{marginTop: 18}}>
       <div style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 15, color: C.faint, letterSpacing: 1, paddingBottom: 8, borderBottom: `1px solid ${C.border}`}}>
         <div style={{width: 640}}>DRPC STATE</div><div style={{width: 400}}>ROW</div><div style={{width: 300}}>ICON</div><div style={{flex: 1}}>BANNER</div>

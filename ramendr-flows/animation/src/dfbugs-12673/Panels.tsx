@@ -336,7 +336,7 @@ export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
     <div style={{fontSize: full ? 38 : 28, fontWeight: 700, color: C.text, marginTop: 10, marginBottom: full ? 24 : 16, lineHeight: 1.25}}>{d.title}</div>
     {d.mono ? d.mono.map((l, i) => <div key={l} style={{fontFamily: mono, fontSize: full ? 20 : 16, color: d.color, lineHeight: 1.5, marginBottom: 14, overflowWrap: 'anywhere', opacity: prog(f, dur * (0.06 + i * 0.02), dur * (0.06 + i * 0.02) + 18)}}>{l}</div>) : null}
     {d.mono2 ? <div style={{padding: '14px 18px', border: `1.5px solid ${C.border}`, borderRadius: 12, background: C.panel, marginBottom: 18}}>{d.mono2.map((l, i) => <div key={l} style={{fontFamily: mono, fontSize: full ? 19 : 15, color: C.dim, lineHeight: 1.5, whiteSpace: 'pre', opacity: prog(f, dur * (0.1 + i * 0.02), dur * (0.1 + i * 0.02) + 18)}}>{l}</div>)}</div> : null}
-    {d.lines.map((l, i) => <div key={l} style={{fontSize: full ? 27 : 23, color: i === d.lines.length - 1 && full ? C.amber : C.text, lineHeight: 1.42, marginTop: full ? 16 : 14, opacity: prog(f, dur * (0.2 + i * 0.1), dur * (0.2 + i * 0.1) + 20)}}>{l}</div>)}
+    {d.lines.map((l, i) => <div key={l} style={{fontSize: full ? 27 : 23, color: i === d.lines.length - 1 && full ? C.amber : C.text, lineHeight: 1.42, marginTop: full ? 16 : 14, opacity: prog(f, dur * (0.08 + i * 0.08), dur * (0.08 + i * 0.08) + 20)}}>{l}</div>)}
     {d.note ? <div style={{fontSize: 18, color: C.faint, marginTop: 16}}>{d.note}</div> : null}
   </div>;
 };

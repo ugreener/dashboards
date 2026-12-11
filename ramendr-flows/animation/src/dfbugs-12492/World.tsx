@@ -29,11 +29,11 @@ export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k,
 RECT.train = [110, 345, 2180, 135];
 
 export const FOCUS: Record<string, string[]> = {
-  '2.6': ['row', 'pop', 'banner'],
+  '2.6': ['row', 'pop', 'banner', 'train'],
   '3.1': ['vmT', 'pvcT', 'vrT'],
   '3.2': ['vmT', 'vmiT', 'vrT', 'pvcT'],
   '5.1': ['drpc', 'phase', 'prog'],
-  '6.1': ['row', 'pop', 'banner'],
+  '6.1': ['row', 'pop', 'banner', 'train'],
 };
 
 // [beat, fraction, key, value] — drives card status, presence and the flip sound.
@@ -135,7 +135,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const trainOp = focus('train') * appearAll;
 
   return <div style={{position: 'absolute', width: 2480, height: 1520}}>
-    <Region b={{x: 70, y: 45, w: 2340, h: 470}} title="HUB CONSOLE" sub="Fleet management › Disaster recovery › Protected applications" color={C.blue} opacity={bandOpacity('console')} hideTitle={bandHide('console')} />
+    <Region b={{x: 70, y: 45, w: 2300, h: 470}} title="HUB CONSOLE" sub="Fleet management › Disaster recovery › Protected applications" color={C.blue} opacity={bandOpacity('console')} hideTitle={bandHide('console')} />
     <Region b={{x: 70, y: 560, w: 1140, h: 520}} title="HUB · ocp-edge36" sub="the record behind every surface" color={C.blue} opacity={bandOpacity('hub')} hideTitle={bandHide('hub')} />
     <Region b={{x: 1235, y: 560, w: 1175, h: 520}} title="SPOKE-0 · ocp-edge95" sub="TARGET SITE of the recorded failover" color={C.spoke0} opacity={bandOpacity('target')} hideTitle={bandHide('target')} />
     <Region b={{x: 70, y: 1120, w: 2340, h: 330}} title="SPOKE-1 · ocp-edge97" sub="SOURCE SITE · the site that was left" color={C.spoke1} opacity={bandOpacity('source')} hideTitle={bandHide('source')} />
@@ -156,7 +156,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
           </React.Fragment>;
         })}
       </div>
-      <div style={{marginTop: 12, fontFamily: mono, fontSize: 17, color: C.faint}}>the step train inside the popover · "3 of 4 steps completed"</div>
+      <div style={{marginTop: 12, fontFamily: mono, fontSize: 17, color: C.dim}}>the step train inside the popover · "3 of 4 steps completed"</div>
     </div>
 
     <svg width={2480} height={1520} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
