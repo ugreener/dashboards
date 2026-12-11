@@ -1,1 +1,164 @@
-[]
+{
+ "0.1": {
+  "chapter": "The disk that arrived"
+ },
+ "0.2": {
+  "chapter": "The disk that arrived"
+ },
+ "0.3": {
+  "chapter": "The disk that arrived"
+ },
+ "1.1": {
+  "chapter": "The pieces"
+ },
+ "1.2": {
+  "chapter": "The pieces"
+ },
+ "1.3": {
+  "chapter": "The pieces"
+ },
+ "1.4": {
+  "chapter": "The pieces",
+  "card": {
+   "kind": "PersistentVolumeClaim",
+   "name": "hammerdb-rhel9-rootdisk-mgd-grp",
+   "role": "the request for the root disk"
+  },
+  "def": {
+   "what": "A request for storage, written by whoever runs the application.",
+   "creator": "The application owner, or a DataVolume preparing a disk for a guest.",
+   "reader": "Kubernetes and the storage driver. Ramen lists these to decide what to protect.",
+   "where": "The workload namespace. For this workload, gitops-vms, on each cluster.",
+   "analogy": "An order slip for a disk. It is not the disk and it is not the ledger entry."
+  }
+ },
+ "1.5": {
+  "chapter": "The pieces",
+  "card": {
+   "kind": "PersistentVolume",
+   "name": "csivol-d734be860c",
+   "role": "the ledger entry that names the real disk and where it may run"
+  },
+  "def": {
+   "what": "The cluster-wide record of one real disk. It holds the disk handle, the delete policy and the node rule.",
+   "creator": "The storage driver, when the claim is first bound.",
+   "reader": "Kubernetes scheduling and volume binding, the driver, and Ramen when it protects the claim.",
+   "where": "Cluster scope, on the cluster that owns the disk.",
+   "analogy": "The ledger entry for an item in a storeroom, with its serial number and a note saying who may collect it."
+  }
+ },
+ "1.6": {
+  "chapter": "The pieces",
+  "card": {
+   "kind": "VolumeReplicationClass",
+   "name": "powerstore-vrc-group-15m",
+   "role": "tells Ramen how this site replicates, and carries this site's node key"
+  },
+  "def": {
+   "what": "A cluster-scoped class that names the local array, the peer array, the remote system and the recovery point.",
+   "creator": "The storage administrator, mirrored on both sites with the roles reversed.",
+   "reader": "Ramen, when it creates a volume replication or a volume group replication, and the driver that serves it.",
+   "where": "Cluster scope, on each cluster. This one is on spoke-0 and names VSA-A as its source array.",
+   "analogy": "The shipping instructions for one route, kept at the depot that sends the parcels."
+  }
+ },
+ "1.7": {
+  "chapter": "The pieces"
+ },
+ "1.8": {
+  "chapter": "The pieces"
+ },
+ "2.1": {
+  "chapter": "The restore"
+ },
+ "2.2": {
+  "chapter": "The restore"
+ },
+ "2.3": {
+  "chapter": "The restore"
+ },
+ "2.4": {
+  "chapter": "The restore"
+ },
+ "2.5": {
+  "chapter": "The restore"
+ },
+ "2.6": {
+  "chapter": "The restore"
+ },
+ "2.7": {
+  "chapter": "The restore"
+ },
+ "3.1": {
+  "chapter": "The address that stayed"
+ },
+ "3.2": {
+  "chapter": "The address that stayed"
+ },
+ "3.3": {
+  "chapter": "The address that stayed"
+ },
+ "3.4": {
+  "chapter": "The address that stayed"
+ },
+ "3.5": {
+  "chapter": "The address that stayed"
+ },
+ "4.1": {
+  "chapter": "The fix"
+ },
+ "4.2": {
+  "chapter": "The fix"
+ },
+ "4.3": {
+  "chapter": "The fix"
+ },
+ "4.4": {
+  "chapter": "The fix"
+ },
+ "4.5": {
+  "chapter": "The fix"
+ },
+ "4.6": {
+  "chapter": "The fix"
+ },
+ "4.7": {
+  "chapter": "The fix"
+ },
+ "4.8": {
+  "chapter": "The fix"
+ },
+ "5.1": {
+  "chapter": "The edges"
+ },
+ "5.2": {
+  "chapter": "The edges"
+ },
+ "5.3": {
+  "chapter": "The edges"
+ },
+ "5.4": {
+  "chapter": "The edges"
+ },
+ "5.5": {
+  "chapter": "The edges"
+ },
+ "5.6": {
+  "chapter": "The edges"
+ },
+ "5.7": {
+  "chapter": "The edges"
+ },
+ "6.1": {
+  "chapter": "What to remember"
+ },
+ "6.2": {
+  "chapter": "What to remember"
+ },
+ "6.3": {
+  "chapter": "What to remember"
+ },
+ "6.4": {
+  "chapter": "What to remember"
+ }
+}

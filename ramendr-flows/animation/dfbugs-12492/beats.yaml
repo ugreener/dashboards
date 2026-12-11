@@ -144,8 +144,7 @@ beats:
   chapter: One field too early
   visual: The banner trigger, watching only for the phase transition.
   narration: 'The banner watched for one transition, FailingOver to FailedOver, and raised the success message on it. The
-    progression was not consulted. The phase change happens seconds after the disks are promoted, long before the
-    restore.'
+    progression was not consulted. The phase flips as soon as the target owns the disks, before the restore finishes.'
   evidence:
   - odf-console dr-operation-alert-helper.tsx useDROperationAlert before
   - bug-failover-popover-white-text-on-light-bg.png
@@ -227,7 +226,11 @@ beats:
   pause_after: 2.2
 - id: '4.2'
   chapter: The evidence
-  visual: The banner below the popover, and the row it belongs to.
+  screenshot: bug-failover-popover-white-text-on-light-bg.png
+  focus: {x: 430, y: 362, w: 1200, h: 74}
+  shot: {w: 1200, x: 760, y: 180}
+  caption: 'The success banner, raised while the popover still counts 3 of 4 steps'
+  visual: The same capture, zoomed to the success banner under the popover.
   narration: In the same frame, the green banner says the application is now deployed on spoke-1, and the row underneath
     says FailedOver. The details list is hard to read in this build, and that contrast problem is a separate defect. The
     contradiction does not depend on it.
@@ -277,9 +280,8 @@ beats:
 - id: '5.2'
   chapter: The fix
   visual: Active progression values, and the one exception.
-  narration: Active means anything other than Completed or an empty value. One value is excluded, WaitOnUserToCleanUp,
-    because no automatic step follows. That state keeps its own row, Action needed with a red icon, and the operator is
-    asked to act.
+  narration: Active means anything other than Completed or an empty value. WaitOnUserToCleanUp is handled before this check
+    and keeps its own action-needed row with a red icon. The operator is asked to act.
   evidence:
   - odf-console packages/mco/utils/dr-status.ts getDRStatus after
   - odf-console packages/mco/utils/dr-status.ts isProgressionActive

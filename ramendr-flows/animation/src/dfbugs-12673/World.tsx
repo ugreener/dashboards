@@ -5,7 +5,6 @@ import {prog} from '../lib/anim';
 
 export type Box = [number, number, number, number];
 type Node = {kind: string; name: string; role: string; lines: (s: string) => string[]; box: Box; color: string; nameSize?: number};
-type Strip = {box: Box; text: string; color: string};
 
 const PV = 'csivol-d734be860c';
 const PVC = 'hammerdb-rhel9-rootdisk-mgd-grp';
@@ -27,7 +26,7 @@ export const NODES: Record<string, Node> = {
 
   vrg1: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 470, 1095, 120], color: C.orange},
   vm1: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest record on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 620, 340, 160], color: C.green, nameSize: 18},
-  vmi1: {kind: 'VirtualMachineInstance', name: 'hammerdb-rhel9', role: 'the running guest, stuck before a node is chosen', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1635, 620, 350, 160], color: C.pink, nameSize: 17},
+  vmi1: {kind: 'VirtualMachineInstance', name: 'hammerdb-rhel9', role: 'the guest that must be placed on a node', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1635, 620, 350, 160], color: C.pink, nameSize: 17},
   pvc1: {kind: 'PersistentVolumeClaim', name: PVC, role: 'the request, rebuilt on the target', lines: (s) => ['spoke-1 · gitops-vms', s], box: [2005, 620, 365, 160], color: C.blue, nameSize: 13},
   pv1: {kind: 'PersistentVolume', name: PV, role: 'the restored record, with its address', lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 810, 1095, 180], color: C.dim},
   class1: {kind: 'VolumeReplicationClass', name: CLASS, role: "names this site's array and its node key", lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 1020, 1095, 130], color: C.purple},
@@ -37,18 +36,43 @@ export const NODES: Record<string, Node> = {
   arrayB: {kind: 'PowerStore array', name: 'VSA-B', role: 'holds the promoted copy for spoke-1', lines: (s) => ['10.46.48.30 · NVMe/TCP', s], box: [1295, 1450, 1055, 130], color: C.array, nameSize: 30},
 };
 export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])) as Record<string, Box>;
-RECT.key0 = [450, 1290, 790, 60];
-RECT.key1 = [1615, 1290, 795, 60];
-
-export const STRIPS: Record<string, Strip> = {
-  key0: {box: [450, 1290, 790, 60], text: 'topology key: ' + KEY0, color: C.cyan},
-  key1: {box: [1615, 1290, 795, 60], text: 'topology key: ' + KEY1, color: C.cyan},
+export const FOCUS: Record<string, string[]> = {
+  '2.1': ['drpc', 'vrg1'],
+  '2.2': ['s3', 'vrg1', 'pv1'],
+  '2.3': ['s3', 'pv1'],
+  '2.4': ['pv1', 'vrg1'],
+  '2.5': ['vrg1', 'pvc1', 'pv1'],
+  '2.6': ['vmi1', 'pv1', 'nodes1'],
+  '2.7': ['pv1', 'vmi1'],
+  '3.5': ['pv1', 'vmi1', 'class1'],
+  '4.1': ['class1', 'vrg1'],
+  '4.2': ['class1', 'pv1'],
+  '4.5': ['vrg1', 'pv1', 'class1'],
+  '4.6': ['pv1', 'class1', 'nodes1'],
+  '4.8': ['vmi1', 'pv1', 'nodes1'],
+  '5.1': ['class1', 'pv1'],
+  '5.2': ['vrg1', 'class1'],
+  '5.3': ['vrg1', 'pv1'],
+  '5.4': ['class1', 'vrg1'],
+  '5.5': ['pv1', 'class1'],
+  '5.6': ['class1', 'vrg1'],
+  '6.1': ['drpc', 'vrg0', 'vrg1', 'pv0', 'pv1'],
+  '6.3': ['class1', 'nodes1'],
 };
 
-export const FOCUS: Record<string, string[]> = {};
-
 // [beat, fraction, key, value] — drives card status, presence and the flip sound.
-export const CH: [string, number, string, string][] = [];
+export const CH: [string, number, string, string][] = [
+  ['2.1', 0.4, 'vrg1', 'Primary'],
+  ['2.3', 0.3, 'pv1', 'downloaded with the source key'],
+  ['2.5', 0.3, 'pvc1', 'Bound'],
+  ['2.5', 0.5, 'pv1', 'created with the source key'],
+  ['2.6', 0.3, 'vmi1', 'Pending · unschedulable'],
+  ['4.6', 0.4, 'pv1', 'created with the target key'],
+  ['4.8', 0.3, 'vmi1', 'Running'],
+  ['5.1', 0.3, 'pv1', 'keeps the source key'],
+  ['5.2', 0.3, 'pv1', 'keeps the source key'],
+  ['5.3', 0.3, 'vrg1', 'ClusterDataError'],
+];
 
 const BAND: Record<string, string> = {
   drpc: 'hub', policy: 'hub', s3: 'hub',
@@ -69,9 +93,9 @@ const BASE: Record<string, string> = {
   nodes0: '3 workers · key = true',
   vrg1: 'Secondary',
   vm1: 'Starting',
-  vmi1: 'Pending · unschedulable',
-  pvc1: 'Bound',
-  pv1: 'created with the source key',
+  vmi1: 'not created',
+  pvc1: 'waiting for the restore',
+  pv1: 'not created yet',
   class1: 'accessibleTopology: spoke-1 key',
   nodes1: '3 workers · key = true',
   arrayA: 'Source · OK',
@@ -109,12 +133,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       lines={n.lines(status(key))} appear={appearAll} focus={focus(key)} hl={keys.includes(key) ? 0.26 : 0} exit={panel && !bandOn(BAND[key]) ? 1 : 0}
       color={n.color} detail={1} nameSize={n.nameSize ?? 22} />;
   };
-  const strip = (k: string) => {
-    const s = STRIPS[k];
-    const op = focus(k) * appearAll;
-    return <div style={{position: 'absolute', left: s.box[0], top: s.box[1], width: s.box[2], opacity: op, fontFamily: sans, fontSize: 17, color: s.color, letterSpacing: 0.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{s.text}</div>;
-  };
-
   return <div style={{position: 'absolute', width: 2480, height: 1650}}>
     <Region b={{x: 70, y: 45, w: 2340, h: 285}} title="HUB · ocp-edge36" sub="the control record and the metadata store" color={C.blue} opacity={bandOpacity('hub')} hideTitle={bandHide('hub')} />
     <Region b={{x: 70, y: 400, w: 1170, h: 910}} title="SPOKE-0 · ocp-edge95" sub="SOURCE SITE in this example · VSA-A" color={C.spoke0} opacity={bandOpacity('spoke0')} hideTitle={bandHide('spoke0')} />
@@ -123,9 +141,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
     <Region b={{x: 1235, y: 1370, w: 1175, h: 250}} title="VSA-B · TARGET ARRAY" color={C.array} opacity={bandOpacity('arrayB')} hideTitle={bandHide('arrayB')} />
 
     {Object.keys(NODES).map((key) => node(key))}
-    {strip('key0')}
-    {strip('key1')}
-
     <svg width={2480} height={1650} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
       <defs>
         <marker id="tip12673" markerWidth={12} markerHeight={12} refX={9} refY={4} orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L11,4 z" fill="context-stroke" /></marker>

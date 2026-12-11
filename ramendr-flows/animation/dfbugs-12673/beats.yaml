@@ -1,0 +1,427 @@
+# yamllint disable rule:line-length
+ticket: DFBUGS-12673
+run: conceptual explainer, no recorded run
+diagram: 'A relocated volume is restored with the source site node affinity, so the target cannot schedule the guest'
+beats:
+- id: '0.1'
+  chapter: The disk that arrived
+  visual: Title, two sites, the bound claim, the stalled guest, the scheduler line.
+  narration: A planned move takes an application from one site to the other. The volume comes back. The claim binds. The
+    data is intact. And then the guest never starts, because no node on the target is allowed to use the disk.
+  evidence:
+  - DFBUGS-12673 description
+  pause_after: 2.0
+- id: '0.2'
+  chapter: The disk that arrived
+  visual: The volume record with its address, and the scheduler message.
+  narration: The record that names the disk came back carrying a rule about which nodes may attach it. That rule still
+    names the source site's array. The target's nodes do not match it, and the scheduler says so.
+  evidence:
+  - DFBUGS-12673 description
+  - kubernetes binder.go ErrReasonNodeConflict
+  pause_after: 1.8
+- id: '0.3'
+  chapter: The disk that arrived
+  visual: Panel naming the source of each claim and the limit of the video.
+  narration: The topology keys and class values in this video were read from both spokes. The code comes from the merged
+    upstream fix. There is no recorded run here. Where the video explains a mechanism the record cannot show, it says so.
+  evidence:
+  - live PV nodeAffinity on spoke-0 and spoke-1
+  - live VolumeReplicationClass parameters
+  - RamenDR/ramen PR 2936
+  pause_after: 1.5
+- id: '1.1'
+  chapter: The pieces
+  visual: Two site cards, one array each, and the hub strip.
+  narration: Two managed clusters, called spokes, and a hub. Each spoke reaches only its own storage array. That is what
+    makes a disk local to a site, and it is the reason the rule on the disk matters at all.
+  evidence:
+  - live worker labels on spoke-0 and spoke-1
+  - DFBUGS-12673 reproducible steps
+  pause_after: 1.5
+- id: '1.2'
+  chapter: The pieces
+  visual: The volume record and its node affinity block, line by line.
+  narration: A volume record can carry node affinity. It is a selector, written like a node label selector, and it lives
+    in the record's spec. Kubernetes treats it as a hard rule for any pod that uses the volume.
+  evidence:
+  - live PV csivol-d734be860c spec.nodeAffinity
+  - kubernetes persistent volume node affinity documentation
+  pause_after: 1.6
+- id: '1.3'
+  chapter: The pieces
+  visual: Two arrays, two keys, and the workers under each.
+  narration: The key contains the array's management address, so each site's key is different. Every worker on spoke-0
+    carries the VSA-A key. Every worker on spoke-1 carries the VSA-B key. No worker carries both.
+  evidence:
+  - live worker labels, both spokes
+  - live PV csivol-d734be860c and a spoke-1 PV
+  pause_after: 1.7
+- id: '1.4'
+  chapter: The pieces
+  visual: The request card and its glossary.
+  card:
+    kind: PersistentVolumeClaim
+    name: hammerdb-rhel9-rootdisk-mgd-grp
+    role: the request for the root disk
+  def:
+    what: A request for storage, written by whoever runs the application.
+    creator: The application owner, or a DataVolume preparing a disk for a guest.
+    reader: Kubernetes and the storage driver. Ramen lists these to decide what to protect.
+    where: The workload namespace. For this workload, gitops-vms, on each cluster.
+    analogy: An order slip for a disk. It is not the disk and it is not the ledger entry.
+  narration: A claim is the request for storage. It names the size and the storage class, and Kubernetes answers it with
+    a different object. The claim can be rebuilt anywhere. The answer is the part that carries identity.
+  evidence:
+  - live gitops-vms claims on spoke-0
+  pause_after: 1.4
+- id: '1.5'
+  chapter: The pieces
+  visual: The record card and its glossary.
+  card:
+    kind: PersistentVolume
+    name: csivol-d734be860c
+    role: the ledger entry that names the real disk and where it may run
+  def:
+    what: The cluster-wide record of one real disk. It holds the disk handle, the delete policy and the node rule.
+    creator: The storage driver, when the claim is first bound.
+    reader: Kubernetes scheduling and volume binding, the driver, and Ramen when it protects the claim.
+    where: Cluster scope, on the cluster that owns the disk.
+    analogy: The ledger entry for an item in a storeroom, with its serial number and a note saying who may collect it.
+  narration: The record is a PersistentVolume. It holds the array's own disk identifier, a delete policy, and the node
+    rule. This one is csivol-d734be860c, and it is cluster scoped on spoke-0.
+  evidence:
+  - live PV csivol-d734be860c
+  pause_after: 1.5
+- id: '1.6'
+  chapter: The pieces
+  visual: The class card and its glossary.
+  card:
+    kind: VolumeReplicationClass
+    name: powerstore-vrc-group-15m
+    role: tells Ramen how this site replicates, and carries this site's node key
+  def:
+    what: A cluster-scoped class that names the local array, the peer array, the remote system and the recovery point.
+    creator: The storage administrator, mirrored on both sites with the roles reversed.
+    reader: Ramen, when it creates a volume replication or a volume group replication, and the driver that serves it.
+    where: Cluster scope, on each cluster. This one is on spoke-0 and names VSA-A as its source array.
+    analogy: The shipping instructions for one route, kept at the depot that sends the parcels.
+  narration: The class is how Ramen knows which array is local and how often to copy. Each site has its own, with the
+    roles reversed. It also holds a parameter that names the local array's node key.
+  evidence:
+  - live VolumeReplicationClass powerstore-vrc-group-15m on spoke-0
+  pause_after: 1.5
+- id: '1.7'
+  chapter: The pieces
+  visual: Two authors of the record, first provision and restore.
+  narration: The record is written twice in its life. The storage driver writes it when the claim is first bound. Ramen
+    rebuilds it from the protected copy when the application comes up on the other site. Both write the same field.
+  evidence:
+  - RamenDR/ramen vrg_volrep restore path
+  pause_after: 1.6
+- id: '1.8'
+  chapter: The pieces
+  visual: So far recap, three numbered facts.
+  narration: So far. The record carries the node rule. The rule's key names the local array, so it differs per site. And
+    a restore writes the record again, from a copy. Keep those three facts, because the bug is the third one.
+  evidence:
+  - DFBUGS-12673 description
+  pause_after: 1.5
+- id: '2.1'
+  chapter: The restore
+  visual: The hub record and the target VRG, with the work order arrow.
+  narration: Here is the move. The hub record asks for it, and Ramen delivers the work to the target site. On spoke-1,
+    the volume replication group becomes primary and its job is to restore the cluster data.
+  evidence:
+  - RamenDR/ramen drplacementcontrol.go newVRG
+  - RamenDR/ramen volumereplicationgroup_controller.go processAsPrimary
+  pause_after: 1.5
+- id: '2.2'
+  chapter: The restore
+  visual: The metadata store and a whole volume record travelling down.
+  narration: The restore does not build the record field by field. It downloads the whole object that was stored in the
+    metadata bucket, and then adjusts it for the target. Everything the source wrote comes back with it.
+  evidence:
+  - RamenDR/ramen s3utils.go downloadPVs
+  - RamenDR/ramen vrg_volrep.go restoreClusterDataObjects
+  pause_after: 1.7
+- id: '2.3'
+  chapter: The restore
+  visual: The downloaded record, with node affinity highlighted.
+  narration: That object contains the node rule, because the rule was on the live record when it was uploaded. There was
+    never a copy statement. The field simply arrived with the rest of the object.
+  evidence:
+  - RamenDR/ramen s3utils.go uploadTypedObject
+  - live PV nodeAffinity
+  pause_after: 1.6
+- id: '2.4'
+  chapter: The restore
+  panel: cleanup
+  visual: Side panel with what the cleanup step does change, and what it leaves alone.
+  narration: Before creating it, Ramen cleans the copy. It clears the old claim reference, swaps the disk handle when the
+    destination handle is recorded, and sets the cluster identity. It does not touch node affinity.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go cleanupPVForRestore before
+  pause_after: 1.7
+- id: '2.5'
+  chapter: The restore
+  visual: The record created on the target, then the claim binding to it.
+  narration: The record is created on spoke-1 with the rule it arrived with. The claim binds to it, and the binding
+    succeeds, because binding only cares that the disk exists and matches the request.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go restoreClusterDataObjects create
+  - live gitops-vms claims on spoke-0
+  pause_after: 1.5
+- id: '2.6'
+  chapter: The restore
+  visual: The guest pending, the rule from spoke-0, and the keys on spoke-1's workers.
+  narration: Then the guest starts and stops. The record allows only nodes with the spoke-0 key. Every worker on spoke-1
+    carries the spoke-1 key. There is no node that satisfies both, so the scheduler has nowhere to put the pod.
+  evidence:
+  - kubernetes binder.go ErrReasonNodeConflict
+  - live worker labels, both spokes
+  pause_after: 1.9
+- id: '2.7'
+  chapter: The restore
+  visual: Data intact on one side, the wrong address on the other.
+  narration: That is the shape of the bug. The data arrives. The record arrives. The address on the record is the only
+    thing that is wrong, and it is the one thing that stops the guest.
+  evidence:
+  - DFBUGS-12673 description
+  pause_after: 1.7
+- id: '3.1'
+  chapter: The address that stayed
+  panel: immutable
+  visual: The field, and the rule that a change after creation is rejected.
+  narration: You might expect a later patch. Node affinity on a volume record is immutable once it is set. Kubernetes
+    rejects a change unless an alpha feature gate is enabled, and that gate is off by default. The value must be right
+    before the record exists.
+  evidence:
+  - kubernetes validation.go nodeAffinity immutability
+  - kubernetes MutablePVNodeAffinity feature gate
+  pause_after: 2.0
+- id: '3.2'
+  chapter: The address that stayed
+  panel: scheduler
+  visual: The scheduler message, its parts, and what each part means.
+  narration: The scheduler reports it as a volume node affinity conflict. The message says no node matched the volume's
+    node affinity. It does not say the volume is missing or broken. The disk is there. The permission to use it is not.
+  evidence:
+  - kubernetes binder.go ErrReasonNodeConflict
+  pause_after: 1.8
+- id: '3.3'
+  chapter: The address that stayed
+  panel: delete
+  visual: Delete and restore again, and the same field coming back.
+  narration: Deleting the record and letting Ramen restore it again does not help. The next restore downloads the same
+    stored object, with the same field. You would loop through the same failure, and you would lose the record in between.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go restore path
+  pause_after: 1.7
+- id: '3.4'
+  chapter: The address that stayed
+  panel: workaround
+  visual: The tempting label on the target workers, and three reasons not to add it.
+  narration: The tempting workaround is to copy the source key onto the target's workers. Do not. The label asserts that
+    a node can reach that array. A later volume scheduled against it will fail, the lie does not survive a worker
+    replacement, and it hides the real configuration gap.
+  evidence:
+  - live worker labels
+  - DFBUGS-12673 description
+  pause_after: 2.0
+- id: '3.5'
+  chapter: The address that stayed
+  visual: The failure chain, step by step.
+  narration: The failure needs no broken component. A stored field, a new site, and an immutable rule are enough. That is
+    why the fix belongs in the restore, before the record is created.
+  evidence:
+  - DFBUGS-12673 description
+  pause_after: 1.6
+- id: '4.1'
+  chapter: The fix
+  panel: lookup
+  visual: Side panel naming the lookup, with the class on the world.
+  narration: 'The fix adds one step before the record is created. Ramen resolves the storage class named on the record,
+    then selects the replication class that matches it, and reads one parameter from that class.'
+  evidence:
+  - RamenDR/ramen vrg_volrep.go updatePVNodeAffinityForRestore
+  - red-hat-storage/ramen PR 971
+  pause_after: 1.7
+- id: '4.2'
+  chapter: The fix
+  panel: parameter
+  visual: The parameter key, its exact value on the target, and the class that carries it.
+  narration: 'The parameter is ramendr.openshift.io/accessibleTopology. On spoke-1 its value is a list holding one
+    segment, and that segment is the spoke-1 key with the value true. It is the same rule the driver would have written
+    at first provision.'
+  evidence:
+  - live VolumeReplicationClass powerstore-vrc-group-15m on spoke-1
+  pause_after: 1.9
+- id: '4.3'
+  chapter: The fix
+  panel: shape
+  visual: The JSON array of segments, and the node selector terms it becomes.
+  narration: The value is a JSON array of topology segments, each a map of key to value. Ramen turns each segment into
+    one node selector term, and each key inside it into one In expression. Terms are alternatives. Keys inside a term
+    must all match.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go accessibleTopologyToNodeAffinity
+  - RamenDR/ramen issue 2929 parameter example
+  pause_after: 1.9
+- id: '4.4'
+  chapter: The fix
+  panel: parse
+  visual: The accepted shapes, and the rejected ones.
+  narration: 'The parser is strict in one direction and quiet in another. Null is an error. Malformed JSON is an error.
+    An empty array is accepted and changes nothing, so it cannot be used to clear the field. A missing parameter is not
+    an error either.'
+  evidence:
+  - RamenDR/ramen vrg_volrep.go accessibleTopologyToNodeAffinity
+  pause_after: 1.7
+- id: '4.5'
+  chapter: The fix
+  visual: The class value written into the record, then the create call.
+  narration: The result is written into the copy, and only then is the record created. That ordering is the whole fix. It
+    is the only moment the field can be set, so the value has to be known before the object exists.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go cleanupPVForRestore after
+  pause_after: 1.8
+- id: '4.6'
+  chapter: The fix
+  visual: The applied log line and the target key now on the record.
+  narration: 'When it applies the value, Ramen logs that it set the record node affinity from the accessible topology,
+    and names the class it read. The record now carries the target key, and the target workers match it.'
+  evidence:
+  - RamenDR/ramen vrg_volrep.go set node affinity log
+  - live class parameter on spoke-1
+  pause_after: 1.6
+- id: '4.7'
+  chapter: The fix
+  panel: why-class
+  visual: Why the class is the right source of the value.
+  narration: The class is the right source because it is local. Each site's class names that site's array, so the
+    parameter describes the site reading it. There is no central mapping to update, and no target list to maintain.
+  evidence:
+  - live classes on both spokes
+  - RamenDR/ramen PR 2936 review
+  pause_after: 1.7
+- id: '4.8'
+  chapter: The fix
+  visual: The guest now scheduling on the target.
+  narration: With the target key in place, the rule matches the target's workers. The pod schedules, the guest starts,
+    and the volume is usable. The data did not change. Only the address did.
+  evidence:
+  - DFBUGS-12673 expected behavior
+  pause_after: 1.8
+- id: '5.1'
+  chapter: The edges
+  panel: missing-param
+  visual: Side panel with a matching class that has no parameter.
+  narration: 'The quiet case is the one to watch. If a matching class has no parameter, Ramen returns without a log and
+    without an error. The record keeps the source rule. A move still produces an unschedulable guest, and nothing in the
+    logs points at the class.'
+  evidence:
+  - RamenDR/ramen vrg_volrep.go empty parameter early return
+  - RamenDR/ramen unit test VRC without topology
+  pause_after: 2.0
+- id: '5.2'
+  chapter: The edges
+  panel: no-class
+  visual: The logged skip when no class matches at all.
+  narration: 'No matching class is louder, but it still does not stop the restore. Ramen logs that it could not find a
+    matching replication class for the record, and skips the topology. The record is created with the source rule.'
+  evidence:
+  - RamenDR/ramen vrg_volrep.go Could not find matching VRC or VGRC
+  pause_after: 1.7
+- id: '5.3'
+  chapter: The edges
+  panel: malformed
+  visual: A malformed value and the failed restore it causes.
+  narration: A malformed value is the opposite. The restore fails, the volume replication group reports a cluster data
+    error, and the application does not come up. That is deliberate. A loud failure is better than an unschedulable
+    volume nobody can explain.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go malformed topology error
+  - RamenDR/ramen unit tests invalid topology
+  pause_after: 1.8
+- id: '5.4'
+  chapter: The edges
+  panel: vrc-vgrc
+  visual: Volume replication class first, volume group replication class as fallback.
+  narration: The lookup tries the volume replication class first, then the volume group replication class. A volume
+    replication class that matches but has no parameter takes precedence, and the group class is never consulted. Put the
+    parameter on the class this build actually selects.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go accessibleTopologyForStorageClass
+  - RamenDR/ramen unit test matching VRC preferred
+  pause_after: 1.9
+- id: '5.5'
+  chapter: The edges
+  panel: existing
+  visual: An existing record on the target, adopted and left alone.
+  narration: An existing record on the target is not rewritten. The restored copy is created, finds the object already
+    there, and is discarded. The fix applies to new restores. Remove and recreate is the only way to change a rule that
+    already exists, and that is a separate decision.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go handleExistingObject
+  pause_after: 1.8
+- id: '5.6'
+  chapter: The edges
+  panel: multiple
+  visual: Several matching classes with no default annotation.
+  narration: Several matching classes are a problem too. Ramen filters them by the default class annotation. If none is
+    marked default, the restore fails rather than guessing. An ambiguous class set is a configuration error, not a coin
+    toss.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go filterDefaultVRC
+  pause_after: 1.7
+- id: '5.7'
+  chapter: The edges
+  panel: optin
+  visual: What the fix covers, and what stays unchanged.
+  narration: The fix is opt-in. It runs only for asynchronous replication, and only when the selected class carries the
+    parameter. Synchronous disaster recovery and file based replication are untouched. A class without the parameter sees
+    no change at all, which is the point of the previous beats.
+  evidence:
+  - RamenDR/ramen vrg_volrep.go Spec.Async guard
+  - RamenDR/ramen PR 2936 scope
+  pause_after: 1.8
+- id: '6.1'
+  chapter: What to remember
+  visual: The full chain, from claim to scheduler, on the world.
+  narration: Here is the chain. The claim asks for a disk. The record answers and carries a node rule. The rule decides
+    where the guest may run. The fix changes who writes the rule on a restore, and when.
+  evidence:
+  - DFBUGS-12673 description
+  pause_after: 1.6
+- id: '6.2'
+  chapter: What to remember
+  panel: rule
+  visual: The rule, stated plainly, with the ordering that makes it possible.
+  narration: The rule is simple. A restored record must describe the site it is created on, and it must be written before
+    it is created. A rule copied from the other site is not a rule about this one.
+  evidence:
+  - RamenDR/ramen PR 2936
+  pause_after: 1.7
+- id: '6.3'
+  chapter: What to remember
+  panel: check
+  visual: The two classes and the one parameter to check on each site.
+  narration: In an environment like this one, check the class that the live workload selects on the target site. It must
+    carry the prefixed parameter with that site's own array key. After a class change, only a new restore picks the value
+    up, so plan a fresh move to verify it.
+  evidence:
+  - live VolumeReplicationClass parameters, both spokes
+  pause_after: 1.8
+- id: '6.4'
+  chapter: What to remember
+  panel: open
+  visual: The merged PR, the two backports, and the unverified build question.
+  narration: The fix is merged upstream, with backports for the 5.0 and 4.22 lines. Both backports are still in testing.
+    The lab build predates them, and the video does not claim that build contains the change. The open question is which
+    release vehicle carries it.
+  evidence:
+  - RamenDR/ramen PR 2936
+  - red-hat-storage/ramen PR 971 and PR 972
+  - DFBUGS-12693 and DFBUGS-12694
+  pause_after: 2.0

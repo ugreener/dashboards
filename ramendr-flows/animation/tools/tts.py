@@ -428,6 +428,15 @@ SPOKEN = {
     "martjack": "mart jack",
     "nnevin": "Nevin",
     "sughosh": "Sue gosh",
+    "DFBUGS-12492": "D F bugs twelve four nine two",
+    "DFBUGS-12673": "D F bugs twelve six seven three",
+    "DFBUGS-12693": "D F bugs twelve six nine three",
+    "DFBUGS-12694": "D F bugs twelve six nine four",
+    "accessibleTopology": "accessible topology",
+    "ramendr.openshift.io/accessibleTopology": "ramen D R dot openshift dot I O slash accessible topology",
+    "nodeAffinity": "node affinity",
+    "csivol-d734be860c": "C S I volume D seven three four B E eight six zero C",
+    "csivol-628ecf5101": "C S I volume six two eight E C F five one zero one",
 }
 NO_SPLIT = {"OpenShift", "PowerStore", "GitOps", "KubeVirt", "NetApp"}
 ACRONYMS = {"DRPC", "VRG", "VRGs", "PVC", "PVCs", "PV", "PVs", "VMI", "VM", "VMs",

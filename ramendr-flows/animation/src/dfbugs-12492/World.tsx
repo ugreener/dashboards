@@ -27,39 +27,26 @@ export const NODES: Record<string, Node> = {
 };
 export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])) as Record<string, Box>;
 RECT.train = [110, 345, 2180, 135];
-RECT.state = [1275, 1095, 1095, 60];
 
 export const FOCUS: Record<string, string[]> = {
-  '2.1': ['drpc', 'row', 'pop', 'banner'],
-  '2.2': ['drpc', 'phase', 'row'],
-  '2.3': ['row', 'pop', 'banner'],
-  '2.4': ['pop', 'prog', 'drpc'],
-  '2.5': ['banner', 'phase', 'prog'],
   '2.6': ['row', 'pop', 'banner'],
-  '3.1': ['vmT', 'pvcT', 'cleanup'],
+  '3.1': ['vmT', 'pvcT', 'vrT'],
   '3.2': ['vmT', 'vmiT', 'vrT', 'pvcT'],
-  '3.4': ['vrT', 'vmiT', 'pvcT'],
-  '3.6': ['row', 'state'],
   '5.1': ['drpc', 'phase', 'prog'],
-  '5.3': ['row', 'pop'],
-  '5.4': ['pop', 'phase', 'prog'],
-  '5.5': ['banner', 'prog', 'drpc'],
-  '5.7': ['drpc'],
   '6.1': ['row', 'pop', 'banner'],
-  '6.2': ['row', 'pop', 'banner', 'drpc'],
-  '6.4': ['drpc'],
 };
 
 // [beat, fraction, key, value] — drives card status, presence and the flip sound.
 export const CH: [string, number, string, string][] = [
+  ['3.1', 0.1, 'vmT', 'Running'],
+  ['3.1', 0.1, 'vmiT', 'Running'],
+  ['3.1', 0.1, 'vrT', 'Primary · Replicating'],
   ['3.1', 0.2, 'prog', 'Cleaning Up'],
   ['3.1', 0.2, 'pop', '"Failover complete"'],
-  ['3.1', 0.2, 'state', 'the guest runs on the target'],
   ['3.1', 0.4, 'cleanup', 'in progress'],
   ['3.2', 0.2, 'prog', 'WaitForReadiness'],
   ['3.2', 0.3, 'vmiT', 'absent'],
   ['3.2', 0.4, 'vrT', 'Completed=False (FailedToResync)'],
-  ['3.2', 0.5, 'state', 'no guest anywhere on the target'],
   ['3.4', 0.2, 'pvcT', 'Bound to the promoted volume'],
   ['5.1', 0.3, 'row', 'FailingOver · in progress'],
   ['5.1', 0.3, 'pop', '"Failing over application to spoke-0"'],
@@ -105,7 +92,7 @@ const BASE: Record<string, string> = {
   phase: 'FailedOver',
   prog: 'WaitForReadiness',
   avail: 'False · reason FailingOver',
-  vmT: 'created by Argo CD',
+  vmT: 'not restored on the target',
   vmiT: 'absent',
   vrT: 'Completed=False (FailedToResync)',
   pvcT: 'Bound to the promoted volume',
@@ -171,8 +158,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       <div style={{marginTop: 12, fontFamily: mono, fontSize: 17, color: C.faint}}>the step train inside the popover · "3 of 4 steps completed"</div>
     </div>
 
-    <div style={{position: 'absolute', left: 1275, top: 1095, width: 1095, opacity: focus('state') * appearAll, fontFamily: sans, fontSize: 22, color: C.red, fontWeight: 600}}>{status('state')}</div>
-
     <svg width={2480} height={1520} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
       <defs>
         <marker id="tip12492" markerWidth={12} markerHeight={12} refX={9} refY={4} orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L11,4 z" fill="context-stroke" /></marker>
@@ -184,7 +169,6 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {on('phase', 'row') ? arrow('M360,808 C360,600 500,420 500,302', C.orange, true, 'phase drives the row', 640, 470, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
       {on('prog', 'pop') ? arrow('M905,808 C905,600 1000,420 1000,302', C.amber, true, 'progression drives the steps', 1340, 430, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
       {on('phase', 'banner') ? arrow('M360,808 C360,500 1500,420 1800,302', C.red, true, 'the phase change fires the toast', 1660, 520, prog(c.f, c.dur * 0.15, c.dur * 0.15 + 24)) : null}
-      {on('vmiT', 'state') ? arrow('M2090,782 L2090,1092', C.red, false, null, 0, 0) : null}
       {on('vrT', 'vmiT') ? arrow('M1815,782 C1815,740 1850,720 1880,782', C.red, false, null, 0, 0) : null}
     </svg>
   </div>;

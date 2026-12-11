@@ -165,6 +165,32 @@ const SoFar1: React.FC<{f: number; dur: number}> = ({f, dur}) => (
   </div>
 );
 
+const OneRecord: React.FC<{f: number; dur: number}> = ({f, dur}) => (
+  <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
+    <Head kicker="ONE RECORD, THREE SURFACES" title="The whole defect in one picture." color={C.blue} f={f} dur={dur} />
+    <div style={{position: 'absolute', left: 110, top: 330, width: 620, padding: '26px 30px', border: `2px solid ${C.orange}`, borderRadius: 18, background: `${C.orange}0e`, opacity: prog(f, dur * 0.06, dur * 0.06 + 24)}}>
+      <div style={{fontFamily: mono, fontSize: 16, color: C.orange}}>DRPlacementControl · openshift-dr-ops</div>
+      <div style={{fontFamily: mono, fontSize: 28, color: C.text, marginTop: 8}}>hammerdb-win-drpc</div>
+      <div style={{marginTop: 18, fontFamily: mono, fontSize: 18, color: C.dim, lineHeight: 1.7}}>phase: FailedOver<br />progression: WaitForReadiness</div>
+    </div>
+    {[
+      ['Protected applications row', 'FailedOver · green check', C.green],
+      ['DR status popover', 'Failover complete · 3 of 4', C.purple],
+      ['Success banner', 'now deployed on the target', C.amber],
+    ].map(([k, v, col], i) => <div key={k as string} style={{position: 'absolute', left: 1000, top: 320 + i * 190, width: 800, padding: '22px 26px', border: `2px solid ${col}`, borderRadius: 16, background: `${col}0e`, opacity: prog(f, dur * (0.24 + i * 0.12), dur * (0.24 + i * 0.12) + 24)}}>
+      <div style={{fontFamily: mono, fontSize: 15, color: col as string, letterSpacing: 1.1}}>{k.toUpperCase()}</div>
+      <div style={{fontSize: 26, color: C.text, marginTop: 8}}>{v}</div>
+    </div>)}
+    <div style={{position: 'absolute', left: 110, top: 640, width: 620, fontSize: 25, color: C.amber, lineHeight: 1.45, opacity: prog(f, dur * 0.5, dur * 0.5 + 24)}}>
+      One field, asked three times, answered once.
+    </div>
+    <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none'}}>
+      <defs><marker id="tip12492p" markerWidth={12} markerHeight={12} refX={9} refY={4} orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L11,4 z" fill="context-stroke" /></marker></defs>
+      {[0, 1, 2].map((i) => <path key={i} d={`M740,${400 + i * 20} C860,${400 + i * 20} 880,${400 + i * 190} 996,${400 + i * 190}`} fill="none" stroke={C.cyan} strokeWidth={4} strokeDasharray="12 10" markerEnd="url(#tip12492p)" opacity={prog(f, dur * (0.3 + i * 0.1), dur * (0.3 + i * 0.1) + 20)} />)}
+    </svg>
+  </div>
+);
+
 const TwoStates: React.FC<{f: number; dur: number}> = ({f, dur}) => (
   <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
     <Head kicker="TWO UNFINISHED STATES" title="Cleanup pending is not the same as nothing restored." color={C.red} f={f} dur={dur} />
@@ -236,13 +262,14 @@ const RecapB: React.FC<{f: number; dur: number}> = ({f, dur}) => (
   </div>
 );
 
-export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?: {kind: string; name: string; role: string}; def?: Def}> = ({id, f, dur, def}) => {
+export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?: {kind: string; name: string; role: string}; def?: Def}> = ({id, f, dur, card, def}) => {
   if (id === '1.1') return <TwoSites f={f} dur={dur} />;
-  if (id === '1.2') return <TheRecord f={f} dur={dur} />;
-  if (id === '1.3') return <TwoFields f={f} dur={dur} />;
-  if (id === '1.4') return <TheSteps f={f} dur={dur} />;
-  if (id === '1.5') return <TheSurfaces f={f} dur={dur} />;
-  if (id === '1.6') return <SoFar1 f={f} dur={dur} />;
+  if (id === '2.1') return <OneRecord f={f} dur={dur} />;
+  if (id === '1.3') return <TheRecord f={f} dur={dur} />;
+  if (id === '1.4') return <TwoFields f={f} dur={dur} />;
+  if (id === '1.5') return <TheSteps f={f} dur={dur} />;
+  if (id === '1.6') return <TheSurfaces f={f} dur={dur} />;
+  if (id === '1.7') return <SoFar1 f={f} dur={dur} />;
   if (id === '3.3') return <TwoStates f={f} dur={dur} />;
   if (id === '3.5') return <OctCase f={f} dur={dur} />;
   if (id === '6.3') return <RecapB f={f} dur={dur} />;
@@ -250,10 +277,198 @@ export const GlossaryScene: React.FC<{id: string; f: number; dur: number; card?:
   const p = prog(f, dur * 0.04, dur * 0.7);
   return <div style={{position: 'absolute', inset: 0, fontFamily: sans}}>
     <div style={{position: 'absolute', left: 110, top: 158, fontSize: 27, letterSpacing: 2, color: C.purple, fontWeight: 700}}>NEW TERM</div>
-    <div style={{position: 'absolute', left: 110, top: 203, fontSize: 44, fontWeight: 800, color: C.text}}>{def.what.split('.')[0]}.</div>
+    <div style={{position: 'absolute', left: 110, top: 203, fontSize: 44, fontWeight: 800, color: C.text, fontFamily: mono}}>{card?.kind ?? ''}</div>
     <GlossaryPanel d={def} p={p} x={110} y={320} w={1700} />
   </div>;
 };
 
-export const PANEL_DATA: Record<string, {title: string; color: string; lines: string[]}> = {};
-export const PANEL_BEATS = new Set<string>([...Object.keys(PANEL_DATA)]);
+
+type Panel = {title: string; kicker: string; color: string; lines: string[]; mono?: string[]};
+export const PANEL_DATA: Record<string, Panel> = {
+  '0.2': {
+    kicker: 'WHAT THE CONSOLE SAID · 29 SEPTEMBER', color: C.green, title: 'Three surfaces, one conclusion.',
+    mono: ['hammerdb-win-drpc failed over', 'Application "hammerdb-win-drpc" is now deployed on cluster spoke-1'],
+    lines: [
+      'Row: FailedOver, with the green completion icon.',
+      'Popover title: Failover complete.',
+      'Banner: the success toast, raised on the phase change.',
+    ],
+  },
+  '0.3': {
+    kicker: 'SOURCES AND SCOPE', color: C.blue, title: 'What this video is, and what it is not.',
+    lines: [
+      'The screenshots are historical captures attached to the defect.',
+      'The console code is the merged upstream fix, not the build running in this lab.',
+      'The data plane failure behind the October run is a separate ticket and is not traced here.',
+    ],
+  },
+  '2.2': {
+    kicker: 'GETDRSTATUS · BEFORE', color: C.cyan, title: 'The status came from the phase.',
+    mono: ['phase FailedOver, status FailedOver'],
+    lines: [
+      'The comment says the choice was deliberate: keep the step train visible.',
+      'The progression decided the body, never the status.',
+      'So a running operation was labelled with its terminal phase.',
+    ],
+  },
+  '2.3': {
+    kicker: 'GETSTATUSICON · BEFORE', color: C.green, title: 'The same status chose the icon.',
+    mono: ['FailedOver: GreenCheckCircleIcon', 'FailingOver: InProgressIcon'],
+    lines: [
+      'The icon is not decoration. On this page it is the fastest signal.',
+      'A wrong status therefore painted a promise, not just a word.',
+    ],
+  },
+  '2.4': {
+    kicker: 'GETDRSTATUSDETAILS + TRAIN', color: C.purple, title: 'The body already knew.',
+    lines: [
+      'The title came from the display status: Failover complete.',
+      'The body came from the raw progression: three of four, Cleaning Up.',
+      'The train needs a recorded action, which this DRPC had.',
+    ],
+  },
+  '2.5': {
+    kicker: 'USEDROPERATIONALERT · BEFORE', color: C.amber, title: 'The banner fired on the phase edge.',
+    mono: ['prevPhase === FailingOver && currentPhase === FailedOver'],
+    lines: [
+      'No progression check.',
+      'It fired seconds after the disks were promoted, before the restore.',
+      'The success text was already on screen while the work continued.',
+    ],
+  },
+  '3.4': {
+    kicker: '29 OCTOBER · TARGET SPOKE', color: C.red, title: 'Readiness never finished.',
+    mono: ['VolumeReplication: Completed=False (FailedToResync)', 'Degraded=True: volume failed to resync', 'Reprotect ... remote peer replication session is not in FAILED OVER state yet'],
+    lines: [
+      'The source array was powered off, so the peer session never reached the state the driver needed.',
+      'The restore waited on readiness, and no VirtualMachine was created.',
+    ],
+  },
+  '4.4': {
+    kicker: 'AVAILABLE CONDITION · 29 OCTOBER', color: C.amber, title: 'The condition agreed with the screen.',
+    mono: ['Available: True', 'reason: FailedOver', 'message: Completed', 'lastTransitionTime: 2026-10-19T08:10:16Z'],
+    lines: [
+      'Fourteen seconds after Initiate, while progression was still Cleaning Up.',
+      'A consumer that reads only this condition also believes the job finished.',
+      'Recorded in the ticket comment. Not re-observed for this video.',
+    ],
+  },
+  '4.5': {
+    kicker: 'ONE FIELD IS NOT A STATUS', color: C.cyan, title: 'The lesson is shared, the fix is separate.',
+    lines: [
+      'The console fix does not change this condition, and does not read it for completion.',
+      'The defect and its backports are console records.',
+      'Any consumer of a DRPC needs the field that records the end of the work.',
+    ],
+  },
+  '3.6': {
+    kicker: 'THE OPERATOR DECISION', color: C.red, title: 'A green check ends the investigation.',
+    lines: [
+      'The topology view paints the same display status green.',
+      'The one signal that would have kept someone looking is gone.',
+      'That is the cost of a false completion, and it is not a cosmetic problem.',
+    ],
+  },
+  '6.2': {
+    kicker: 'THE RULE', color: C.green, title: 'Derive completion from completion.',
+    lines: [
+      'A title and a step list must come from the same state.',
+      'If a phase change raises a completion message, ask what else is still running.',
+      'Here it was two of four steps, and sometimes a guest that did not exist.',
+    ],
+  },
+  '5.2': {
+    kicker: 'ISPROGRESSIONACTIVE', color: C.amber, title: 'Active means not finished.',
+    mono: ['!!progression && progression !== Completed'],
+    lines: [
+      'An empty progression also counts as done.',
+      'WaitOnUserToCleanUp is excluded, because no automatic step follows it.',
+      'That state keeps its own row, Action needed, with the red icon.',
+    ],
+  },
+  '5.3': {
+    kicker: 'THE ICON AFTER THE FIX', color: C.cyan, title: 'The icon follows the status.',
+    lines: [
+      'WaitForReadiness now shows in progress.',
+      'Cleaning Up shows in progress, with cleanup as the current step.',
+      'Neither looks finished, because neither is.',
+    ],
+  },
+  '5.4': {
+    kicker: 'THE TITLE AFTER THE FIX', color: C.purple, title: 'The title names the new home.',
+    mono: ['phase === FailedOver ? primaryCluster : targetCluster'],
+    lines: [
+      'After the flip, targetCluster is the old site.',
+      'primaryCluster is where the application now runs.',
+      'The sentence stays true through cleanup.',
+    ],
+  },
+  '5.5': {
+    kicker: 'THE BANNER AFTER THE FIX', color: C.green, title: 'The banner waits for the progression.',
+    mono: ['progressionDone = !progression || progression === Completed'],
+    lines: [
+      'It fires once, on the progression edge.',
+      'That can be the same watch as the phase change, or a later one.',
+      'An empty progression counts as done, so a later watch cannot raise it again.',
+    ],
+  },
+  '5.6': {
+    kicker: 'THE RESULTING STATE TABLE', color: C.green, title: 'A table an operator can trust.',
+    lines: [],
+  },
+  '5.7': {
+    kicker: 'SCOPE OF THE CHANGE', color: C.blue, title: 'Console logic only.',
+    lines: [
+      'Eight files, all in the console package: three source, three spec, two styles.',
+      'No Ramen code, no DRPC field, and no Available condition semantics changed.',
+      'A follow-up merge adjusted the dry-run test hold and one edge of the banner trigger.',
+    ],
+  },
+  '6.4': {
+    kicker: 'THE RECORD', color: C.amber, title: 'Fixed upstream, still landing downstream.',
+    lines: [
+      'DFBUGS-12492 carries the defect and the acceptance criteria.',
+      'The fix is merged in the console repository, with two backports.',
+      'The console build in the lab predates the merge, so this video does not certify it.',
+    ],
+  },
+};
+
+const TABLE: [string, string, string, string][] = [
+  ['FailingOver, any progression', 'FailingOver', 'in progress', 'none'],
+  ['FailedOver, WaitForReadiness', 'FailingOver', 'in progress', 'none'],
+  ['FailedOver, Cleaning Up', 'FailingOver', 'in progress', 'none'],
+  ['FailedOver, Completed, unhealthy', 'Critical', 'red', 'once'],
+  ['FailedOver, Completed, healthy', 'Healthy', 'green check', 'once'],
+  ['Relocated, Cleaning Up', 'Relocating', 'in progress', 'none'],
+  ['WaitOnUserToCleanUp', 'Action needed', 'red', 'none'],
+];
+
+export const FULL = new Set(['0.2', '0.3', '2.2', '2.3', '2.4', '2.5', '3.4', '3.6', '4.4', '4.5', '5.2', '5.3', '5.4', '5.5', '5.6', '5.7', '6.2', '6.4']);
+export const SIDE = new Set<string>([]);
+
+export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f, dur}) => {
+  const d = PANEL_DATA[id];
+  if (!d) return null;
+  const full = FULL.has(id);
+  const a = prog(f, 0, 24);
+  const left = full ? 110 : 920;
+  const top = full ? 250 : 215;
+  const width = full ? 1700 : 920;
+  return <div style={{position: 'absolute', left, top, width, padding: full ? '30px 34px' : '24px 28px', border: `2px solid ${d.color}`, borderRadius: 20, background: C.bg, opacity: a, fontFamily: sans, boxShadow: '0 20px 70px #000c'}}>
+    <div style={{fontFamily: mono, fontSize: full ? 16 : 14, letterSpacing: 1.3, color: d.color}}>{d.kicker}</div>
+    <div style={{fontSize: full ? 38 : 28, fontWeight: 700, color: C.text, marginTop: 10, marginBottom: full ? 24 : 16, lineHeight: 1.25}}>{d.title}</div>
+    {d.mono ? d.mono.map((l, i) => <div key={l} style={{fontFamily: mono, fontSize: full ? 19 : 16, color: d.color, lineHeight: 1.5, marginBottom: 12, overflowWrap: 'anywhere', opacity: prog(f, dur * (0.06 + i * 0.02), dur * (0.06 + i * 0.02) + 18)}}>{l}</div>) : null}
+    {d.lines.map((l, i) => <div key={l} style={{fontSize: full ? 27 : 23, color: i === d.lines.length - 1 && full ? C.amber : C.text, lineHeight: 1.42, marginTop: full ? 14 : 12, opacity: prog(f, dur * (0.2 + i * 0.1), dur * (0.2 + i * 0.1) + 20)}}>{l}</div>)}
+    {id === '5.6' ? <div style={{marginTop: 18}}>
+      <div style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 15, color: C.faint, letterSpacing: 1, paddingBottom: 8, borderBottom: `1px solid ${C.border}`}}>
+        <div style={{width: 640}}>DRPC STATE</div><div style={{width: 400}}>ROW</div><div style={{width: 300}}>ICON</div><div style={{flex: 1}}>BANNER</div>
+      </div>
+      {TABLE.map(([s0, s1, s2, s3], i) => <div key={s0} style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 17, lineHeight: 1.5, padding: '7px 0', borderBottom: `1px solid ${C.border}55`, opacity: prog(f, dur * (0.3 + i * 0.055), dur * (0.3 + i * 0.055) + 16)}}>
+        <div style={{width: 640, color: C.dim}}>{s0}</div><div style={{width: 400, color: C.text}}>{s1}</div><div style={{width: 300, color: s2 === 'green check' ? C.green : s2 === 'red' ? C.red : C.cyan}}>{s2}</div><div style={{flex: 1, color: s3 === 'none' ? C.faint : C.green}}>{s3}</div>
+      </div>)}
+    </div> : null}
+  </div>;
+};
+
+export const PANEL_BEATS = SIDE;

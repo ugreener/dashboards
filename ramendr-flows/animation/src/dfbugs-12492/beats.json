@@ -94,7 +94,20 @@
   }
  },
  "4.2": {
-  "chapter": "The evidence"
+  "chapter": "The evidence",
+  "screenshot": "bug-failover-popover-white-text-on-light-bg.png",
+  "focus": {
+   "x": 430,
+   "y": 362,
+   "w": 1200,
+   "h": 74
+  },
+  "caption": "The success banner, raised while the popover still counts 3 of 4 steps",
+  "shot": {
+   "w": 1200,
+   "x": 760,
+   "y": 180
+  }
  },
  "4.3": {
   "chapter": "The evidence",
