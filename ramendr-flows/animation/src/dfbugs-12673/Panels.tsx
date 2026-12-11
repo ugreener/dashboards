@@ -329,9 +329,9 @@ export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
   const full = FULL.has(id);
   const a = prog(f, 0, 24);
   const left = full ? 110 : 920;
-  const top = full ? 250 : 215;
+  const top = full ? '50%' : 215;
   const width = full ? 1700 : 920;
-  return <div style={{position: 'absolute', left, top, width, padding: full ? '30px 34px' : '24px 28px', border: `2px solid ${d.color}`, borderRadius: 20, background: C.bg, opacity: a, fontFamily: sans, boxShadow: '0 20px 70px #000c'}}>
+  return <div style={{position: 'absolute', left, top, width, transform: full ? 'translateY(-50%)' : undefined, padding: full ? '30px 34px' : '24px 28px', border: `2px solid ${d.color}`, borderRadius: 20, background: C.bg, opacity: a, fontFamily: sans, boxShadow: '0 20px 70px #000c'}}>
     <div style={{fontFamily: mono, fontSize: full ? 16 : 14, letterSpacing: 1.3, color: d.color}}>{d.kicker}</div>
     <div style={{fontSize: full ? 38 : 28, fontWeight: 700, color: C.text, marginTop: 10, marginBottom: full ? 24 : 16, lineHeight: 1.25}}>{d.title}</div>
     {d.mono ? d.mono.map((l, i) => <div key={l} style={{fontFamily: mono, fontSize: full ? 20 : 16, color: d.color, lineHeight: 1.5, marginBottom: 14, overflowWrap: 'anywhere', opacity: prog(f, dur * (0.06 + i * 0.02), dur * (0.06 + i * 0.02) + 18)}}>{l}</div>) : null}
