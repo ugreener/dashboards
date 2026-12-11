@@ -1,0 +1,362 @@
+# yamllint disable rule:line-length
+ticket: DFBUGS-12492
+run: conceptual explainer, no recorded run
+diagram: 'The DR console reported a failover complete while the DRPC progression was still active'
+beats:
+- id: '0.1'
+  chapter: A green check
+  visual: Title, then the three surfaces, then the record's true fields, then the outcome.
+  narration: On the twenty-ninth of October, four disaster recovery applications were failed over to the surviving site.
+    The target disks were promoted and the claims were bound. Then no virtual machine was created. The console showed
+    every row as FailedOver, with the green completion icon.
+  evidence:
+  - DFBUGS-12492 description
+  - bug-failover-blocked-vr-conditions.txt
+  pause_after: 2.0
+- id: '0.2'
+  chapter: A green check
+  visual: The three surfaces side by side, each with the words it showed.
+  narration: Three places said the same thing. The row status with its green check. The popover title, Failover complete.
+    And a green banner saying the application is now deployed on the other cluster.
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  - DFBUGS-12492 description
+  pause_after: 1.8
+- id: '0.3'
+  chapter: A green check
+  visual: Panel naming the source of each claim and the scope of the video.
+  narration: The screenshots come from recorded runs. The console code comes from the merged fix upstream. Where the video
+    infers a cause the record cannot prove, it says so on screen. The data plane failure behind the October run is a
+    different ticket, and this video is only about what the console said.
+  evidence:
+  - DFBUGS-12492 description
+  - red-hat-storage/odf-console PR 3416
+  pause_after: 1.5
+- id: '1.1'
+  chapter: The pieces
+  visual: Two site cards and the hub strip.
+  narration: Two managed clusters, called spokes, and a hub. The hub runs the controller, Ramen, and holds one record for
+    each protected application. The application runs on one spoke and is copied to the other.
+  evidence:
+  - DFBUGS-12492 description
+  - odf-console packages/mco/types
+  pause_after: 1.5
+- id: '1.2'
+  chapter: The pieces
+  visual: The record card and its glossary.
+  card:
+    kind: DRPlacementControl
+    name: hammerdb-win-drpc
+    role: the hub record that drives one application's protection and moves
+  def:
+    what: One hub object per protected application. It holds the policy, the preferred site, the requested action,
+      and the status of that action.
+    creator: Ramen, when the application is enrolled for disaster recovery.
+    reader: Ramen, which reconciles it, and the console, which renders every DR status from it.
+    where: The hub, in the Ramen operations namespace. For this workload, openshift-dr-ops.
+    analogy: A job card for one delivery. It says where the parcel should go and carries the dispatcher's notes.
+  narration: 'The record is a DRPlacementControl. This one is hammerdb-win-drpc, in openshift-dr-ops on the hub. Ramen
+    writes it and reconciles it. The console reads the same object to draw every status you see.'
+  evidence:
+  - bug-failover-blocked-vr-conditions.txt
+  pause_after: 1.4
+- id: '1.3'
+  chapter: The pieces
+  visual: The record split into spec, phase, progression and conditions.
+  narration: The record answers four different questions. What you asked for. Which stage the action reached. Which step
+    inside that stage is running. And separate condition verdicts about protection, the peer and availability.
+  evidence:
+  - DFBUGS-12492 description
+  - bug-failover-blocked-vr-conditions.txt
+  pause_after: 1.5
+- id: '1.4'
+  chapter: The pieces
+  visual: Phase and progression as two fields, with the values each takes.
+  narration: 'Two fields matter most. The phase moves through FailingOver to FailedOver, or Relocating to Relocated. The
+    progression moves through the steps of the action and ends at Completed. They do not move together.'
+  evidence:
+  - odf-console packages/mco/types Phase and Progression
+  pause_after: 1.6
+- id: '1.5'
+  chapter: The pieces
+  visual: The four steps, with the last two marked as after the flip.
+  narration: A failover has four steps. Preparing freezes the source and checks the target. Failover promotes the disks.
+    Restoring rebuilds the objects and starts the guest. Clean up removes the old copy. The phase flips to FailedOver
+    after step two.
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  - odf-console progression train view
+  pause_after: 1.8
+- id: '1.6'
+  chapter: The pieces
+  visual: The three console surfaces and the field each one reads.
+  narration: Three surfaces show the result. The row status and its icon, which you scan. The popover with a title and
+    the step train, which you open when a row looks wrong. And a success banner that appears when the phase changes.
+  evidence:
+  - DFBUGS-12492 description
+  - odf-console packages/mco/utils/dr-status.ts
+  - odf-console packages/mco/components/protected-applications/dr-operation-alert-helper.tsx
+  pause_after: 1.5
+- id: '1.7'
+  chapter: The pieces
+  visual: So far recap, three numbered facts.
+  narration: So far. The record has a stage and a step. The stage flips before the work ends. And all three console
+    surfaces read that one record. Keep those three facts, because the bug is the gap between them.
+  evidence:
+  - DFBUGS-12492 description
+  pause_after: 1.5
+- id: '2.1'
+  chapter: One field too early
+  visual: The record on the left, the three surfaces on the right, three arrows.
+  narration: Here is the whole defect in one picture. One record on the hub. Three surfaces on the console. Each surface
+    asks the record a question, and all three asked the same field.
+  evidence:
+  - odf-console packages/mco/utils/dr-status.ts
+  pause_after: 1.4
+- id: '2.2'
+  chapter: One field too early
+  visual: The status function, the phase check, and the row it produced.
+  narration: 'The function that chooses the row status checked the phase. If the phase was FailedOver, it returned the
+    FailedOver status. The progression was not part of that decision.'
+  evidence:
+  - odf-console packages/mco/utils/dr-status.ts getDRStatus before
+  pause_after: 1.6
+- id: '2.3'
+  chapter: One field too early
+  visual: The status to icon map, with the green check on FailedOver.
+  narration: 'A second function maps the status to an icon. The FailedOver status maps to the green check. So the row did
+    not just carry the wrong word. It carried the visual promise that the job was done.'
+  evidence:
+  - odf-console getStatusIcon before
+  pause_after: 1.5
+- id: '2.4'
+  chapter: One field too early
+  visual: The popover title from the status, the body from the progression, and the contradiction.
+  narration: 'The popover used the same status for its title. FailedOver became the words Failover complete. Its body
+    rendered the step train from the progression. That is why the title and the body contradicted each other on one
+    screen.'
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  - odf-console getDRStatusDetails before
+  pause_after: 1.8
+- id: '2.5'
+  chapter: One field too early
+  visual: The banner trigger, watching only for the phase transition.
+  narration: 'The banner watched for one transition, FailingOver to FailedOver, and raised the success message on it. The
+    progression was not consulted. The phase change happens seconds after the disks are promoted, long before the
+    restore.'
+  evidence:
+  - odf-console dr-operation-alert-helper.tsx useDROperationAlert before
+  - bug-failover-popover-white-text-on-light-bg.png
+  pause_after: 1.6
+- id: '2.6'
+  chapter: One field too early
+  visual: One field feeding three surfaces, all green.
+  narration: One early field, three surfaces, one conclusion. The console did not have three bugs. It had one rule,
+    applied three times. And that rule asked whether the handover had happened, not whether the job was finished.
+  evidence:
+  - DFBUGS-12492 description
+  pause_after: 1.8
+- id: '3.1'
+  chapter: Two unfinished states
+  visual: Cleaning Up, with the application on the target and the old site still present.
+  narration: 'Cleaning Up is the milder state. The application runs on the target and only the old site is left to remove.
+    It is still not finished, but the recovery has happened. The popover can say three of four steps.'
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  - DFBUGS-12492 description
+  pause_after: 1.6
+- id: '3.2'
+  chapter: Two unfinished states
+  visual: WaitForReadiness, with promoted claims and no guest.
+  narration: 'WaitForReadiness is the dangerous one. The target disks are promoted and the claims are bound, but the
+    replication is not ready and the objects are not restored. The guest may not exist at all.'
+  evidence:
+  - bug-failover-blocked-vr-conditions.txt
+  - DFBUGS-12492 description
+  pause_after: 1.7
+- id: '3.3'
+  chapter: Two unfinished states
+  visual: The two states side by side with their risk.
+  narration: The page showed the same green row for both. One means finish the cleanup. The other means keep recovering.
+    In a real site loss, that is the difference between a tidy ending and an application that is simply gone.
+  evidence:
+  - DFBUGS-12492 description
+  pause_after: 1.8
+- id: '3.4'
+  chapter: Two unfinished states
+  visual: The target VolumeReplication and the readiness gate.
+  narration: Readiness waits on the replication resource on the target. In the October run it reported failed to resync,
+    because the source array was powered off. The restore therefore never created the virtual machine. That failure is
+    tracked separately.
+  evidence:
+  - bug-failover-blocked-vr-conditions.txt
+  pause_after: 1.6
+- id: '3.5'
+  chapter: Two unfinished states
+  visual: The 29 October record, field by field.
+  narration: The record was honest. Phase FailedOver. Progression WaitForReadiness. Available false, reason FailingOver.
+    PeerReady false, not started. Protected true. Every field said the move was incomplete. Only the console said
+    complete.
+  evidence:
+  - bug-failover-blocked-vr-conditions.txt
+  - bug-failover-blocked-peer-array-down.png
+  pause_after: 1.8
+- id: '3.6'
+  chapter: Two unfinished states
+  visual: The operator's choice, and what the green check removes from it.
+  narration: An operator uses that row to decide what to do next. A green check ends the investigation. A green check on
+    a state with no guest removes the one signal that would have kept someone looking.
+  evidence:
+  - DFBUGS-12492 description
+  pause_after: 1.7
+- id: '4.1'
+  chapter: The evidence
+  screenshot: bug-failover-popover-white-text-on-light-bg.png
+  focus: {x: 944, y: 78, w: 316, h: 278}
+  shot: {w: 1200, x: 760, y: 180}
+  caption: '"Failover complete" and "3 of 4 steps completed", with Cleaning Up still running'
+  visual: The 29 September popover capture, zoomed to the title and the step train.
+  narration: This capture is from the twenty-ninth of September. The title says Failover complete, with a green check.
+    Three of four steps are done. The fourth, clean up, still shows a spinner, and the panel says the current progression
+    is Cleaning Up.
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  pause_after: 2.2
+- id: '4.2'
+  chapter: The evidence
+  visual: The banner below the popover, and the row it belongs to.
+  narration: In the same frame, the green banner says the application is now deployed on spoke-1, and the row underneath
+    says FailedOver. The details list is hard to read in this build, and that contrast problem is a separate defect. The
+    contradiction does not depend on it.
+  evidence:
+  - bug-failover-popover-white-text-on-light-bg.png
+  pause_after: 1.7
+- id: '4.3'
+  chapter: The evidence
+  screenshot: bug-failover-blocked-peer-array-down.png
+  focus: {x: 444, y: 468, w: 1174, h: 344}
+  caption: Four protected applications showing FailedOver on spoke-0 while none was restored
+  visual: The 29 October table capture, zoomed to the four status rows.
+  narration: This second capture is from the twenty-ninth of October. Four applications, all FailedOver, all on spoke-0,
+    each with the green check. The image proves the rows. The run record proves that no virtual machine existed behind
+    them.
+  evidence:
+  - bug-failover-blocked-peer-array-down.png
+  - bug-failover-blocked-vr-conditions.txt
+  pause_after: 2.2
+- id: '4.4'
+  chapter: The evidence
+  visual: The Available condition beside the progression, both from the same run.
+  narration: 'There is one more facet in that run. The Available condition said True, reason FailedOver, message
+    Completed, fourteen seconds after Initiate, while the progression stayed Cleaning Up. A consumer that reads only that
+    condition also believes the job finished.'
+  evidence:
+  - DFBUGS-12492 comment 2026-10-19
+  - bug-failover-blocked-vr-conditions.txt
+  unverified: true
+  pause_after: 1.8
+- id: '4.5'
+  chapter: The evidence
+  visual: Two readings of one record, both wrong for the same reason.
+  narration: That condition is a separate observation, on the Ramen side, and this video does not claim the console fix
+    changes it. The lesson is shared. A single field, read alone, can say finished while other fields say running.
+  evidence:
+  - DFBUGS-12492 comment 2026-10-19
+  pause_after: 1.6
+- id: '5.1'
+  chapter: The fix
+  visual: The new status rule, with the progression check first.
+  narration: 'The fix changes the question. When the phase is FailedOver or Relocated, the status function now asks
+    whether the progression is still active. If it is, the status stays FailingOver or Relocating.'
+  evidence:
+  - odf-console packages/mco/utils/dr-status.ts getDRStatus after
+  - red-hat-storage/odf-console PR 3416
+  pause_after: 1.8
+- id: '5.2'
+  chapter: The fix
+  visual: Active progression values, and the one exception.
+  narration: Active means anything other than Completed or an empty value. One value is excluded, WaitOnUserToCleanUp,
+    because there no automatic step follows. That state still asks the operator to act, and it keeps its own status.
+  evidence:
+  - odf-console packages/mco/utils/dr-status.ts getDRStatus after
+  - odf-console packages/mco/utils/dr-status.ts isProgressionActive
+  pause_after: 1.7
+- id: '5.3'
+  chapter: The fix
+  visual: The icon following the new status.
+  narration: The icon follows the status, so the green check disappears while the work runs. WaitForReadiness now shows
+    in progress. Cleaning Up shows in progress, with cleanup as the current step. Neither looks finished.
+  evidence:
+  - odf-console getStatusIcon after
+  - red-hat-storage/odf-console PR 3416
+  pause_after: 1.6
+- id: '5.4'
+  chapter: The fix
+  visual: The popover title, and the cluster it names in each phase.
+  narration: 'The title follows the same status, so it reads Failing over application to a cluster. The cluster name
+    needs care. Once the phase is FailedOver, the record has already swapped its roles, so the destination is the
+    preferred cluster field, not the target field.'
+  evidence:
+  - odf-console packages/mco/components/dr-status-popover/dr-status-popover.tsx after
+  pause_after: 1.7
+- id: '5.5'
+  chapter: The fix
+  visual: The banner gate, waiting for the progression to finish.
+  narration: 'The banner now waits for the progression. It fires when the progression becomes done, on the same watch as
+    the phase change or on a later one, and it fires once. An empty progression counts as done, so a later watch does not
+    raise it again.'
+  evidence:
+  - odf-console packages/mco/components/protected-applications/dr-operation-alert-helper.tsx after
+  pause_after: 1.8
+- id: '5.6'
+  chapter: The fix
+  visual: A table of state, row, icon, title and banner.
+  narration: The result is a table an operator can trust. WaitForReadiness shows in progress. Cleaning Up shows in
+    progress with cleanup running. Completed with unhealthy replication shows critical. Completed and healthy shows the
+    finished state.
+  evidence:
+  - red-hat-storage/odf-console PR 3416
+  - odf-console dr-status-popover.spec.tsx after
+  pause_after: 1.8
+- id: '5.7'
+  chapter: The fix
+  visual: What changed and what did not.
+  narration: This is a console change. It edits the status function, the popover title and the banner trigger. It does
+    not change Ramen, the DRPC fields, or the data plane. The console build under test is separate from this merge.
+  evidence:
+  - red-hat-storage/odf-console PR 3416 file list
+  pause_after: 1.5
+- id: '6.1'
+  chapter: What it means
+  visual: The three surfaces after the fix, with the states they now show.
+  narration: After the fix, the row, the title and the banner agree with the record. An application waiting for
+    readiness no longer looks recovered. An application that is only cleaning up no longer looks finished either.
+  evidence:
+  - red-hat-storage/odf-console PR 3416
+  pause_after: 1.6
+- id: '6.2'
+  chapter: What it means
+  visual: The general rule, stated plainly.
+  narration: The rule is general. A completion signal must be derived from the field that records completion. A screen
+    that shows a title and a step list must derive both from the same state, or they will contradict each other.
+  evidence:
+  - DFBUGS-12492 acceptance criteria
+  pause_after: 1.7
+- id: '6.3'
+  chapter: What it means
+  visual: Recap panel with the rule, the check and the cost.
+  narration: So the check is simple. When a phase change raises a completion message, ask what else is still running.
+    Here it was two of four steps, and sometimes the guest that had not been created yet.
+  evidence:
+  - DFBUGS-12492 description
+  pause_after: 1.8
+- id: '6.4'
+  chapter: What it means
+  visual: Ticket and backport references, and the limit of the video.
+  narration: The defect is DFBUGS-12492, with a fix merged upstream and two backports. The video teaches the upstream
+    contract. It does not certify the console build in the lab, which predates the merge.
+  evidence:
+  - DFBUGS-12492
+  - red-hat-storage/odf-console PR 3416
+  pause_after: 2.0
