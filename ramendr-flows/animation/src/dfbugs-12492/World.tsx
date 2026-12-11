@@ -29,14 +29,66 @@ export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k,
 RECT.train = [110, 345, 2180, 135];
 RECT.state = [1275, 1095, 1095, 60];
 
-export const FOCUS: Record<string, string[]> = {};
+export const FOCUS: Record<string, string[]> = {
+  '2.1': ['drpc', 'row', 'pop', 'banner'],
+  '2.2': ['drpc', 'phase', 'row'],
+  '2.3': ['row', 'pop', 'banner'],
+  '2.4': ['pop', 'prog', 'drpc'],
+  '2.5': ['banner', 'phase', 'prog'],
+  '2.6': ['row', 'pop', 'banner'],
+  '3.1': ['vmT', 'pvcT', 'cleanup'],
+  '3.2': ['vmT', 'vmiT', 'vrT', 'pvcT'],
+  '3.4': ['vrT', 'vmiT', 'pvcT'],
+  '3.6': ['row', 'state'],
+  '5.1': ['drpc', 'phase', 'prog'],
+  '5.3': ['row', 'pop'],
+  '5.4': ['pop', 'phase', 'prog'],
+  '5.5': ['banner', 'prog', 'drpc'],
+  '5.7': ['drpc'],
+  '6.1': ['row', 'pop', 'banner'],
+  '6.2': ['row', 'pop', 'banner', 'drpc'],
+  '6.4': ['drpc'],
+};
 
 // [beat, fraction, key, value] — drives card status, presence and the flip sound.
-export const CH: [string, number, string, string][] = [];
+export const CH: [string, number, string, string][] = [
+  ['3.1', 0.2, 'prog', 'Cleaning Up'],
+  ['3.1', 0.2, 'pop', '"Failover complete"'],
+  ['3.1', 0.2, 'state', 'the guest runs on the target'],
+  ['3.1', 0.4, 'cleanup', 'in progress'],
+  ['3.2', 0.2, 'prog', 'WaitForReadiness'],
+  ['3.2', 0.3, 'vmiT', 'absent'],
+  ['3.2', 0.4, 'vrT', 'Completed=False (FailedToResync)'],
+  ['3.2', 0.5, 'state', 'no guest anywhere on the target'],
+  ['3.4', 0.2, 'pvcT', 'Bound to the promoted volume'],
+  ['5.1', 0.3, 'row', 'FailingOver · in progress'],
+  ['5.1', 0.3, 'pop', '"Failing over application to spoke-0"'],
+  ['5.1', 0.3, 'banner', 'not raised yet'],
+  ['5.1', 0.5, 'prog', 'WaitForReadiness'],
+  ['5.3', 0.3, 'row', 'FailingOver · in progress'],
+  ['5.4', 0.3, 'pop', '"Failing over application to spoke-0"'],
+  ['5.5', 0.4, 'prog', 'Completed'],
+  ['5.5', 0.6, 'banner', '"... failed over ... now deployed"'],
+  ['6.1', 0.2, 'row', 'FailingOver · in progress'],
+  ['6.1', 0.2, 'pop', '"Failing over application to spoke-0"'],
+  ['6.1', 0.4, 'row', 'FailedOver · cleanup running'],
+  ['6.1', 0.6, 'row', 'FailedOver · complete'],
+  ['6.1', 0.6, 'pop', '"Failover complete" · 4 of 4'],
+  ['6.2', 0.2, 'row', 'FailedOver · complete'],
+  ['6.2', 0.2, 'pop', '"Failover complete" · 4 of 4'],
+];
 
 // Step train: four steps of a failover, one state each.
 export const TRAIN = ['Preparing', 'Failover', 'Restoring', 'Clean up'];
-export const TRAIN_STATE: Record<string, string> = {};
+export const TRAIN_STATE: Record<string, string> = {
+  '3.2|0': 'done', '3.2|1': 'done', '3.2|2': 'running', '3.2|3': 'pending',
+  '3.4|0': 'done', '3.4|1': 'done', '3.4|2': 'running', '3.4|3': 'pending',
+  '5.1|0': 'done', '5.1|1': 'done', '5.1|2': 'running', '5.1|3': 'pending',
+  '5.2|0': 'done', '5.2|1': 'done', '5.2|2': 'running', '5.2|3': 'pending',
+  '5.5|0': 'done', '5.5|1': 'done', '5.5|2': 'done', '5.5|3': 'done',
+  '6.1|0': 'done', '6.1|1': 'done', '6.1|2': 'done', '6.1|3': 'done',
+  '6.2|0': 'done', '6.2|1': 'done', '6.2|2': 'done', '6.2|3': 'done',
+};
 
 const BAND: Record<string, string> = {
   row: 'console', pop: 'console', banner: 'console', train: 'console',

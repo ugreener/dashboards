@@ -117,7 +117,8 @@ beats:
   chapter: One field too early
   visual: The status function, the phase check, and the row it produced.
   narration: 'The function that chooses the row status checked the phase. If the phase was FailedOver, it returned the
-    FailedOver status. The progression was not part of that decision.'
+    FailedOver status. The code comment says the choice was deliberate, to keep the step train visible. The progression
+    decided the body, never the status.'
   evidence:
   - odf-console packages/mco/utils/dr-status.ts getDRStatus before
   pause_after: 1.6
@@ -133,7 +134,7 @@ beats:
   chapter: One field too early
   visual: The popover title from the status, the body from the progression, and the contradiction.
   narration: 'The popover used the same status for its title. FailedOver became the words Failover complete. Its body
-    rendered the step train from the progression. That is why the title and the body contradicted each other on one
+    rendered the step train from the raw progression. The body was right, the title was wrong, and they shared one
     screen.'
   evidence:
   - bug-failover-popover-white-text-on-light-bg.png
@@ -205,8 +206,9 @@ beats:
 - id: '3.6'
   chapter: Two unfinished states
   visual: The operator's choice, and what the green check removes from it.
-  narration: An operator uses that row to decide what to do next. A green check ends the investigation. A green check on
-    a state with no guest removes the one signal that would have kept someone looking.
+  narration: An operator uses that row to decide what to do next. A green check ends the investigation. The topology view
+    paints the same status green, so the wrong answer spread to a second screen. It removed the one signal that would
+    have kept someone looking.
   evidence:
   - DFBUGS-12492 description
   pause_after: 1.7
@@ -254,7 +256,6 @@ beats:
   evidence:
   - DFBUGS-12492 comment 2026-10-19
   - bug-failover-blocked-vr-conditions.txt
-  unverified: true
   pause_after: 1.8
 - id: '4.5'
   chapter: The evidence
@@ -277,7 +278,8 @@ beats:
   chapter: The fix
   visual: Active progression values, and the one exception.
   narration: Active means anything other than Completed or an empty value. One value is excluded, WaitOnUserToCleanUp,
-    because there no automatic step follows. That state still asks the operator to act, and it keeps its own status.
+    because no automatic step follows. That state keeps its own row, Action needed with a red icon, and the operator is
+    asked to act.
   evidence:
   - odf-console packages/mco/utils/dr-status.ts getDRStatus after
   - odf-console packages/mco/utils/dr-status.ts isProgressionActive
@@ -304,7 +306,7 @@ beats:
   chapter: The fix
   visual: The banner gate, waiting for the progression to finish.
   narration: 'The banner now waits for the progression. It fires when the progression becomes done, on the same watch as
-    the phase change or on a later one, and it fires once. An empty progression counts as done, so a later watch does not
+    the phase change or on a later one, and it fires once. An empty progression counts as done, so a later watch cannot
     raise it again.'
   evidence:
   - odf-console packages/mco/components/protected-applications/dr-operation-alert-helper.tsx after
@@ -313,8 +315,8 @@ beats:
   chapter: The fix
   visual: A table of state, row, icon, title and banner.
   narration: The result is a table an operator can trust. WaitForReadiness shows in progress. Cleaning Up shows in
-    progress with cleanup running. Completed with unhealthy replication shows critical. Completed and healthy shows the
-    finished state.
+    progress with cleanup running. Completed with unhealthy replication shows critical. And the words Failover complete
+    now appear only when the progression is done and no sync has started yet.
   evidence:
   - red-hat-storage/odf-console PR 3416
   - odf-console dr-status-popover.spec.tsx after
@@ -323,7 +325,8 @@ beats:
   chapter: The fix
   visual: What changed and what did not.
   narration: This is a console change. It edits the status function, the popover title and the banner trigger. It does
-    not change Ramen, the DRPC fields, or the data plane. The console build under test is separate from this merge.
+    not change Ramen, the DRPC fields, or the data plane. A follow-up merge adjusted the wording of the dry-run test hold
+    and one edge of the banner trigger.
   evidence:
   - red-hat-storage/odf-console PR 3416 file list
   pause_after: 1.5

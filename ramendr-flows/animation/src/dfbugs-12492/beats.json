@@ -1,1 +1,149 @@
-[]
+{
+ "0.1": {
+  "chapter": "A green check"
+ },
+ "0.2": {
+  "chapter": "A green check"
+ },
+ "0.3": {
+  "chapter": "A green check"
+ },
+ "1.1": {
+  "chapter": "The pieces"
+ },
+ "1.2": {
+  "chapter": "The pieces",
+  "card": {
+   "kind": "DRPlacementControl",
+   "name": "hammerdb-win-drpc",
+   "role": "the hub record that drives one application's protection and moves"
+  },
+  "def": {
+   "what": "One hub object per protected application. It holds the policy, the preferred site, the requested action, and the status of that action.",
+   "creator": "Ramen, when the application is enrolled for disaster recovery.",
+   "reader": "Ramen, which reconciles it, and the console, which renders every DR status from it.",
+   "where": "The hub, in the Ramen operations namespace. For this workload, openshift-dr-ops.",
+   "analogy": "A job card for one delivery. It says where the parcel should go and carries the dispatcher's notes."
+  }
+ },
+ "1.3": {
+  "chapter": "The pieces"
+ },
+ "1.4": {
+  "chapter": "The pieces"
+ },
+ "1.5": {
+  "chapter": "The pieces"
+ },
+ "1.6": {
+  "chapter": "The pieces"
+ },
+ "1.7": {
+  "chapter": "The pieces"
+ },
+ "2.1": {
+  "chapter": "One field too early"
+ },
+ "2.2": {
+  "chapter": "One field too early"
+ },
+ "2.3": {
+  "chapter": "One field too early"
+ },
+ "2.4": {
+  "chapter": "One field too early"
+ },
+ "2.5": {
+  "chapter": "One field too early"
+ },
+ "2.6": {
+  "chapter": "One field too early"
+ },
+ "3.1": {
+  "chapter": "Two unfinished states"
+ },
+ "3.2": {
+  "chapter": "Two unfinished states"
+ },
+ "3.3": {
+  "chapter": "Two unfinished states"
+ },
+ "3.4": {
+  "chapter": "Two unfinished states"
+ },
+ "3.5": {
+  "chapter": "Two unfinished states"
+ },
+ "3.6": {
+  "chapter": "Two unfinished states"
+ },
+ "4.1": {
+  "chapter": "The evidence",
+  "screenshot": "bug-failover-popover-white-text-on-light-bg.png",
+  "focus": {
+   "x": 944,
+   "y": 78,
+   "w": 316,
+   "h": 278
+  },
+  "caption": "\"Failover complete\" and \"3 of 4 steps completed\", with Cleaning Up still running",
+  "shot": {
+   "w": 1200,
+   "x": 760,
+   "y": 180
+  }
+ },
+ "4.2": {
+  "chapter": "The evidence"
+ },
+ "4.3": {
+  "chapter": "The evidence",
+  "screenshot": "bug-failover-blocked-peer-array-down.png",
+  "focus": {
+   "x": 444,
+   "y": 468,
+   "w": 1174,
+   "h": 344
+  },
+  "caption": "Four protected applications showing FailedOver on spoke-0 while none was restored"
+ },
+ "4.4": {
+  "chapter": "The evidence"
+ },
+ "4.5": {
+  "chapter": "The evidence"
+ },
+ "5.1": {
+  "chapter": "The fix"
+ },
+ "5.2": {
+  "chapter": "The fix"
+ },
+ "5.3": {
+  "chapter": "The fix"
+ },
+ "5.4": {
+  "chapter": "The fix"
+ },
+ "5.5": {
+  "chapter": "The fix"
+ },
+ "5.6": {
+  "chapter": "The fix"
+ },
+ "5.7": {
+  "chapter": "The fix"
+ },
+ "6.1": {
+  "chapter": "What it means"
+ },
+ "6.2": {
+  "chapter": "What it means"
+ },
+ "6.3": {
+  "chapter": "What it means"
+ },
+ "6.4": {
+  "chapter": "What it means"
+ }
+}
