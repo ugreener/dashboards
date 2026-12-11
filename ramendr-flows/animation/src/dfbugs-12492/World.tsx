@@ -127,6 +127,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const bandHide = (b: string) => (oneBand ? !bandOn(b) : panel || !bandOn(b));
   const appearAll = c.id === '0.1' ? 0 : prog(c.f, -16, 34) * (phase(c.id) === 1 ? 0 : 1);
   const node = (key: string) => {
+    if (c.id === '5.1' && key === 'avail') return null;
     const n = NODES[key];
     return <Card key={key} x={n.box[0]} y={n.box[1]} w={n.box[2]} kind={n.kind} name={n.name} role={n.role}
       lines={n.lines(status(key))} appear={appearAll} focus={focus(key)} hl={keys.includes(key) ? 0.26 : 0} exit={panel && !bandOn(BAND[key]) ? 1 : 0}

@@ -144,3 +144,10 @@ Total: 3 attachments, all dispositioned, none skipped.
 ## Archive coverage
 
 None. The ticket has no archives; the text attachment was read directly.
+
+## Video metadata
+
+- Composition: `dfbugs-12492`
+- Beats: 38, 7 chapters
+- Narration: 1445 words
+- Mode: conceptual explainer, no recorded run

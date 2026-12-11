@@ -215,7 +215,7 @@ beats:
   chapter: The evidence
   screenshot: bug-failover-popover-white-text-on-light-bg.png
   focus: {x: 944, y: 78, w: 316, h: 278}
-  shot: {w: 1200, x: 760, y: 180}
+  shot: {w: 1200, x: 360, y: 180}
   caption: '"Failover complete" and "3 of 4 steps completed", with Cleaning Up still running'
   visual: The 29 September popover capture, zoomed to the title and the step train.
   narration: This capture is from the twenty-ninth of September. The title says Failover complete, with a green check.
@@ -228,7 +228,7 @@ beats:
   chapter: The evidence
   screenshot: bug-failover-popover-white-text-on-light-bg.png
   focus: {x: 430, y: 362, w: 1200, h: 74}
-  shot: {w: 1200, x: 760, y: 180}
+  shot: {w: 1200, x: 360, y: 180}
   caption: 'The success banner, raised while the popover still counts 3 of 4 steps'
   visual: The same capture, zoomed to the success banner under the popover.
   narration: In the same frame, the green banner says the application is now deployed on spoke-1, and the row underneath

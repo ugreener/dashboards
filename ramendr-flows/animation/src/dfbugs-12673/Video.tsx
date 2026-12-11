@@ -134,7 +134,7 @@ export const Dfbugs12673: React.FC<{chapters: number[]}> = ({chapters}) => {
   const showWorld = ch >= 2 && !full;
   const cast = isGlossary(ch);
   return <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%,#0b1320,${C.bg} 70%)`, overflow: 'hidden'}}>
-    {showWorld ? <div style={{position: 'absolute', inset: 0, clipPath: 'inset(210px 0 185px 0)'}}><div style={{position: 'absolute', transformOrigin: '0 0', transform: `translate(${cam.sx - cam.x * cam.z}px,${cam.sy - cam.y * cam.z}px) scale(${cam.z})`}}><World c={{id: b.id, f, dur: b.audio, zoom: cam.z}} panel={sidePanel(b.id)} /></div></div> : null}
+    {showWorld ? <div style={{position: 'absolute', inset: 0, clipPath: 'inset(210px 0 185px 0)'}}><div style={{position: 'absolute', transformOrigin: '0 0', transform: `translate(${cam.sx - cam.x * cam.z}px,${cam.sy - cam.y * cam.z}px) scale(${cam.z})`}}><World c={{id: b.id, f, dur: b.audio, zoom: cam.z}} panel={sidePanel(b.id)} hideTitles={b.id === '2.2' || b.id === '2.3' ? ['hub'] : undefined} /></div></div> : null}
     {showWorld ? <div style={{position: 'absolute', left: 0, right: 0, bottom: 185, height: 105, background: `linear-gradient(to bottom, transparent, ${C.bg})`, pointerEvents: 'none'}} /> : null}
     {seg.type === 'beat' && b.id === '0.1' ? <ColdOpen f={f} dur={b.audio} /> : null}
     {seg.type === 'beat' && cast ? <GlossaryScene id={b.id} f={f} dur={b.audio} card={m.card} def={m.def} /> : null}

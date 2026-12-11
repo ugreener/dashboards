@@ -110,7 +110,7 @@ const reached = (id: string, other: string) => {
   return a > c || (a === c && b >= d);
 };
 
-export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
+export const World: React.FC<{c: Ctx; panel?: boolean; hideTitles?: string[]}> = ({c, panel, hideTitles = []}) => {
   const keys = FOCUS[c.id] ?? [];
   const status = (key: string) => {
     let v = BASE[key] ?? '';
@@ -125,7 +125,7 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
   const bandOn = (b: string) => keys.length === 0 || active.has(b);
   const oneBand = active.size === 1;
   const bandOpacity = (b: string) => (bandOn(b) ? 1 : oneBand ? 0 : 0.16);
-  const bandHide = (b: string) => (oneBand ? !bandOn(b) : panel || !bandOn(b));
+  const bandHide = (b: string) => hideTitles.includes(b) || (oneBand ? !bandOn(b) : panel || !bandOn(b));
   const intro = phase(c.id) === 1 ? 0 : 1;
   const appearAll = c.id === '0.1' ? 0 : prog(c.f, -16, 34) * intro;
   const node = (key: string) => {
@@ -151,18 +151,18 @@ export const World: React.FC<{c: Ctx; panel?: boolean}> = ({c, panel}) => {
       {on('drpc', 'vrg1') ? arrow('M810,292 C1400,350 2320,350 2320,468', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
       {on('s3', 'vrg1') ? arrow('M1570,305 C1900,350 2280,352 2280,468', C.purple, true, 'restores the records', 1900, 352, prog(c.f, c.dur * 0.08, c.dur * 0.08 + 24)) : null}
 
-      {on('vrg0', 'vm0') ? arrow('M370,590 L370,638', C.green, false, null, 0, 0) : null}
-      {on('vrg0', 'pvc0') ? arrow('M935,590 L935,638', C.blue, false, null, 0, 0) : null}
+      {on('vrg0', 'vm0') ? arrow('M370,608 L370,636', C.green, false, null, 0, 0) : null}
+      {on('vrg0', 'pvc0') ? arrow('M935,608 L935,636', C.blue, false, null, 0, 0) : null}
       {on('vm0', 'pvc0') ? arrow('M630,720 L668,720', C.dim, true, null, 0, 0) : null}
       {on('pvc0', 'pv0') ? arrow('M935,800 L935,828', C.purple, false, null, 0, 0) : null}
 
-      {on('vrg1', 'vm1') ? arrow('M1445,590 L1445,638', C.green, false, null, 0, 0) : null}
-      {on('vrg1', 'pvc1') ? arrow('M2185,590 L2185,638', C.blue, false, null, 0, 0) : null}
+      {on('vrg1', 'vm1') ? arrow('M1445,608 L1445,636', C.green, false, null, 0, 0) : null}
+      {on('vrg1', 'pvc1') ? arrow('M2185,608 L2185,636', C.blue, false, null, 0, 0) : null}
       {on('vm1', 'vmi1') ? arrow('M1615,720 L1633,720', C.dim, true, null, 0, 0) : null}
       {on('pvc1', 'pv1') ? arrow('M2185,800 L2185,828', C.purple, false, null, 0, 0) : null}
 
-      {on('class1', 'vrg1') ? arrow('M2350,1018 C2400,900 2400,700 2352,594', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
-      {on('vrg1', 'pv1') ? arrow('M1278,600 C1245,700 1245,790 1290,828', C.green, false, null, 0, 0, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
+      {on('class1', 'vrg1') ? arrow('M1300,1018 C1248,950 1248,700 1278,600', C.cyan, true, null, 0, 0, prog(c.f, c.dur * 0.05, c.dur * 0.05 + 24)) : null}
+      {on('vrg1', 'pv1') ? arrow('M2350,600 C2395,700 2395,790 2350,828', C.green, false, null, 0, 0, prog(c.f, c.dur * 0.1, c.dur * 0.1 + 24)) : null}
     </svg>
   </div>;
 };

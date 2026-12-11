@@ -464,7 +464,7 @@ export const BeatPanel: React.FC<{id: string; f: number; dur: number}> = ({id, f
       <div style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 15, color: C.faint, letterSpacing: 1, paddingBottom: 8, borderBottom: `1px solid ${C.border}`}}>
         <div style={{width: 640}}>DRPC STATE</div><div style={{width: 400}}>ROW</div><div style={{width: 300}}>ICON</div><div style={{flex: 1}}>BANNER</div>
       </div>
-      {TABLE.map(([s0, s1, s2, s3], i) => <div key={s0} style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 17, lineHeight: 1.5, padding: '7px 0', borderBottom: `1px solid ${C.border}55`, opacity: prog(f, dur * (0.3 + i * 0.055), dur * (0.3 + i * 0.055) + 16)}}>
+      {TABLE.map(([s0, s1, s2, s3], i) => <div key={s0} style={{display: 'flex', gap: 16, fontFamily: mono, fontSize: 17, lineHeight: 1.5, padding: '7px 0', borderBottom: `1px solid ${C.border}55`, opacity: prog(f, dur * (0.08 + i * 0.05), dur * (0.08 + i * 0.05) + 16)}}>
         <div style={{width: 640, color: C.dim}}>{s0}</div><div style={{width: 400, color: C.text}}>{s1}</div><div style={{width: 300, color: s2 === 'green check' ? C.green : s2 === 'red' ? C.red : C.cyan}}>{s2}</div><div style={{flex: 1, color: s3 === 'none' ? C.faint : C.green}}>{s3}</div>
       </div>)}
     </div> : null}

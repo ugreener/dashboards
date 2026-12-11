@@ -137,3 +137,10 @@ backport also adds the StorageClass lookup inside `cleanupPVForRestore`, so a re
 - The author's reason for placing the constant in `drcluster_controller.go`; the PR body and review do not say.
 - Which 5.0 build actually ships the fix, given the title and fix-version mismatch.
 - No e2e or CI coverage exists for this behaviour; only unit tests, and no PowerStore reference in the tree.
+
+## Video metadata
+
+- Composition: `dfbugs-12673`
+- Beats: 42, 7 chapters
+- Narration: 1645 words
+- Mode: conceptual explainer, no recorded run
