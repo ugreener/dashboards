@@ -110,7 +110,7 @@ export const Dfbugs12492: React.FC<{chapters: number[]}> = ({chapters}) => {
   const cam = {x: lerp(old.x, target.x, p), y: lerp(old.y, target.y, p), z: lerp(old.z, target.z, p), sx: lerp(old.sx, target.sx, p), sy: lerp(old.sy, target.sy, p)};
   const ch = b.chapter.n;
   const m = META[b.id] ?? {};
-  const shot = m.shot ?? {w: 1200, x: 760, y: 180};
+  const shot = m.shot ?? {w: 1200, x: 360, y: 180};
 
   const cues: {at: number; name: string; v: number}[] = [];
   const seen = new Set<string>();
