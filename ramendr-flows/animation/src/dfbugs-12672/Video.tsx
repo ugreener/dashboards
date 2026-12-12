@@ -162,8 +162,8 @@ export const Dfbugs12672: React.FC<{chapters: number[]}> = ({chapters}) => {
     {seg.type === 'beat' && (FULL.has(b.id) || PANEL_BEATS.has(b.id)) ? <BeatPanel id={b.id} f={f} dur={b.audio} /> : null}
     {seg.type === 'beat' && m.screenshot ? <Screenshot src={`evidence/dfbugs-12672/${m.screenshot}`} date="2026-12-10" caption={m.caption ?? ''} focus={m.focus} a={Math.min(prog(f, 0, 22), 1 - prog(f, b.audio * 0.97, b.audio * 0.97 + 18))} z={progIO(f, b.audio * 0.2, b.audio * 0.65)} y={shot.y} x={shot.x} w={shot.w} iw={m.iw ?? 1920} ih={m.ih ?? 1080} pad={m.pad} halo={m.halo} sourceLabel="hub console · recorded 10 Dec 2026" /> : null}
     {seg.type === 'beat' ? <Hud chapter={b.chapter.title} clock={ch >= 4 ? CLOCK_LABELS[b.id] ?? CLOCK[b.id] ?? null : null} ticket="DFBUGS-12672" /> : null}
-    {seg.type === 'beat' && ch >= 4 ? <PhaseTracker current={leg ?? 0} phases={PHASES_RUN} /> : null}
-    {seg.type === 'beat' && ch >= 4 ? <TimelineBar now={CLOCK[b.id] ?? null} events={EVENTS} /> : null}
+    {seg.type === 'beat' && ch === 4 ? <PhaseTracker current={leg ?? 0} phases={PHASES_RUN} /> : null}
+    {seg.type === 'beat' && ch === 4 ? <TimelineBar now={CLOCK[b.id] ?? null} events={EVENTS} /> : null}
     {seg.type === 'chapter' ? <ChapterCard n={seg.chapter.n} title={seg.chapter.title} sub={seg.chapter.sub} p={prog(frame - seg.from, 0, 30)} out={prog(frame - seg.from, seg.dur - 30, seg.dur)} /> : null}
     {beats.map((beat) => <Sequence key={beat.id} from={beat.from + PAD_BEFORE} durationInFrames={beat.audio + 10}><Audio src={staticFile(`audio/dfbugs-12672/${beat.id}.wav`)} volume={0.72} /></Sequence>)}
     {cues.map((cue, k) => <Sequence key={k} from={cue.at} durationInFrames={sec(1.6)}><Audio src={staticFile(`sfx/${cue.name}.wav`)} volume={cue.v} /></Sequence>)}
