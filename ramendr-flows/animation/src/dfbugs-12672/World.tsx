@@ -103,7 +103,7 @@ const BAND: Record<string, string> = {
 };
 
 const BASE: Record<string, string> = {
-  drpc: 'Relocated · Completed',
+  drpc: 'Protected · PeerReady',
   policy: 'Validated · 15m async',
   appset: 'Synced · Healthy',
   vrg0: 'Primary',

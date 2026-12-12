@@ -450,6 +450,8 @@ SPOKEN = {
     "claimRef.uid": "claim ref U I D",
     "APIVersion": "A P I version",
     "ResourceVersion": "resource version",
+    "dell-drpolicy-430-15m": "dell D R policy four thirty fifteen M",
+    "4,206,577": "four million two hundred six thousand five hundred seventy-seven",
 }
 NO_SPLIT = {"OpenShift", "PowerStore", "GitOps", "KubeVirt", "NetApp"}
 ACRONYMS = {"DRPC", "VRG", "VRGs", "PVC", "PVCs", "PV", "PVs", "VMI", "VM", "VMs",

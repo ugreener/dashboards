@@ -82,8 +82,9 @@ beats:
 - id: '1.4'
   chapter: The pieces
   visual: The five volume states, with Released highlighted.
-  narration: A record moves through states. Released means the claim was deleted but the record was kept. That happens
-    when the reclaim policy is Retain. The record still names the claim that used to own it.
+  narration: A record moves through states. Released means the claim was deleted and the volume was not reclaimed yet.
+    That can happen with Retain, or when a Delete cannot complete. The record still names the claim that used to own
+    it.
   evidence:
   - Kubernetes PersistentVolume phases
   - pv-state.txt precondition
@@ -119,8 +120,8 @@ beats:
   panel: why-released
   visual: Side panel explaining why the record survived.
   narration: The record survives for a reason. The source cleanup deletes the claim and asks the driver to remove the
-    disk. A disk that is still a replication destination cannot be removed, so the record stays, in Released state,
-    with its link intact.
+    disk. A disk that is still a replication destination cannot be removed, so the volume is not reclaimed and the
+    record stays, in Released state, with its link intact. In this run, the policy is Retain.
   evidence:
   - DFBUGS-12672 description
   - run-record.md
@@ -137,7 +138,7 @@ beats:
   chapter: The refusal
   visual: The old decision order, branch by branch.
   narration: 'The old decision had four branches. A bound record is validated against the claim. A sync record is
-    updated. A non-bound async record is accepted only if it carries the restore mark. Anything else is rejected.'
+    updated. A non-bound record is accepted only if it carries the restore mark. Anything else is rejected.'
   evidence:
   - internal/controller/vrg_volrep.go validateExistingPV before
   pause_after: 1.8
@@ -178,8 +179,9 @@ beats:
 - id: '3.2'
   chapter: The adoption
   visual: The two conditions adoption checks.
-  narration: Adoption is conditional. The record found by name must have a claim link that names the same namespace
-    and the same claim as the backup. If either differs, the restore fails instead of adopting the wrong disk.
+  narration: Adoption is conditional. When both links are present, the record found by name must have a claim link
+    that names the same namespace and claim as the backup. It does not re-check the volume handle, the storage class
+    or the capacity.
   evidence:
   - internal/controller/vrg_volrep.go adoptReleasedExistingPV
   pause_after: 1.8
@@ -222,7 +224,7 @@ beats:
   visual: The build, the application and the two disks.
   narration: The run used the managed application dell-vm-workload, its DRPC dell-vm-placement-drpc, and the VM
     hammerdb-rhel9 with two grouped disks. The cluster operator image was built on the ninth of December from source
-    reference 8e8261f5, which contains the adoption change.
+    reference 8e8261f5, which contains the change through the 4.22 backport.
   evidence:
   - DFBUGS-12672 comment build under test
   - run-record.md
