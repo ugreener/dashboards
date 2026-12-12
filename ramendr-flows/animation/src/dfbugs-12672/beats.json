@@ -101,7 +101,7 @@
    "w": 1190,
    "h": 132
   },
-  "caption": "Before any move, dell-vm-workload is Healthy on spoke-1 under dell-drpolicy-430-15m"
+  "caption": "Before the first move, dell-vm-workload is Healthy on spoke-1"
  },
  "4.3": {
   "chapter": "The recorded run",
@@ -118,10 +118,10 @@
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-03-before-drpolicy-row.png",
   "focus": {
-   "x": 310,
-   "y": 350,
-   "w": 1180,
-   "h": 188
+   "x": 600,
+   "y": 340,
+   "w": 1260,
+   "h": 200
   },
   "caption": "Three validated policies, and only dell-drpolicy-430-15m carries applications"
  },
@@ -145,7 +145,7 @@
    "w": 1200,
    "h": 62
   },
-  "caption": "Mid-relocate, the row shows Relocating while the cluster column already reads spoke-0",
+  "caption": "Mid-relocate, with Relocating in the row and spoke-0 in the cluster column",
   "pad": 0,
   "halo": 8
  },
@@ -205,7 +205,7 @@
    "w": 1010,
    "h": 100
   },
-  "caption": "Leg C completed, a capture visually identical to leg A, dated by the run log"
+  "caption": "Leg C completed, visually identical to leg A, dated by the run log"
  },
  "5.1": {
   "chapter": "What it proves"

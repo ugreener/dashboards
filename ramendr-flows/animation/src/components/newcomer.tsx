@@ -82,7 +82,7 @@ export const Screenshot: React.FC<{src: string; focus?: Rect; caption: string; a
           ) : null}
         </div>
       </div>
-      <div style={{padding: '12px 18px', background: C.panel, borderTop: `1px solid ${C.border}`, fontFamily: sans, fontSize: 20, color: C.text, lineHeight: 1.35}}>
+      <div style={{padding: '12px 18px', minHeight: 92, boxSizing: 'border-box', background: C.panel, borderTop: `1px solid ${C.border}`, fontFamily: sans, fontSize: 20, color: C.text, lineHeight: 1.35}}>
         <span style={{color: C.amber, fontWeight: 700}}>{captionPrefix}</span>
         <span style={{color: C.faint}}> · {date} · </span>
         {caption}

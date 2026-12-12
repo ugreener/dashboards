@@ -133,3 +133,11 @@ Total: 11 attachments, all dispositioned.
 | manifest.txt | read to verify archive integrity, not shown |
 
 Total: 5 members, all dispositioned.
+
+## Video metadata
+
+- Composition: `dfbugs-12672`
+- Beats: 42, 7 chapters
+- Narration: 1423 words
+- Mode: recorded run, 2026-12-10
+- Length: 11:12
