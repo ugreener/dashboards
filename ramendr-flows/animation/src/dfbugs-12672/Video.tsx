@@ -32,6 +32,7 @@ const BAND_OF: Record<string, string> = {
 };
 
 const fit = (id: string): Cam => {
+  const panel = PANEL_BEATS.has(id);
   const keys = FOCUS[id] ?? [];
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const key of keys) {
@@ -48,8 +49,8 @@ const fit = (id: string): Cam => {
   const bands = new Set(keys.map((k) => BAND_OF[k]).filter(Boolean));
   if (bands.size === 1) {
     const b = [...bands][0];
-    if (b === 'spoke0') { x0 = 70; x1 = 1240; y0 = 362; }
-    if (b === 'spoke1') { x0 = 1235; x1 = 2410; y0 = 362; }
+    if (b === 'spoke0') { x0 = 70; x1 = 1240; y0 = 330; }
+    if (b === 'spoke1') { x0 = 1235; x1 = 2410; y0 = 330; }
     if (b === 'hub') { x0 = 70; x1 = 2030; y0 = 20; }
   } else if (y0 >= 360) {
     y0 = 362;
@@ -59,7 +60,7 @@ const fit = (id: string): Cam => {
   x0 -= 40;
   x1 += 40;
   y1 += 45;
-  const left = 35, right = 1880, top = 210, bottom = 895;
+  const left = 35, right = panel ? 895 : 1880, top = 210, bottom = 895;
   const z = Math.min(1.2, (right - left) / (x1 - x0), (bottom - top) / (y1 - y0));
   return {x: (x0 + x1) / 2, y: (y0 + y1) / 2, z, sx: (left + right) / 2, sy: (top + bottom) / 2, ...CAMS[id]};
 };
