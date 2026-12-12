@@ -17,17 +17,17 @@ export const NODES: Record<string, Node> = {
   appset: {kind: 'ApplicationSet', name: 'dell-vm-workload', role: 'the Git definition Argo recreates', lines: (s) => ['hub · openshift-gitops', s], box: [1470, 120, 560, 185], color: C.pink, nameSize: 21},
 
   vrg0: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 440, 1090, 110], color: C.orange},
-  pvRoot0: {kind: 'PersistentVolume', name: PV_R, role: 'the root disk record, and its state', lines: (s) => ['spoke-0 · cluster scope', s], box: [110, 590, 520, 180], color: C.dim},
-  pvData0: {kind: 'PersistentVolume', name: PV_D, role: 'the data disk record, and its state', lines: (s) => ['spoke-0 · cluster scope', s], box: [660, 590, 540, 180], color: C.dim},
-  pvcRoot0: {kind: 'PersistentVolumeClaim', name: PVC_R, role: 'the restored root disk request', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 810, 520, 140], color: C.blue, nameSize: 12},
-  pvcData0: {kind: 'PersistentVolumeClaim', name: PVC_D, role: 'the restored data disk request', lines: (s) => ['spoke-0 · gitops-vms', s], box: [660, 810, 540, 140], color: C.blue, nameSize: 12},
+  pvRoot0: {kind: 'PersistentVolume', name: PV_R, role: 'the root disk record, and its state', lines: (s) => ['spoke-0 · cluster scope', s], box: [110, 610, 520, 180], color: C.dim},
+  pvData0: {kind: 'PersistentVolume', name: PV_D, role: 'the data disk record, and its state', lines: (s) => ['spoke-0 · cluster scope', s], box: [660, 610, 540, 180], color: C.dim},
+  pvcRoot0: {kind: 'PersistentVolumeClaim', name: PVC_R, role: 'the restored root disk request', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 830, 520, 140], color: C.blue, nameSize: 12},
+  pvcData0: {kind: 'PersistentVolumeClaim', name: PVC_D, role: 'the restored data disk request', lines: (s) => ['spoke-0 · gitops-vms', s], box: [660, 830, 540, 140], color: C.blue, nameSize: 12},
   vm0: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest that returns with the disks', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 990, 1090, 130], color: C.green, nameSize: 24},
 
   vrg1: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 440, 1095, 110], color: C.orange},
-  pvRoot1: {kind: 'PersistentVolume', name: PV_R, role: 'the root disk record, and its state', lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 590, 520, 180], color: C.dim},
-  pvData1: {kind: 'PersistentVolume', name: PV_D, role: 'the data disk record, and its state', lines: (s) => ['spoke-1 · cluster scope', s], box: [1825, 590, 545, 180], color: C.dim},
-  pvcRoot1: {kind: 'PersistentVolumeClaim', name: PVC_R, role: 'the root disk request', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 810, 520, 140], color: C.blue, nameSize: 12},
-  pvcData1: {kind: 'PersistentVolumeClaim', name: PVC_D, role: 'the data disk request', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1825, 810, 545, 140], color: C.blue, nameSize: 12},
+  pvRoot1: {kind: 'PersistentVolume', name: PV_R, role: 'the root disk record, and its state', lines: (s) => ['spoke-1 · cluster scope', s], box: [1275, 610, 520, 180], color: C.dim},
+  pvData1: {kind: 'PersistentVolume', name: PV_D, role: 'the data disk record, and its state', lines: (s) => ['spoke-1 · cluster scope', s], box: [1825, 610, 545, 180], color: C.dim},
+  pvcRoot1: {kind: 'PersistentVolumeClaim', name: PVC_R, role: 'the root disk request', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 830, 520, 140], color: C.blue, nameSize: 12},
+  pvcData1: {kind: 'PersistentVolumeClaim', name: PVC_D, role: 'the data disk request', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1825, 830, 545, 140], color: C.blue, nameSize: 12},
   vm1: {kind: 'VirtualMachine', name: 'hammerdb-rhel9', role: 'the guest while it runs here', lines: (s) => ['spoke-1 · gitops-vms', s], box: [1275, 990, 1095, 130], color: C.green, nameSize: 24},
 };
 export const RECT = Object.fromEntries(Object.entries(NODES).map(([k, n]) => [k, n.box])) as Record<string, Box>;
@@ -163,16 +163,16 @@ export const World: React.FC<{c: Ctx; panel?: boolean; hideTitles?: string[]}> =
       <defs>
         <marker id="tip12672" markerWidth={12} markerHeight={12} refX={9} refY={4} orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L11,4 z" fill="context-stroke" /></marker>
       </defs>
-      {on('vrg0', 'pvRoot0') ? arrow('M400,552 L400,588', C.purple, false, null, 0, 0) : null}
-      {on('vrg0', 'pvData0') ? arrow('M900,552 L900,588', C.purple, false, null, 0, 0) : null}
-      {on('pvRoot0', 'pvcRoot0') ? arrow('M370,772 L370,808', C.cyan, true, null, 0, 0) : null}
-      {on('pvData0', 'pvcData0') ? arrow('M930,772 L930,808', C.cyan, true, null, 0, 0) : null}
-      {on('pvcRoot0', 'vm0') ? arrow('M400,952 L400,988', C.green, false, null, 0, 0) : null}
-      {on('vrg1', 'pvRoot1') ? arrow('M1565,552 L1565,588', C.purple, false, null, 0, 0) : null}
-      {on('vrg1', 'pvData1') ? arrow('M2065,552 L2065,588', C.purple, false, null, 0, 0) : null}
-      {on('pvRoot1', 'pvcRoot1') ? arrow('M1535,772 L1535,808', C.cyan, true, null, 0, 0) : null}
-      {on('pvData1', 'pvcData1') ? arrow('M2095,772 L2095,808', C.cyan, true, null, 0, 0) : null}
-      {on('pvcRoot1', 'vm1') ? arrow('M1565,952 L1565,988', C.green, false, null, 0, 0) : null}
+      {on('vrg0', 'pvRoot0') ? arrow('M400,552 L400,608', C.purple, false, null, 0, 0) : null}
+      {on('vrg0', 'pvData0') ? arrow('M900,552 L900,608', C.purple, false, null, 0, 0) : null}
+      {on('pvRoot0', 'pvcRoot0') ? arrow('M370,792 L370,828', C.cyan, true, null, 0, 0) : null}
+      {on('pvData0', 'pvcData0') ? arrow('M930,792 L930,828', C.cyan, true, null, 0, 0) : null}
+      {on('pvcRoot0', 'vm0') ? arrow('M400,972 L400,988', C.green, false, null, 0, 0) : null}
+      {on('vrg1', 'pvRoot1') ? arrow('M1565,552 L1565,608', C.purple, false, null, 0, 0) : null}
+      {on('vrg1', 'pvData1') ? arrow('M2065,552 L2065,608', C.purple, false, null, 0, 0) : null}
+      {on('pvRoot1', 'pvcRoot1') ? arrow('M1535,792 L1535,828', C.cyan, true, null, 0, 0) : null}
+      {on('pvData1', 'pvcData1') ? arrow('M2095,792 L2095,828', C.cyan, true, null, 0, 0) : null}
+      {on('pvcRoot1', 'vm1') ? arrow('M1565,972 L1565,988', C.green, false, null, 0, 0) : null}
     </svg>
   </div>;
 };

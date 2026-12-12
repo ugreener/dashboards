@@ -277,7 +277,7 @@ export const PANEL_DATA: Record<string, Panel> = {
     ],
   },
   '5.2': {
-    kicker: 'THE WHOLE RUN', color: C.green, title: 'Three moves, six adoption lines.',
+    kicker: 'THE WHOLE RUN', color: C.green, title: 'Three moves, six adoption lines, two per move.',
     lines: [
       'Leg A: two lines at 16:53:55 on spoke-0.',
       'Leg B: two lines at 17:03:50 on spoke-1.',

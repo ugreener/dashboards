@@ -290,8 +290,13 @@ beats:
   pause_after: 1.7
 - id: '4.7'
   chapter: The recorded run
-  screenshot: DFBUGS-12672-06-legA-relocated.png
-  focus: {x: 290, y: 350, w: 1010, h: 100}
+  screenshot: DFBUGS-12672-06-alert.png
+  focus: {x: 8, y: 6, w: 1564, h: 88}
+  pad: 0
+  halo: 10
+  shot: {w: 1500, x: 210, y: 300}
+  iw: 1580
+  ih: 100
   caption: Leg A completed, with the console reporting the relocation to spoke-0
   visual: Leg A completed.
   narration: Leg A completes at 16:54:35. During the restore, the operator logged two adoption lines on spoke-0 at
@@ -314,8 +319,13 @@ beats:
   pause_after: 1.8
 - id: '4.9'
   chapter: The recorded run
-  screenshot: DFBUGS-12672-08-legB-failedover.png
-  focus: {x: 290, y: 350, w: 1010, h: 100}
+  screenshot: DFBUGS-12672-08-alert.png
+  focus: {x: 8, y: 6, w: 1564, h: 88}
+  pad: 0
+  halo: 10
+  shot: {w: 1500, x: 210, y: 300}
+  iw: 1580
+  ih: 100
   caption: Leg B completed, with the console reporting the failover to spoke-1
   visual: Leg B completed.
   narration: Leg B completes at 17:09:34. The restore on spoke-1 logged two adoption lines at 17:03:50. Argo CD had
@@ -347,8 +357,13 @@ beats:
   pause_after: 2.0
 - id: '4.12'
   chapter: The recorded run
-  screenshot: DFBUGS-12672-10-legC-relocated.png
-  focus: {x: 290, y: 350, w: 1010, h: 100}
+  screenshot: DFBUGS-12672-10-alert.png
+  focus: {x: 8, y: 6, w: 1564, h: 88}
+  pad: 0
+  halo: 10
+  shot: {w: 1500, x: 210, y: 300}
+  iw: 1580
+  ih: 100
   caption: Leg C completed, visually identical to leg A, dated by the run log
   visual: The final completed state.
   narration: Leg C completes at 17:18:36. The guest runs on spoke-0, the PostgreSQL order total is 4,206,577, the same
@@ -369,8 +384,8 @@ beats:
 - id: '5.2'
   chapter: What it proves
   visual: Three legs and six adoption lines.
-  narration: Across three moves, the operator logged six adoption lines, two on each restore target. The pre-fix
-    refusal appears zero times. The final state has the application back on spoke-0.
+  narration: Across three moves, the operator logged six adoption lines, two per move and one for each disk. The
+    pre-fix refusal appears zero times. The final state has the application back on spoke-0.
   evidence:
   - run-record.md adoption counts
   - live-state.txt adoption totals

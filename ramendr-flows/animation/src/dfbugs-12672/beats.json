@@ -151,14 +151,23 @@
  },
  "4.7": {
   "chapter": "The recorded run",
-  "screenshot": "DFBUGS-12672-06-legA-relocated.png",
+  "screenshot": "DFBUGS-12672-06-alert.png",
   "focus": {
-   "x": 290,
-   "y": 350,
-   "w": 1010,
-   "h": 100
+   "x": 8,
+   "y": 6,
+   "w": 1564,
+   "h": 88
   },
-  "caption": "Leg A completed, with the console reporting the relocation to spoke-0"
+  "caption": "Leg A completed, with the console reporting the relocation to spoke-0",
+  "shot": {
+   "w": 1500,
+   "x": 210,
+   "y": 300
+  },
+  "iw": 1580,
+  "ih": 100,
+  "pad": 0,
+  "halo": 10
  },
  "4.8": {
   "chapter": "The recorded run",
@@ -173,14 +182,23 @@
  },
  "4.9": {
   "chapter": "The recorded run",
-  "screenshot": "DFBUGS-12672-08-legB-failedover.png",
+  "screenshot": "DFBUGS-12672-08-alert.png",
   "focus": {
-   "x": 290,
-   "y": 350,
-   "w": 1010,
-   "h": 100
+   "x": 8,
+   "y": 6,
+   "w": 1564,
+   "h": 88
   },
-  "caption": "Leg B completed, with the console reporting the failover to spoke-1"
+  "caption": "Leg B completed, with the console reporting the failover to spoke-1",
+  "shot": {
+   "w": 1500,
+   "x": 210,
+   "y": 300
+  },
+  "iw": 1580,
+  "ih": 100,
+  "pad": 0,
+  "halo": 10
  },
  "4.10": {
   "chapter": "The recorded run",
@@ -198,14 +216,23 @@
  },
  "4.12": {
   "chapter": "The recorded run",
-  "screenshot": "DFBUGS-12672-10-legC-relocated.png",
+  "screenshot": "DFBUGS-12672-10-alert.png",
   "focus": {
-   "x": 290,
-   "y": 350,
-   "w": 1010,
-   "h": 100
+   "x": 8,
+   "y": 6,
+   "w": 1564,
+   "h": 88
   },
-  "caption": "Leg C completed, visually identical to leg A, dated by the run log"
+  "caption": "Leg C completed, visually identical to leg A, dated by the run log",
+  "shot": {
+   "w": 1500,
+   "x": 210,
+   "y": 300
+  },
+  "iw": 1580,
+  "ih": 100,
+  "pad": 0,
+  "halo": 10
  },
  "5.1": {
   "chapter": "What it proves"
