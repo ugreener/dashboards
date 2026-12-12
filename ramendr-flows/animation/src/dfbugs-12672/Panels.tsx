@@ -107,8 +107,8 @@ const ClaimRef: React.FC<{f: number; dur: number}> = ({f, dur}) => (
       {[
         ['namespace: gitops-vms', C.cyan],
         ['name: hammerdb-rhel9-rootdisk-mgd-grp', C.cyan],
-        ['uid: b2421650-... (the old claim)', C.amber],
-        ['resourceVersion: "..."', C.amber],
+        ["uid: (the old claim's UID)", C.amber],
+        ['resourceVersion: (its resource version)', C.amber],
         ['apiVersion: v1', C.dim],
       ].map(([l, col], i) => <div key={l as string} style={{fontFamily: mono, fontSize: 19, color: col as string, lineHeight: 1.6, opacity: prog(f, dur * (0.12 + i * 0.05), dur * (0.12 + i * 0.05) + 18)}}>{l}</div>)}
     </div>
@@ -299,7 +299,7 @@ export const PANEL_DATA: Record<string, Panel> = {
     lines: [
       'No PowerStore replication pages before the initiate. Equivalent state is REST output only.',
       'No hub Argo CD Application tile.',
-      'The leg C video is empty, and the leg C completion screenshot was captured as JPEG and converted.',
+      'The leg C video is empty, and its completion capture is visually identical to the leg A capture.',
       'Leg B PV UIDs were not recorded before the move, so that same-object claim rests on the adoption log.',
     ],
   },

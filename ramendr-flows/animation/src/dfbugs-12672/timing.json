@@ -1,1 +1,212 @@
-{}
+{
+  "0.1": {
+    "seconds": 12.363,
+    "voice": "af_heart",
+    "pause": 2.0
+  },
+  "0.2": {
+    "seconds": 11.199,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "0.3": {
+    "seconds": 11.893,
+    "voice": "af_heart",
+    "pause": 1.5
+  },
+  "1.1": {
+    "seconds": 12.695,
+    "voice": "af_heart",
+    "pause": 1.5
+  },
+  "1.2": {
+    "seconds": 15.453,
+    "voice": "af_heart",
+    "pause": 1.5
+  },
+  "1.3": {
+    "seconds": 11.36,
+    "voice": "af_heart",
+    "pause": 1.4
+  },
+  "1.4": {
+    "seconds": 13.725,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "1.5": {
+    "seconds": 15.081,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "1.6": {
+    "seconds": 16.255,
+    "voice": "af_heart",
+    "pause": 1.7
+  },
+  "1.7": {
+    "seconds": 14.165,
+    "voice": "af_heart",
+    "pause": 1.5
+  },
+  "2.1": {
+    "seconds": 19.347,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "2.2": {
+    "seconds": 10.219,
+    "voice": "af_heart",
+    "pause": 1.6
+  },
+  "2.3": {
+    "seconds": 13.3,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "2.4": {
+    "seconds": 11.424,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "2.5": {
+    "seconds": 9.514,
+    "voice": "af_heart",
+    "pause": 1.7
+  },
+  "2.6": {
+    "seconds": 10.863,
+    "voice": "af_heart",
+    "pause": 1.6
+  },
+  "3.1": {
+    "seconds": 12.573,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "3.2": {
+    "seconds": 14.401,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "3.3": {
+    "seconds": 13.909,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "3.4": {
+    "seconds": 12.384,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "3.5": {
+    "seconds": 12.66,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "3.6": {
+    "seconds": 12.757,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "4.1": {
+    "seconds": 23.263,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "4.2": {
+    "seconds": 17.332,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "4.3": {
+    "seconds": 12.171,
+    "voice": "af_heart",
+    "pause": 1.7
+  },
+  "4.4": {
+    "seconds": 13.321,
+    "voice": "af_heart",
+    "pause": 1.6
+  },
+  "4.5": {
+    "seconds": 12.73,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "4.6": {
+    "seconds": 10.278,
+    "voice": "af_heart",
+    "pause": 1.7
+  },
+  "4.7": {
+    "seconds": 15.082,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "4.8": {
+    "seconds": 12.475,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "4.9": {
+    "seconds": 14.57,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "4.10": {
+    "seconds": 14.196,
+    "voice": "af_heart",
+    "pause": 2.0
+  },
+  "4.11": {
+    "seconds": 15.775,
+    "voice": "af_heart",
+    "pause": 2.0
+  },
+  "4.12": {
+    "seconds": 18.72,
+    "voice": "af_heart",
+    "pause": 2.2
+  },
+  "5.1": {
+    "seconds": 12.819,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "5.2": {
+    "seconds": 12.755,
+    "voice": "af_heart",
+    "pause": 1.7
+  },
+  "5.3": {
+    "seconds": 13.823,
+    "voice": "af_heart",
+    "pause": 1.9
+  },
+  "5.4": {
+    "seconds": 19.68,
+    "voice": "af_heart",
+    "pause": 2.0
+  },
+  "5.5": {
+    "seconds": 16.16,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "6.1": {
+    "seconds": 12.031,
+    "voice": "af_heart",
+    "pause": 1.6
+  },
+  "6.2": {
+    "seconds": 15.435,
+    "voice": "af_heart",
+    "pause": 1.8
+  },
+  "6.3": {
+    "seconds": 11.764,
+    "voice": "af_heart",
+    "pause": 2.0
+  }
+}

@@ -291,8 +291,8 @@ beats:
 - id: '4.7'
   chapter: The recorded run
   screenshot: DFBUGS-12672-06-legA-relocated.png
-  focus: {x: 340, y: 600, w: 1200, h: 260}
-  caption: Leg A completed on spoke-0, and both records adopted at 16:53:55
+  focus: {x: 290, y: 350, w: 1010, h: 100}
+  caption: Leg A completed, with the console reporting the relocation to spoke-0
   visual: Leg A completed.
   narration: Leg A completes at 16:54:35. During the restore, the operator logged two adoption lines on spoke-0 at
     16:53:55. Both records were adopted rather than rejected.
@@ -303,8 +303,8 @@ beats:
 - id: '4.8'
   chapter: The recorded run
   screenshot: DFBUGS-12672-07-legB-failover-dialog.png
-  focus: {x: 538, y: 328, w: 850, h: 420}
-  caption: Leg B Failover dialog, target spoke-1
+  focus: {x: 535, y: 335, w: 855, h: 410}
+  caption: Failover dialog, target spoke-1, readiness Ready, volume last synced 4:53 PM UTC
   visual: The Failover dialog for leg B.
   narration: 'Leg B is the ticket''s first step, a Failover from spoke-0 to spoke-1. The dialog targets spoke-1 and
     readiness is Ready. The same adoption path runs on the failover target.'
@@ -315,8 +315,8 @@ beats:
 - id: '4.9'
   chapter: The recorded run
   screenshot: DFBUGS-12672-08-legB-failedover.png
-  focus: {x: 340, y: 600, w: 1200, h: 260}
-  caption: Leg B completed on spoke-1, with two adoption lines at 17:03:50
+  focus: {x: 290, y: 350, w: 1010, h: 100}
+  caption: Leg B completed, with the console reporting the failover to spoke-1
   visual: Leg B completed.
   narration: Leg B completes at 17:09:34. The restore on spoke-1 logged two adoption lines at 17:03:50. Argo CD had
     pruned the source application, so the old site was clean.
@@ -327,7 +327,7 @@ beats:
 - id: '4.10'
   chapter: The recorded run
   screenshot: DFBUGS-12672-09-legC-relocate-dialog.png
-  focus: {x: 538, y: 328, w: 850, h: 420}
+  focus: {x: 534, y: 324, w: 852, h: 433}
   caption: Leg C Relocate dialog, target spoke-0, the ticket reproduction
   visual: The final Relocate dialog, with the precondition prepared.
   narration: Before leg C, the two records on spoke-0 were Released with matching claim links and no restore
@@ -348,8 +348,8 @@ beats:
 - id: '4.12'
   chapter: The recorded run
   screenshot: DFBUGS-12672-10-legC-relocated.png
-  focus: {x: 340, y: 560, w: 1200, h: 300}
-  caption: Leg C completed on spoke-0, with the guest running and the order total unchanged
+  focus: {x: 290, y: 350, w: 1010, h: 100}
+  caption: Leg C completed, a capture visually identical to leg A, dated by the run log
   visual: The final completed state.
   narration: Leg C completes at 17:18:36. The guest runs on spoke-0, the PostgreSQL order total is 4,206,577, the same
     value as before the first move, and the DRPC reports Relocated with all conditions true.
@@ -387,9 +387,9 @@ beats:
 - id: '5.4'
   chapter: What it proves
   visual: The gaps in the capture set.
-  narration: The record has gaps. There are no array replication pages before the initiate, no hub Argo CD tile, the
-    leg C video is empty, and one completion screenshot was captured as JPEG and converted. Leg B did not record the
-    record UIDs before the move.
+  narration: The record has gaps. There are no array replication pages before the initiate, no hub Argo CD tile, and
+    the leg C video is empty. The leg C completion capture is visually identical to the leg A capture, so only the run
+    log dates it. Leg B did not record the record UIDs before the move.
   evidence:
   - run-record.md known gaps and run defects
   pause_after: 2.0

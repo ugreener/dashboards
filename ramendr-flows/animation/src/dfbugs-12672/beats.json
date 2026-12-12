@@ -153,43 +153,43 @@
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-06-legA-relocated.png",
   "focus": {
-   "x": 340,
-   "y": 600,
-   "w": 1200,
-   "h": 260
+   "x": 290,
+   "y": 350,
+   "w": 1010,
+   "h": 100
   },
-  "caption": "Leg A completed on spoke-0, and both records adopted at 16:53:55"
+  "caption": "Leg A completed, with the console reporting the relocation to spoke-0"
  },
  "4.8": {
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-07-legB-failover-dialog.png",
   "focus": {
-   "x": 538,
-   "y": 328,
-   "w": 850,
-   "h": 420
+   "x": 535,
+   "y": 335,
+   "w": 855,
+   "h": 410
   },
-  "caption": "Leg B Failover dialog, target spoke-1"
+  "caption": "Failover dialog, target spoke-1, readiness Ready, volume last synced 4:53 PM UTC"
  },
  "4.9": {
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-08-legB-failedover.png",
   "focus": {
-   "x": 340,
-   "y": 600,
-   "w": 1200,
-   "h": 260
+   "x": 290,
+   "y": 350,
+   "w": 1010,
+   "h": 100
   },
-  "caption": "Leg B completed on spoke-1, with two adoption lines at 17:03:50"
+  "caption": "Leg B completed, with the console reporting the failover to spoke-1"
  },
  "4.10": {
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-09-legC-relocate-dialog.png",
   "focus": {
-   "x": 538,
-   "y": 328,
-   "w": 850,
-   "h": 420
+   "x": 534,
+   "y": 324,
+   "w": 852,
+   "h": 433
   },
   "caption": "Leg C Relocate dialog, target spoke-0, the ticket reproduction"
  },
@@ -200,12 +200,12 @@
   "chapter": "The recorded run",
   "screenshot": "DFBUGS-12672-10-legC-relocated.png",
   "focus": {
-   "x": 340,
-   "y": 560,
-   "w": 1200,
-   "h": 300
+   "x": 290,
+   "y": 350,
+   "w": 1010,
+   "h": 100
   },
-  "caption": "Leg C completed on spoke-0, with the guest running and the order total unchanged"
+  "caption": "Leg C completed, a capture visually identical to leg A, dated by the run log"
  },
  "5.1": {
   "chapter": "What it proves"
