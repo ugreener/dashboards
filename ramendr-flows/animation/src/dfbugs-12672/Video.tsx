@@ -151,7 +151,7 @@ export const Dfbugs12672: React.FC<{chapters: number[]}> = ({chapters}) => {
     }
   }
 
-  const showWorld = ch >= 2 && !!FOCUS[b.id] && !m.screenshot;
+  const showWorld = ch >= 2 && !!FOCUS[b.id] && !m.screenshot && !FULL.has(b.id);
   const cast = isGlossary(ch);
   const leg = LEG[b.id];
   return <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%,#0b1320,${C.bg} 70%)`, overflow: 'hidden'}}>
