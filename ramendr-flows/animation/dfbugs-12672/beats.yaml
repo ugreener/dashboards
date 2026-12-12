@@ -255,7 +255,7 @@ beats:
 - id: '4.4'
   chapter: The recorded run
   screenshot: DFBUGS-12672-03-before-drpolicy-row.png
-  focus: {x: 600, y: 340, w: 1260, h: 200}
+  focus: {x: 600, y: 340, w: 1260, h: 228}
   caption: Three validated policies, and only dell-drpolicy-430-15m carries applications
   visual: The policy list before the first move.
   narration: The policy list shows three validated policies. Only dell-drpolicy-430-15m carries applications. It pairs
@@ -278,7 +278,7 @@ beats:
 - id: '4.6'
   chapter: The recorded run
   screenshot: DFBUGS-12672-05-legA-relocating.png
-  focus: {x: 340, y: 676, w: 1200, h: 62}
+  focus: {x: 340, y: 676, w: 1300, h: 62}
   pad: 0
   halo: 8
   caption: Mid-relocate, with Relocating in the row and spoke-0 in the cluster column

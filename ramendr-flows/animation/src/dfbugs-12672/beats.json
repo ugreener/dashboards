@@ -121,7 +121,7 @@
    "x": 600,
    "y": 340,
    "w": 1260,
-   "h": 200
+   "h": 228
   },
   "caption": "Three validated policies, and only dell-drpolicy-430-15m carries applications"
  },
@@ -142,7 +142,7 @@
   "focus": {
    "x": 340,
    "y": 676,
-   "w": 1200,
+   "w": 1300,
    "h": 62
   },
   "caption": "Mid-relocate, with Relocating in the row and spoke-0 in the cluster column",
