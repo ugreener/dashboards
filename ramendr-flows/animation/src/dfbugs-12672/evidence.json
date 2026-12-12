@@ -1,0 +1,72 @@
+[
+ {
+  "file": "DFBUGS-12672-01-before-row-expanded.png",
+  "id": "1352280",
+  "size": 148182,
+  "created": "2026-12-10T17:37:30.652+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-02-before-dr-status-popover.png",
+  "id": "1352281",
+  "size": 160727,
+  "created": "2026-12-10T17:37:33.928+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-03-before-drpolicy-row.png",
+  "id": "1352282",
+  "size": 109578,
+  "created": "2026-12-10T17:37:37.037+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-04-legA-relocate-dialog.png",
+  "id": "1352283",
+  "size": 139890,
+  "created": "2026-12-10T17:37:40.232+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-05-legA-relocating.png",
+  "id": "1352284",
+  "size": 139680,
+  "created": "2026-12-10T17:37:43.224+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-06-legA-relocated.png",
+  "id": "1352285",
+  "size": 148162,
+  "created": "2026-12-10T17:37:46.508+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-07-legB-failover-dialog.png",
+  "id": "1352286",
+  "size": 139443,
+  "created": "2026-12-10T17:37:49.725+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-08-legB-failedover.png",
+  "id": "1352287",
+  "size": 147643,
+  "created": "2026-12-10T17:37:52.835+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-09-legC-relocate-dialog.png",
+  "id": "1352288",
+  "size": 140184,
+  "created": "2026-12-10T17:37:55.872+0000",
+  "step": null
+ },
+ {
+  "file": "DFBUGS-12672-10-legC-relocated.png",
+  "id": "1352291",
+  "size": 364214,
+  "created": "2026-12-10T17:38:15.326+0000",
+  "step": null
+ }
+]
