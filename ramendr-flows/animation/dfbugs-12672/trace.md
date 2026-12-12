@@ -140,4 +140,4 @@ Total: 5 members, all dispositioned.
 - Beats: 42, 7 chapters
 - Narration: 1423 words
 - Mode: recorded run, 2026-12-10
-- Length: 11:12
+- Length: 11:27
