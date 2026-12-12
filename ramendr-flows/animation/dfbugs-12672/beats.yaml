@@ -1,0 +1,428 @@
+# yamllint disable rule:line-length
+ticket: DFBUGS-12672
+run: '2026-12-10'
+direction: managed app dell-vm-workload, three moves, final Relocate spoke-1 to spoke-0
+beats:
+- id: '0.1'
+  chapter: The record that stayed
+  visual: Title, two sites, a Released record, then the refusal.
+  narration: A return move has everything it needs. The disks exist, the claims are rebuilt, and the data is there. Then
+    the restore inspects the volume records left on the return target and turns them away.
+  evidence:
+  - DFBUGS-12672 description
+  - run-record.md leg C
+  pause_after: 2.0
+- id: '0.2'
+  chapter: The record that stayed
+  visual: The exact refusal and the missing mark.
+  narration: Each record is Released and does not carry the mark Ramen adds when it restores a volume. The controller
+    reports that the record was not restored by Ramen, and the move cannot finish.
+  evidence:
+  - internal/controller/vrg_volrep.go before
+  - run-record.md pre-fix error
+  pause_after: 1.8
+- id: '0.3'
+  chapter: The record that stayed
+  visual: Panel naming the recorded run and its scope.
+  narration: On the tenth of December, a build with the adoption change ran the whole path three times. The records were
+    adopted, kept their identity, and the guest returned. This video follows that run.
+  evidence:
+  - DFBUGS-12672 comment 2026-12-10
+  - run-record.md
+  pause_after: 1.5
+- id: '1.1'
+  chapter: The pieces
+  visual: Two site cards and the hub strip.
+  narration: Two managed clusters, called spokes, and a hub. The application runs on spoke-1. The return target is
+    spoke-0, and it still holds the volume records from the application's previous stay.
+  evidence:
+  - run-record.md workload
+  - DFBUGS-12672-01-before-row-expanded.png
+  pause_after: 1.5
+- id: '1.2'
+  chapter: The pieces
+  visual: The record card and its glossary.
+  card:
+    kind: PersistentVolume
+    name: csivol-d734be860c
+    role: the cluster-wide record of one real disk
+  def:
+    what: The cluster-wide record of one real disk. It holds the disk handle, the delete policy, the claim link and
+      the state.
+    creator: The storage driver, when a claim is first bound to a disk.
+    reader: Kubernetes volume binding, the storage driver, and Ramen when it protects or restores the claim.
+    where: Cluster scope, on the cluster that owns the disk.
+    analogy: The ledger entry for an item in a storeroom. It carries the serial number and the name of the person who
+      collected it.
+  narration: A PersistentVolume is the record of a real disk. This one is csivol-d734be860c on spoke-0. It holds the
+    array's disk handle, a delete policy, the link to its claim, and a state.
+  evidence:
+  - pv-state.txt
+  pause_after: 1.5
+- id: '1.3'
+  chapter: The pieces
+  visual: The claim card and its glossary.
+  card:
+    kind: PersistentVolumeClaim
+    name: hammerdb-rhel9-rootdisk-mgd-grp
+    role: the request that binds to the record
+  def:
+    what: A request for storage, written by whoever runs the application.
+    creator: The application owner, or a DataVolume preparing a disk for a guest.
+    reader: Kubernetes volume binding, the storage driver, and Ramen when it protects the claim.
+    where: The workload namespace. For this application, gitops-vms, on each cluster.
+    analogy: A collection slip. It is not the item and it is not the ledger entry. It is the request that links a person
+      to the ledger entry.
+  narration: A PersistentVolumeClaim is the request. The restored claim is a new object with the same name as before,
+    and Kubernetes binds it to a volume record through the link on that record.
+  evidence:
+  - pv-state.txt
+  - DFBUGS-12672-01-before-row-expanded.png
+  pause_after: 1.4
+- id: '1.4'
+  chapter: The pieces
+  visual: The five volume states, with Released highlighted.
+  narration: A record moves through states. Released means the claim was deleted but the record was kept. That happens
+    when the reclaim policy is Retain. The record still names the claim that used to own it.
+  evidence:
+  - Kubernetes PersistentVolume phases
+  - pv-state.txt precondition
+  pause_after: 1.8
+- id: '1.5'
+  chapter: The pieces
+  visual: The claimRef fields, with the identity fields marked.
+  narration: 'The link is called claimRef. Namespace and name say which claim. The UID, resource version and API
+    version say which exact object. A new claim with the same name has a new UID, so the old link no longer matches.'
+  evidence:
+  - Kubernetes PersistentVolumeSpec.claimRef
+  - run-record.md claimRef
+  pause_after: 1.8
+- id: '1.6'
+  chapter: The pieces
+  visual: The restore annotation and its three questions.
+  narration: Ramen also marks the records it restores. The annotation is
+    volumereplicationgroups.ramendr.openshift.io/ramen-restore, with the value True. The async restore reads it to
+    recognise a record it already manages.
+  evidence:
+  - internal/controller/volumereplicationgroup_controller.go constants
+  pause_after: 1.7
+- id: '1.7'
+  chapter: The pieces
+  visual: So far recap, three numbered facts.
+  narration: So far. A Released record still exists and still points at its old claim. Only namespace and name identify
+    the claim, while the UID identifies one exact object. And Ramen marks the records it restored.
+  evidence:
+  - DFBUGS-12672 description
+  pause_after: 1.5
+- id: '2.1'
+  chapter: The refusal
+  panel: why-released
+  visual: Side panel explaining why the record survived.
+  narration: The record survives for a reason. The source cleanup deletes the claim and asks the driver to remove the
+    disk. A disk that is still a replication destination cannot be removed, so the record stays, in Released state,
+    with its link intact.
+  evidence:
+  - DFBUGS-12672 description
+  - run-record.md
+  pause_after: 1.8
+- id: '2.2'
+  chapter: The refusal
+  visual: The restore looks up the record by name on the return target.
+  narration: On the return move, Ramen rebuilds each claim and looks up the record by the name stored in the backup. It
+    finds the old record already there, and asks whether it can use it.
+  evidence:
+  - internal/controller/vrg_volrep.go restore path
+  pause_after: 1.6
+- id: '2.3'
+  chapter: The refusal
+  visual: The old decision order, branch by branch.
+  narration: 'The old decision had four branches. A bound record is validated against the claim. A sync record is
+    updated. A non-bound async record is accepted only if it carries the restore mark. Anything else is rejected.'
+  evidence:
+  - internal/controller/vrg_volrep.go validateExistingPV before
+  pause_after: 1.8
+- id: '2.4'
+  chapter: The refusal
+  visual: The exact error message.
+  narration: The Released record is not bound, it is async, and it has no restore mark. So the restore returns the
+    error that names it as not restored by Ramen and not matching the backed-up record.
+  evidence:
+  - internal/controller/vrg_volrep.go before error
+  - run-record.md pre-fix error
+  pause_after: 1.9
+- id: '2.5'
+  chapter: The refusal
+  visual: No claim bound, no guest, and the move stalled.
+  narration: The claim cannot bind, the guest is not created, and the move does not complete. The disks are healthy.
+    The refusal is about the paperwork, not the data.
+  evidence:
+  - DFBUGS-12672 actual behavior
+  pause_after: 1.7
+- id: '2.6'
+  chapter: The refusal
+  visual: The two missing things, the link and the mark.
+  narration: Two things made the record a stranger. Its claim link pointed at a claim that no longer existed, and the
+    restore mark was absent. The fix addresses both in one place.
+  evidence:
+  - DFBUGS-12672 expected behavior
+  pause_after: 1.6
+- id: '3.1'
+  chapter: The adoption
+  visual: The new decision order, with the adoption branch highlighted.
+  narration: 'The new decision adds one branch, above the restore mark. If the record is not bound, the mode is async,
+    and the record is Released, the restore tries adoption. The rest of the order is unchanged.'
+  evidence:
+  - internal/controller/vrg_volrep.go validateExistingPV after
+  - RamenDR/ramen PR 2938
+  pause_after: 1.8
+- id: '3.2'
+  chapter: The adoption
+  visual: The two conditions adoption checks.
+  narration: Adoption is conditional. The record found by name must have a claim link that names the same namespace
+    and the same claim as the backup. If either differs, the restore fails instead of adopting the wrong disk.
+  evidence:
+  - internal/controller/vrg_volrep.go adoptReleasedExistingPV
+  pause_after: 1.8
+- id: '3.3'
+  chapter: The adoption
+  visual: What adoption changes, field by field.
+  narration: Adoption clears the claimRef UID, resource version and API version. It adds the restore annotation with
+    value True. Then it updates the existing object, so the record keeps its name and its UID.
+  evidence:
+  - internal/controller/vrg_volrep.go updateExistingPVForAdoption
+  - internal/controller/vrg_volrep.go clearPVClaimRef
+  pause_after: 1.9
+- id: '3.4'
+  chapter: The adoption
+  visual: Why clearing the identity lets the new claim bind.
+  narration: The stale UID is what blocks the new claim. Clearing the three identity fields keeps the namespace and
+    name that adoption verified, and lets the binder write the new claim's UID into the link.
+  evidence:
+  - Kubernetes claimRef binding semantics
+  pause_after: 1.8
+- id: '3.5'
+  chapter: The adoption
+  visual: Same record, same UID, same disk handle, now Bound.
+  narration: In the recorded run, both records came back with the same UIDs and the same volume handles. They moved
+    from Released to Bound, took the new claim UIDs, and the claims bound to the same names.
+  evidence:
+  - pv-state.txt leg C
+  - run-record.md adoption proof
+  pause_after: 1.9
+- id: '3.6'
+  chapter: The adoption
+  visual: A mismatched claim is a hard failure.
+  narration: A Released record that names a different claim is not adopted. The restore fails with a message naming
+    both claims. The fix is narrow on purpose, because adopting the wrong disk would be worse than stopping.
+  evidence:
+  - internal/controller/vrg_volrep.go mismatch error
+  pause_after: 1.8
+- id: '4.1'
+  chapter: The recorded run
+  visual: The build, the application and the two disks.
+  narration: The run used the managed application dell-vm-workload, its DRPC dell-vm-placement-drpc, and the VM
+    hammerdb-rhel9 with two grouped disks. The cluster operator image was built on the ninth of December from source
+    reference 8e8261f5, which contains the adoption change.
+  evidence:
+  - DFBUGS-12672 comment build under test
+  - run-record.md
+  pause_after: 1.8
+- id: '4.2'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-01-before-row-expanded.png
+  focus: {x: 345, y: 686, w: 1190, h: 132}
+  caption: Before any move, dell-vm-workload is Healthy on spoke-1 under dell-drpolicy-430-15m
+  visual: The prepared state, with the application row expanded.
+  narration: Before the first move, the application is Healthy on spoke-1, under the policy dell-drpolicy-430-15m.
+    The expanded row identifies it as an ApplicationSet application in the gitops-vms namespace, with one consistency
+    group.
+  evidence:
+  - DFBUGS-12672-01-before-row-expanded.png
+  pause_after: 1.9
+- id: '4.3'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-02-before-dr-status-popover.png
+  focus: {x: 855, y: 448, w: 345, h: 228}
+  caption: The status popover reports all volumes synced at 4:33 PM UTC, policy interval 15m
+  visual: The DR status popover before the first move.
+  narration: The status popover reports that all volumes are synced. The last sync is 4:33 PM UTC, under a fifteen
+    minute policy. That is the protection baseline before any move.
+  evidence:
+  - DFBUGS-12672-02-before-dr-status-popover.png
+  pause_after: 1.7
+- id: '4.4'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-03-before-drpolicy-row.png
+  focus: {x: 310, y: 350, w: 1180, h: 188}
+  caption: Three validated policies, and only dell-drpolicy-430-15m carries applications
+  visual: The policy list before the first move.
+  narration: The policy list shows three validated policies. Only dell-drpolicy-430-15m carries applications. It pairs
+    spoke-0 and spoke-1 with an asynchronous fifteen minute interval.
+  evidence:
+  - DFBUGS-12672-03-before-drpolicy-row.png
+  pause_after: 1.6
+- id: '4.5'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-04-legA-relocate-dialog.png
+  focus: {x: 538, y: 328, w: 850, h: 420}
+  caption: Leg A Relocate dialog, target spoke-0, readiness Ready
+  visual: The first Relocate dialog.
+  narration: 'Leg A is a Relocate back to spoke-0. The dialog names the target, shows readiness Ready, and shows the
+    volumes last synced at 4:33 PM UTC. Initiate is enabled.'
+  evidence:
+  - DFBUGS-12672-04-legA-relocate-dialog.png
+  - drpc-timeline.txt leg A
+  pause_after: 1.8
+- id: '4.6'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-05-legA-relocating.png
+  focus: {x: 340, y: 676, w: 1200, h: 62}
+  pad: 0
+  halo: 8
+  caption: Mid-relocate, the row shows Relocating while the cluster column already reads spoke-0
+  visual: Leg A in progress.
+  narration: While leg A runs, the row shows Relocating with a spinner, and the cluster column already reads spoke-0.
+    The neighbouring applications stay healthy on spoke-1.
+  evidence:
+  - DFBUGS-12672-05-legA-relocating.png
+  pause_after: 1.7
+- id: '4.7'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-06-legA-relocated.png
+  focus: {x: 340, y: 600, w: 1200, h: 260}
+  caption: Leg A completed on spoke-0, and both records adopted at 16:53:55
+  visual: Leg A completed.
+  narration: Leg A completes at 16:54:35. During the restore, the operator logged two adoption lines on spoke-0 at
+    16:53:55. Both records were adopted rather than rejected.
+  evidence:
+  - DFBUGS-12672-06-legA-relocated.png
+  - run-record.md leg A adoption
+  pause_after: 1.9
+- id: '4.8'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-07-legB-failover-dialog.png
+  focus: {x: 538, y: 328, w: 850, h: 420}
+  caption: Leg B Failover dialog, target spoke-1
+  visual: The Failover dialog for leg B.
+  narration: 'Leg B is the ticket''s first step, a Failover from spoke-0 to spoke-1. The dialog targets spoke-1 and
+    readiness is Ready. The same adoption path runs on the failover target.'
+  evidence:
+  - DFBUGS-12672-07-legB-failover-dialog.png
+  - drpc-timeline.txt leg B
+  pause_after: 1.8
+- id: '4.9'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-08-legB-failedover.png
+  focus: {x: 340, y: 600, w: 1200, h: 260}
+  caption: Leg B completed on spoke-1, with two adoption lines at 17:03:50
+  visual: Leg B completed.
+  narration: Leg B completes at 17:09:34. The restore on spoke-1 logged two adoption lines at 17:03:50. Argo CD had
+    pruned the source application, so the old site was clean.
+  evidence:
+  - DFBUGS-12672-08-legB-failedover.png
+  - run-record.md leg B
+  pause_after: 1.9
+- id: '4.10'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-09-legC-relocate-dialog.png
+  focus: {x: 538, y: 328, w: 850, h: 420}
+  caption: Leg C Relocate dialog, target spoke-0, the ticket reproduction
+  visual: The final Relocate dialog, with the precondition prepared.
+  narration: Before leg C, the two records on spoke-0 were Released with matching claim links and no restore
+    annotation. That is the ticket's exact precondition. The Relocate dialog targets spoke-0 with readiness Ready.
+  evidence:
+  - DFBUGS-12672-09-legC-relocate-dialog.png
+  - pv-state.txt precondition
+  pause_after: 2.0
+- id: '4.11'
+  chapter: The recorded run
+  visual: The adoption log lines and the before and after record table.
+  narration: At 17:17:57 the operator logged adoption for both records. Both kept their UIDs and volume handles,
+    changed from Released to Bound, gained the restore annotation, and took the new claim UIDs.
+  evidence:
+  - run-record.md leg C adoption
+  - pv-state.txt
+  pause_after: 2.0
+- id: '4.12'
+  chapter: The recorded run
+  screenshot: DFBUGS-12672-10-legC-relocated.png
+  focus: {x: 340, y: 560, w: 1200, h: 300}
+  caption: Leg C completed on spoke-0, with the guest running and the order total unchanged
+  visual: The final completed state.
+  narration: Leg C completes at 17:18:36. The guest runs on spoke-0, the PostgreSQL order total is 4,206,577, the same
+    value as before the first move, and the DRPC reports Relocated with all conditions true.
+  evidence:
+  - DFBUGS-12672-10-legC-relocated.png
+  - run-record.md final state
+  pause_after: 2.2
+- id: '5.1'
+  chapter: What it proves
+  visual: Identity table for the two records.
+  narration: The strongest evidence is identity. Both records kept their UIDs and their array volume handles. They
+    were updated in place, not recreated, and the claims bound to the same record names.
+  evidence:
+  - pv-state.txt leg C
+  - live-state.txt
+  pause_after: 1.8
+- id: '5.2'
+  chapter: What it proves
+  visual: Three legs and six adoption lines.
+  narration: Across three moves, the operator logged six adoption lines, two on each restore target. The pre-fix
+    refusal appears zero times. The final state has the application back on spoke-0.
+  evidence:
+  - run-record.md adoption counts
+  - live-state.txt adoption totals
+  pause_after: 1.7
+- id: '5.3'
+  chapter: What it proves
+  visual: The order total, with the writer caveat.
+  narration: The order total is identical before and after. No writer was running during the run, by decision, so
+    this proves the data that was there survived. It says nothing about the recovery point or losslessness under load.
+  evidence:
+  - run-record.md guest data
+  - pv-state.txt
+  pause_after: 1.9
+- id: '5.4'
+  chapter: What it proves
+  visual: The gaps in the capture set.
+  narration: The record has gaps. There are no array replication pages before the initiate, no hub Argo CD tile, the
+    leg C video is empty, and one completion screenshot was captured as JPEG and converted. Leg B did not record the
+    record UIDs before the move.
+  evidence:
+  - run-record.md known gaps and run defects
+  pause_after: 2.0
+- id: '5.5'
+  chapter: What it proves
+  visual: The tested build and the untested target.
+  narration: The tested vehicle is the 4.22.z build, tracked as DFBUGS-12695. This bug targets the 5.1 line, which was
+    not exercised here. The source reference in the tested image contains the adoption change.
+  evidence:
+  - DFBUGS-12672 comment scope
+  - DFBUGS-12672 comment build under test
+  pause_after: 1.8
+- id: '6.1'
+  chapter: What to remember
+  visual: The final state on the world.
+  narration: Here is the final picture. The application is back on spoke-0, the claims are bound to the same record
+    names, and both records are Bound with the restore mark and their original identities.
+  evidence:
+  - live-state.txt hub and spoke-0
+  pause_after: 1.6
+- id: '6.2'
+  chapter: What to remember
+  visual: The operator checklist.
+  narration: On a return move, check that each record is Released with a claim link naming the claim being restored.
+    Look for the adoption line in the operator log. Confirm the old refusal is absent, and compare the record UID
+    before and after.
+  evidence:
+  - run-record.md
+  pause_after: 1.8
+- id: '6.3'
+  chapter: What to remember
+  visual: The closing sentence.
+  narration: A Released record is a candidate for adoption, not garbage. Its disk is real, its claim link is stale, and
+    the fix lets Ramen keep the object while it clears the link and adds the mark.
+  evidence:
+  - DFBUGS-12672 expected behavior
+  - RamenDR/ramen PR 2938
+  pause_after: 2.0

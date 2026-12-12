@@ -13,7 +13,7 @@ const PVC_D = 'hammerdb-rhel9-datadisk-mgd-grp';
 
 export const NODES: Record<string, Node> = {
   drpc: {kind: 'DRPlacementControl', name: 'dell-vm-placement-drpc', role: 'the hub record that drives every move', lines: (s) => ['hub · openshift-gitops', s], box: [110, 120, 760, 185], color: C.orange},
-  policy: {kind: 'DRPolicy', name: 'dr-policy-15m', role: 'pairs the sites and sets the interval', lines: (s) => ['hub · cluster scope', s], box: [920, 120, 500, 185], color: C.orange, nameSize: 20},
+  policy: {kind: 'DRPolicy', name: 'dell-drpolicy-430-15m', role: 'pairs the sites and sets the interval', lines: (s) => ['hub · cluster scope', s], box: [920, 120, 500, 185], color: C.orange, nameSize: 20},
   appset: {kind: 'ApplicationSet', name: 'dell-vm-workload', role: 'the Git definition Argo recreates', lines: (s) => ['hub · openshift-gitops', s], box: [1470, 120, 560, 185], color: C.pink, nameSize: 21},
 
   vrg0: {kind: 'VolumeReplicationGroup', name: 'dell-vm-placement-drpc', role: 'tells this site what its job is', lines: (s) => ['spoke-0 · gitops-vms', s], box: [110, 440, 1090, 110], color: C.orange},
@@ -104,7 +104,7 @@ const BAND: Record<string, string> = {
 
 const BASE: Record<string, string> = {
   drpc: 'Relocated · Completed',
-  policy: '15m · async',
+  policy: 'Validated · 15m async',
   appset: 'Synced · Healthy',
   vrg0: 'Primary',
   pvRoot0: 'Bound · Retain · restore=True',

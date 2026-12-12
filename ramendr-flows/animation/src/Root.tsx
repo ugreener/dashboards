@@ -55,6 +55,8 @@ import {GroupedReplication} from './grouped-replication/Video';
 import {Dfbugs12673} from './dfbugs-12673/Video';
 import {buildTimeline as buildTimeline12673} from './dfbugs-12673/timeline';
 import {Dfbugs12492} from './dfbugs-12492/Video';
+import {Dfbugs12672} from './dfbugs-12672/Video';
+import {buildTimeline as buildTimeline12672} from './dfbugs-12672/timeline';
 import {buildTimeline as buildTimeline12492} from './dfbugs-12492/timeline';
 import {buildTimeline as buildTimelineGR} from './grouped-replication/timeline';
 
@@ -79,6 +81,7 @@ const ALL_499 = Array.from({length: 9}, (_, i) => i);
 const ALL_12906 = Array.from({length: 8}, (_, i) => i);
 const ALL_12673 = Array.from({length: 7}, (_, i) => i);
 const ALL_12492 = Array.from({length: 7}, (_, i) => i);
+const ALL_12672 = Array.from({length: 7}, (_, i) => i);
 
 const ALL = Array.from({length: 16}, (_, i) => i);
 const ALL_CL = Array.from({length: 8}, (_, i) => i);
@@ -99,6 +102,15 @@ export const Root: React.FC = () => (
       width={1920}
       height={1080}
       defaultProps={{chapters: ALL_GR}}
+    />
+    <Composition
+      id="dfbugs-12672"
+      component={Dfbugs12672}
+      durationInFrames={Math.max(1, buildTimeline12672(ALL_12672).total)}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      defaultProps={{chapters: ALL_12672}}
     />
     <Composition
       id="dfbugs-12673"
