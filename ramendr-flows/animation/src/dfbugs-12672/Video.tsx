@@ -49,8 +49,8 @@ const fit = (id: string): Cam => {
   const bands = new Set(keys.map((k) => BAND_OF[k]).filter(Boolean));
   if (bands.size === 1) {
     const b = [...bands][0];
-    if (b === 'spoke0') { x0 = 70; x1 = 1240; y0 = 330; }
-    if (b === 'spoke1') { x0 = 1235; x1 = 2410; y0 = 330; }
+    if (b === 'spoke0') { x0 = 70; x1 = 1240; y0 = 300; }
+    if (b === 'spoke1') { x0 = 1235; x1 = 2410; y0 = 300; }
     if (b === 'hub') { x0 = 70; x1 = 2030; y0 = 20; }
   } else if (y0 >= 360) {
     y0 = 362;
