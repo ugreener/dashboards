@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T12:31:46.255Z",
+  "updated": "2026-12-16T21:44:08.834Z",
   "issues": {
     "RHWA-1391": {
       "status": "done",
@@ -57,8 +57,8 @@
       "parent": "RHWA-836"
     },
     "RHWA-1113": {
-      "status": "ip",
-      "name": "In Progress",
+      "status": "done",
+      "name": "Closed",
       "parent": "RHWA-836"
     },
     "RHWA-1073": {
@@ -102,9 +102,9 @@
       "parent": "RHWA-836"
     },
     "RHWA-836": {
-      "status": "ip",
-      "name": "In Progress",
-      "parent": "RHWA-957"
+      "status": "done",
+      "name": "Closed",
+      "parent": "VIRTSTRAT-1006"
     },
     "RHWA-1887": {
       "status": "done",
@@ -587,8 +587,8 @@
       "parent": "RHWA-1113"
     },
     "RHWA-1120": {
-      "status": "todo",
-      "name": "New",
+      "status": "done",
+      "name": "Closed",
       "parent": "RHWA-1113"
     },
     "RHWA-1119": {
